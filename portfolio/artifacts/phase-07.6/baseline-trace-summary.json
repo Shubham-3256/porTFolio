@@ -1,0 +1,144 @@
+{
+  "topLongTasks": [
+    {
+      "durMs": 485.8,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "FunctionCall": 485.6,
+        "GpuChannelHost::CreateViewCommandBuffer": 60.7,
+        "CommandBufferProxyImpl::Initialize": 60.7,
+        "GLES2::GetString": 355.4,
+        "ImplementationBase::GetBucketContents": 378,
+        "ImplementationBase::WaitForCmd": 417.9,
+        "CommandBufferHelper::Finish": 417.9,
+        "CommandBufferProxyImpl::WaitForGetOffset": 417.7,
+        "GLES2Implementation::GetRequestableExtensionsCHROMIUM()": 22.7,
+        "GLES2::GetGLError": 5.1,
+        "GLES2Implementation::CheckFramebufferStatus": 34.9
+      },
+      "urlEvents": [
+        {
+          "name": "FunctionCall",
+          "durMs": 485.6,
+          "url": "chunks/2117-f12524b108e9944f.js"
+        }
+      ]
+    },
+    {
+      "durMs": 192.3,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "Scheduler::RunTask": 192.3,
+        "GpuChannel::ExecuteDeferredRequest": 192.3,
+        "GPUTask": 192.3,
+        "RendererRasterWorker": 192.3,
+        "CommandBuffer::Flush": 192.3,
+        "CommandBufferStub::OnAsyncFlush": 192.3,
+        "CommandBufferService:PutChanged": 192.3,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 191.7,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 191.7,
+        "GraphiteSharedContext::ForceSubmit": 13.4,
+        "DawnSharedContext::FlushD3D11Commands": 12.6
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 120.8,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "UpdateLayoutTree": 28.8,
+        "Layout": 86.7
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 97.1,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "Scheduler::RunTask": 97,
+        "GpuChannel::ExecuteDeferredRequest": 97,
+        "GPUTask": 97,
+        "RendererRasterWorker": 97,
+        "CommandBuffer::Flush": 97,
+        "CommandBufferStub::OnAsyncFlush": 97,
+        "CommandBufferService:PutChanged": 97,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 96.8,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 96.8
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 93.3,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "Scheduler::RunTask": 93.3,
+        "GpuChannel::ExecuteDeferredRequest": 93.2,
+        "GPUTask": 93.2,
+        "RendererRasterWorker": 93.2,
+        "CommandBuffer::Flush": 93.2,
+        "CommandBufferStub::OnAsyncFlush": 93.2,
+        "CommandBufferService:PutChanged": 93.2,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 93,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 93
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 82.7,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "Scheduler::RunTask": 82.7,
+        "GpuChannel::ExecuteDeferredRequest": 82.6,
+        "GPUTask": 82.6,
+        "RendererRasterWorker": 82.6,
+        "CommandBuffer::Flush": 82.6,
+        "CommandBufferStub::OnAsyncFlush": 82.6,
+        "CommandBufferService:PutChanged": 82.6,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 82,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 82
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 72.8,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "FireAnimationFrame": 72,
+        "FunctionCall": 71.9,
+        "GLES2Implementation::GetProgramiv": 57.1,
+        "ImplementationBase::WaitForCmd": 57,
+        "CommandBufferHelper::Finish": 57,
+        "CommandBufferProxyImpl::WaitForGetOffset": 57
+      },
+      "urlEvents": [
+        {
+          "name": "FunctionCall",
+          "durMs": 71.9,
+          "url": "chunks/9254.067efd941dedfa6b.js"
+        }
+      ]
+    },
+    {
+      "durMs": 62.5,
+      "tsOffsetMs": 0,
+      "breakdown": {
+        "Scheduler::RunTask": 62.5,
+        "GpuChannel::ExecuteDeferredRequest": 62.5,
+        "GPUTask": 62.5,
+        "RendererRasterWorker": 62.5,
+        "CommandBuffer::Flush": 62.5,
+        "CommandBufferStub::OnAsyncFlush": 62.5,
+        "CommandBufferService:PutChanged": 62.5,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 62.4,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 62.4
+      },
+      "urlEvents": []
+    },
+    {
+      "durMs": 50.6,
+      "tsOffsetMs": 0,
+      "breakdown": {},
+      "urlEvents": []
+    }
+  ]
+}

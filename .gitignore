@@ -1,0 +1,24 @@
+# Dependencies and build outputs
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local environment files (preserve tracked template)
+.env
+.env.*
+!.env.example
+
+# Video captures, archives, and logs
+*.webm
+*.mp4
+*.rar
+*.zip
+*.log
+artifacts/*/video/
+
+# OS metadata
+.DS_Store
+Thumbs.db

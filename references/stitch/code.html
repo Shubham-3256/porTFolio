@@ -1,0 +1,925 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arjun Mehta — AI/ML Studio | Engineering Intelligence from Data</title>
+  <meta name="description" content="Arjun Mehta — AI/ML Studio. Designing, training, and proving machine-learning systems for teams who cannot afford for the model to fail.">
+  <meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080E1C" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Arjun Mehta — AI/ML Studio">
+  <meta property="og:description" content="Precision AI/ML engineering: architectures, data pipelines, evaluation, and deployment built as one system.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 16 16&#39;%3E%3Ccircle cx=&#39;8&#39; cy=&#39;8&#39; r=&#39;6&#39; fill=&#39;%232563EB&#39;/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'signal-blue': '#2563EB',
+        'signal-cyan': '#06B6D4',
+        'signal-violet': '#7C3AED',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#006780',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#76DCFF',
+        'light-on-secondary-container': '#006077',
+        'light-tertiary': '#6A1EDB',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8343F4',
+        'light-on-tertiary-container': '#F7EDFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#151B29',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D4D9ED',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E9EDFF',
+        'light-surface-container-high': '#E2E8FC',
+        'light-surface-container-highest': '#DDE2F6',
+        'light-on-surface': '#151B29',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2A303F',
+        'light-inverse-on-surface': '#EDF0FF',
+        'light-inverse-primary': '#B4C5FF',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#6CD3F7',
+        'dark-on-secondary': '#003543',
+        'dark-secondary-container': '#269DBE',
+        'dark-on-secondary-container': '#001F29',
+        'dark-tertiary': '#D2BBFF',
+        'dark-on-tertiary': '#3F008E',
+        'dark-tertiary-container': '#8343F4',
+        'dark-on-tertiary-container': '#F7EDFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0D1321',
+        'dark-on-background': '#DDE2F6',
+        'dark-surface': '#0D1321',
+        'dark-surface-dim': '#080E1C',
+        'dark-surface-bright': '#333948',
+        'dark-surface-container-lowest': '#080E1C',
+        'dark-surface-container-low': '#151B29',
+        'dark-surface-container': '#191F2E',
+        'dark-surface-container-high': '#242A39',
+        'dark-surface-container-highest': '#2F3544',
+        'dark-on-surface': '#DDE2F6',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#DDE2F6',
+        'dark-inverse-on-surface': '#2A303F',
+        'dark-inverse-primary': '#0053DB',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'signal-pulse': '320ms',
+        'surface-enter': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'signal-pulse': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'signal-pulse': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+    .nav-link-active {
+      text-decoration: underline;
+      text-decoration-color: #2563EB;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none !important; }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('vi-theme');
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface-dim text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary dark:selection:bg-dark-primary dark:selection:text-dark-on-primary">
+
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-gutter-sm focus:left-gutter-sm focus:z-50 px-gutter-md py-gutter-xs rounded-sm text-light-on-surface dark:text-dark-on-surface focus:bg-light-primary focus:dark:bg-dark-primary focus:text-light-on-primary focus:dark:text-dark-on-primary font-label text-label-md">
+    Skip to content
+  </a>
+
+  <!-- 1. HEADER -->
+  <header class="fixed top-0 inset-x-0 z-30 backdrop-blur-md border-b border-light-outline-variant/40 dark:border-dark-outline-variant/30 bg-light-surface/80 dark:bg-dark-surface-dim/80">
+    <div class="max-w-[1360px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+      <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-blue rounded-sm">
+        <span class="w-2 h-2 rounded-full bg-signal-cyan inline-block" aria-hidden="true"></span>
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase tracking-widest text-light-on-surface dark:text-dark-on-surface">ARJUN MEHTA</span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="#work" data-spy="work" data-design-text-token="label-lg" class="spy-link font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">Work</a>
+        <a href="#about" data-spy="about" data-design-text-token="label-lg" class="spy-link font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">About</a>
+        <a href="#skills" data-spy="skills" data-design-text-token="label-lg" class="spy-link font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">Skills</a>
+        <a href="#process" data-spy="process" data-design-text-token="label-lg" class="spy-link font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">Process</a>
+        <a href="#notes" data-spy="notes" data-design-text-token="label-lg" class="spy-link font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">Notes</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-blue">
+          <span>Get in touch</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <!-- COMPONENT: button-icon -->
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface transition-colors hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-blue">
+          <span id="theme-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. HERO — THE LIVING NETWORK -->
+    <section id="top" aria-label="Living Neural Network Hero" class="relative min-h-[640px] h-[1024px] overflow-hidden flex flex-col justify-between pt-16" data-stitch-vh="h-[1024px]===h-[100svh]">
+      <div id="hero-canvas-wrap" class="fixed inset-0 z-0 pointer-events-auto transition-opacity duration-surface-enter">
+        <canvas id="neural-canvas" role="img" aria-label="Decorative visualization of a neural network performing forward and backward passes" class="w-full h-full cursor-crosshair"></canvas>
+      </div>
+
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-light-surface/92 via-transparent to-light-surface/45 dark:from-dark-surface-dim/92 dark:via-transparent dark:to-dark-surface-dim/45"></div>
+
+      <!-- Hover Probe Tooltip -->
+      <div id="neural-probe" class="pointer-events-none fixed z-30 hidden px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums"></div>
+
+      <!-- Top Eyebrow Row -->
+      <div class="relative z-20 max-w-[1360px] w-full mx-auto px-page-margin pt-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md font-label text-label-md tabular-nums">
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          AI/ML Studio · Delhi, India · Est. 2022 [PLACEHOLDER]
+        </span>
+        <div class="flex items-center gap-gutter-md">
+          <span class="text-light-on-surface dark:text-dark-on-surface">12+ models in production [PLACEHOLDER]</span>
+          <button id="pause-anim-btn" type="button" aria-pressed="false" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue">
+            <span id="pause-label">Pause</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Bottom Grid: Headline + CTAs (Left) & SYSTEM STATUS Panel (Right) -->
+      <div class="relative z-20 max-w-[1360px] w-full mx-auto px-page-margin pb-gutter-xl mt-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+          <div class="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">Engineering Intelligence from Data.</h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">I design, train and prove machine-learning systems for teams who can’t afford for the model to fail. Architectures, data pipelines, evaluation and deployment, built as one system.</p>
+
+            <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-md">
+              <a href="#contact" class="group inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-blue">
+                <span>Start a project</span>
+                <span class="transition-transform duration-state-change group-hover:translate-x-1" aria-hidden="true">→</span>
+              </a>
+              <a href="#work" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-light-primary dark:hover:border-dark-primary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-blue">
+                <span>Explore work</span>
+              </a>
+              <button id="toggle-lab-btn" type="button" aria-expanded="false" aria-controls="interactive-model-drawer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-md rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
+                <span>Interactive Model</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SYSTEM STATUS Block (CROX-inspired editorial status panel) -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-sm p-gutter-lg rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/85 dark:bg-dark-surface-container/85 font-label text-label-md tabular-nums">
+            <div class="flex items-center justify-between border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 pb-gutter-xs">
+              <span class="uppercase text-light-on-surface dark:text-dark-on-surface flex items-center gap-gutter-xs">
+                <span id="cycle-dot" class="w-2 h-2 rounded-full bg-signal-cyan inline-block" aria-hidden="true"></span>
+                <span>SYSTEM STATUS</span>
+              </span>
+              <span id="cycle-mode" class="text-light-secondary dark:text-dark-secondary">INFERENCE</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm">
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">EPOCH</span><strong id="stat-epoch" class="font-normal text-light-on-surface dark:text-dark-on-surface">042</strong></div>
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">LOSS</span><strong id="stat-loss" class="font-normal text-light-on-surface dark:text-dark-on-surface">0.142</strong></div>
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">ACCURACY</span><strong id="stat-acc" class="font-normal text-light-on-surface dark:text-dark-on-surface">94.8%</strong></div>
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">LATENCY P95</span><strong class="font-normal text-light-on-surface dark:text-dark-on-surface">114 ms [P]</strong></div>
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">PAPERS</span><strong class="font-normal text-light-on-surface dark:text-dark-on-surface">2 [P]</strong></div>
+              <div><span class="block text-light-on-surface-variant dark:text-dark-on-surface-variant">FIRST REPLY</span><strong class="font-normal text-light-on-surface dark:text-dark-on-surface">2 days</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expandable 3-4-2 Live MLP Drawer -->
+      <aside id="interactive-model-drawer" hidden aria-label="Interactive 3-4-2 Neural Network Simulator" class="fixed bottom-gutter-xl right-page-margin z-40 w-80 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest/95 dark:bg-dark-surface-container/95 p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-sm">
+          <span class="font-label text-label-md uppercase text-light-primary dark:text-dark-primary">3-4-2 LIVE MLP</span>
+          <button id="close-lab-btn" type="button" aria-label="Close model inspector" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-sm font-label text-label-md tabular-nums">
+          <label class="flex items-center justify-between gap-gutter-sm"><span>x₁</span><input id="in-x1" type="range" min="0" max="1" step="0.05" value="0.80" class="w-36 accent-signal-blue"><span id="val-x1">0.80</span></label>
+          <label class="flex items-center justify-between gap-gutter-sm"><span>x₂</span><input id="in-x2" type="range" min="0" max="1" step="0.05" value="0.35" class="w-36 accent-signal-blue"><span id="val-x2">0.35</span></label>
+          <label class="flex items-center justify-between gap-gutter-sm"><span>x₃</span><input id="in-x3" type="range" min="0" max="1" step="0.05" value="0.60" class="w-36 accent-signal-blue"><span id="val-x3">0.60</span></label>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button id="run-forward-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-primary hover:text-light-on-primary dark:hover:bg-dark-primary dark:hover:text-dark-on-primary transition-colors">Forward Pass</button>
+          <button id="run-backprop-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-tertiary dark:border-dark-tertiary text-light-tertiary dark:text-dark-tertiary font-label text-label-md hover:bg-light-tertiary hover:text-light-on-tertiary dark:hover:bg-dark-tertiary dark:hover:text-dark-on-tertiary transition-colors">Backprop Step</button>
+        </div>
+        <div class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between font-label text-label-md tabular-nums">
+          <span id="mlp-pred">ŷ₀: 0.78 · ŷ₁: 0.22</span>
+          <span id="mlp-loss" class="text-light-secondary dark:text-dark-secondary">L: 0.14</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3. DISCIPLINES MARQUEE -->
+    <div class="marquee-wrap relative z-20 overflow-hidden border-y border-light-outline-variant/40 dark:border-dark-outline-variant/40 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 py-gutter-md">
+      <div class="marquee-track font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="px-gutter-lg">Deep learning / LLMs &amp; agents / Representation learning / MLOps &amp; serving / Data pipelines / Evaluation &amp; interpretability /</span>
+        <span class="px-gutter-lg" aria-hidden="true">Deep learning / LLMs &amp; agents / Representation learning / MLOps &amp; serving / Data pipelines / Evaluation &amp; interpretability /</span>
+      </div>
+    </div>
+
+    <!-- 4. INTRO + TRUSTED BY STRIP -->
+    <section id="about" aria-labelledby="heading-about" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <h2 id="heading-about" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">
+            I build intelligence other people rely on.
+          </h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
+            Computer Science graduate specializing in deep learning architectures, long-context transformers, and deterministic agentic systems. Every model is engineered with reproducible training pipelines, adversarial evaluation, and calibrated serving.
+          </p>
+          <a href="#process" class="self-start inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+            <span>About me</span><span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col gap-gutter-xl">
+          <!-- Worked with / studied at -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Worked with / studied at [PLACEHOLDER]</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md font-headline text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="py-gutter-sm border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">IIIT-Delhi [P]</span>
+              <span class="py-gutter-sm border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">AI Lab [P]</span>
+              <span class="py-gutter-sm border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">ScaleInfra [P]</span>
+              <span class="py-gutter-sm border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">OpenML [P]</span>
+            </div>
+          </div>
+
+          <!-- 4-Metric Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 font-label tabular-nums">
+            <div><strong class="block font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">2 [P]</strong><span class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Papers</span></div>
+            <div><strong class="block font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">4.8k [P]</strong><span class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">GitHub stars</span></div>
+            <div><strong class="block font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">12+ [P]</strong><span class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Models shipped</span></div>
+            <div><strong class="block font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">2M+ [P]</strong><span class="text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Datasets curated</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CORE DISCIPLINES (CROX Services style) -->
+    <section id="skills" aria-labelledby="heading-disciplines" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mb-gutter-xl">
+        <div class="lg:col-span-4">
+          <h2 id="heading-disciplines" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Core disciplines</h2>
+        </div>
+        <div class="lg:col-span-8">
+          <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
+            Four disciplines, one pipeline. Data, model, evaluation and deployment are designed together, so nothing is handed off blind.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/40 border-y border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+        <div data-layer-target="1" class="disc-row group py-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center cursor-pointer">
+          <span class="md:col-span-1 font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">01</span>
+          <h3 class="md:col-span-4 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Deep Learning Research</h3>
+          <span class="md:col-span-6 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Architectures · Training dynamics</span>
+          <span class="md:col-span-1 text-right font-label text-label-md transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          <div class="disc-detail hidden group-hover:block md:col-span-11 md:col-start-2 pt-gutter-xs font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Custom PyTorch &amp; JAX architectures, spectral initialization, and loss-landscape diagnostics.
+          </div>
+        </div>
+
+        <div data-layer-target="2" class="disc-row group py-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center cursor-pointer">
+          <span class="md:col-span-1 font-label text-label-md text-light-secondary dark:text-dark-secondary tabular-nums">02</span>
+          <h3 class="md:col-span-4 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">LLMs &amp; Agents</h3>
+          <span class="md:col-span-6 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Fine-tuning · Tool-graph planners</span>
+          <span class="md:col-span-1 text-right font-label text-label-md transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          <div class="disc-detail hidden group-hover:block md:col-span-11 md:col-start-2 pt-gutter-xs font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            LoRA adaptation, sparse attention routing, and schema-constrained LangGraph state machines.
+          </div>
+        </div>
+
+        <div data-layer-target="0" class="disc-row group py-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center cursor-pointer">
+          <span class="md:col-span-1 font-label text-label-md text-light-tertiary dark:text-dark-tertiary tabular-nums">03</span>
+          <h3 class="md:col-span-4 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Data &amp; Representation</h3>
+          <span class="md:col-span-6 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Embeddings · Pipelines</span>
+          <span class="md:col-span-1 text-right font-label text-label-md transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          <div class="disc-detail hidden group-hover:block md:col-span-11 md:col-start-2 pt-gutter-xs font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Contrastive multimodal embeddings, semantic deduplication, and reproducible dataset curation.
+          </div>
+        </div>
+
+        <div data-layer-target="4" class="disc-row group py-gutter-lg grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center cursor-pointer">
+          <span class="md:col-span-1 font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">04</span>
+          <h3 class="md:col-span-4 font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Evaluation &amp; Deployment</h3>
+          <span class="md:col-span-6 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Calibration · Serving</span>
+          <span class="md:col-span-1 text-right font-label text-label-md transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          <div class="disc-detail hidden group-hover:block md:col-span-11 md:col-start-2 pt-gutter-xs font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Conformal uncertainty bounds, automated red-team harnesses, and vLLM/Triton serving.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SELECTED WORK (2 Large Case-Study Cards + 3 Filterable Rows) -->
+    <section id="work" aria-labelledby="heading-work" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-light-secondary dark:text-dark-secondary">SELECTED WORK</span>
+          <h2 id="heading-work" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Case Studies &amp; Systems</h2>
+        </div>
+        <a href="#work-list" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">View all work →</a>
+      </div>
+
+      <!-- 2 Large Case-Study Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl mb-gutter-xl">
+        <article class="rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <!-- Real Artifact SVG: Attention Heatmap / Routing Curve -->
+          <svg viewBox="0 0 420 120" class="w-full h-28" fill="none" aria-hidden="true">
+            <path d="M16 100 C 90 95, 140 42, 220 38 S 340 24, 404 20" stroke="#06B6D4" stroke-width="2"></path>
+            <path d="M16 100 C 100 98, 170 68, 250 62 S 350 56, 404 54" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <line x1="16" y1="104" x2="404" y2="104" stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-width="1"></line>
+          </svg>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>LLMs</span><span>2026</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Sparse Attention Routing</h3>
+            <p class="font-label text-label-md text-light-primary dark:text-dark-primary">−38% KV-cache memory at 128k context [PLACEHOLDER]</p>
+            <button type="button" data-proj-id="sparse-attn" class="open-proj self-start pt-gutter-xs font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">View case study →</button>
+          </div>
+        </article>
+
+        <article class="rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <!-- Real Artifact SVG: Deterministic Tool-Graph DAG -->
+          <svg viewBox="0 0 420 120" class="w-full h-28" fill="none" aria-hidden="true">
+            <line x1="48" y1="60" x2="156" y2="28" stroke="#2563EB" stroke-width="1.5"></line>
+            <line x1="48" y1="60" x2="156" y2="92" stroke="#06B6D4" stroke-width="1.5"></line>
+            <line x1="156" y1="28" x2="276" y2="60" stroke="#7C3AED" stroke-width="1.5"></line>
+            <line x1="156" y1="92" x2="276" y2="60" stroke="#2563EB" stroke-width="1.5"></line>
+            <line x1="276" y1="60" x2="372" y2="60" stroke="#06B6D4" stroke-width="2"></line>
+            <circle cx="48" cy="60" r="6" fill="#06B6D4"></circle><circle cx="156" cy="28" r="6" fill="#2563EB"></circle>
+            <circle cx="156" cy="92" r="6" fill="#2563EB"></circle><circle cx="276" cy="60" r="6" fill="#7C3AED"></circle>
+            <circle cx="372" cy="60" r="7" fill="#06B6D4"></circle>
+          </svg>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+              <span>Agents</span><span>2026</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Deterministic Tool-Graph Agent</h3>
+            <p class="font-label text-label-md text-light-primary dark:text-dark-primary">94% verified multi-step success [PLACEHOLDER]</p>
+            <button type="button" data-proj-id="tool-graph-agent" class="open-proj self-start pt-gutter-xs font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">View case study →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Compact Filterable List of Remaining Projects -->
+      <div id="work-list" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Filter projects">
+          <button type="button" data-filter="All" aria-pressed="true" class="proj-filter px-gutter-sm py-gutter-xs rounded-full border border-light-primary dark:border-dark-primary bg-light-primary/15 dark:bg-dark-primary/15 font-label text-label-md">All</button>
+          <button type="button" data-filter="LLMs" aria-pressed="false" class="proj-filter px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">LLMs</button>
+          <button type="button" data-filter="Representation" aria-pressed="false" class="proj-filter px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Representation</button>
+          <button type="button" data-filter="Agents" aria-pressed="false" class="proj-filter px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Agents</button>
+          <button type="button" data-filter="Systems" aria-pressed="false" class="proj-filter px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Systems</button>
+        </div>
+        <div id="projects-list" class="flex flex-col divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/40 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40"></div>
+      </div>
+
+      <!-- Project Detail Side Drawer -->
+      <aside id="project-drawer" hidden aria-label="Project detail panel" class="fixed inset-y-0 right-0 z-50 w-full max-w-md border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-xl overflow-y-auto flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-gutter-md">
+          <span id="pd-domain" class="font-label text-label-md uppercase text-light-primary dark:text-dark-primary">DOMAIN</span>
+          <button id="pd-close" type="button" aria-label="Close project detail" class="p-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal-blue rounded-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span></button>
+        </div>
+        <h3 id="pd-title" class="font-headline text-headline-md">Project Title</h3>
+        <div class="p-gutter-md rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <span class="font-label text-label-md uppercase text-light-secondary dark:text-dark-secondary">Key Result</span>
+          <p id="pd-metric" class="font-headline text-title-lg tabular-nums pt-gutter-xs"></p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Problem</span><p id="pd-problem" class="font-body text-body-md"></p></div>
+        <div class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Approach</span><p id="pd-approach" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p></div>
+        <div id="pd-tech" class="flex flex-wrap gap-gutter-xs"></div>
+      </aside>
+    </section>
+
+    <!-- 7. BUILT FOR THE SECOND YEAR -->
+    <section aria-labelledby="heading-values" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="flex flex-col gap-gutter-xl">
+        <h2 id="heading-values" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface max-w-4xl text-balance">
+          A model that scores well once is easy. I design for production: drift, retraining, and the dataset nobody labelled twice.
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl pt-gutter-md">
+          <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md">
+            <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Designed for evaluation</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Every model ships with a held-out test harness, systematic ablations, and a calibration report.</p>
+          </div>
+          <div class="flex flex-col gap-gutter-sm border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md">
+            <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Built to be updated</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Versioned datasets, deterministic training runs, and one-command serving rollback.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. IN-HOUSE INFRASTRUCTURE (4-up grid) -->
+    <section aria-labelledby="heading-infra" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <h2 id="heading-infra" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mb-gutter-xl">In-house infrastructure</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <div class="p-gutter-lg rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="font-label text-label-md text-light-primary dark:text-dark-primary">8×A100 [P]</span>
+            <h3 class="font-headline text-title-md pt-gutter-xs">Training cluster</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Distributed FSDP &amp; pjit training in PyTorch and JAX.</p>
+        </div>
+        <div class="p-gutter-lg rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="font-label text-label-md text-light-secondary dark:text-dark-secondary">CI HARNESS</span>
+            <h3 class="font-headline text-title-md pt-gutter-xs">Evaluation bench</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Held-out suites, red-team prompts, and calibration gates on every release.</p>
+        </div>
+        <div class="p-gutter-lg rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="font-label text-label-md text-light-tertiary dark:text-dark-tertiary">2M+ SAMPLES [P]</span>
+            <h3 class="font-headline text-title-md pt-gutter-xs">Data lab</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Automated labeling, MinHash deduplication, and quality filtering.</p>
+        </div>
+        <div class="p-gutter-lg rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="font-label text-label-md text-light-primary dark:text-dark-primary">P95 &lt; 120 MS [P]</span>
+            <h3 class="font-headline text-title-md pt-gutter-xs">Serving stack</h3>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">vLLM and Triton inference kernels with continuous batching.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. PROCESS (Sticky Scroll-Driven Stepper) -->
+    <section id="process" aria-labelledby="heading-process" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-gutter-md">
+          <span class="font-label text-label-md uppercase text-light-secondary dark:text-dark-secondary">PROCESS</span>
+          <h2 id="heading-process" class="font-headline text-headline-lg">Six steps, one loop</h2>
+          <div class="flex flex-col gap-gutter-sm font-label text-label-md">
+            <button type="button" data-step="0" class="proc-btn text-left text-light-primary dark:text-dark-primary">01 Frame</button>
+            <button type="button" data-step="1" class="proc-btn text-left text-light-on-surface-variant dark:text-dark-on-surface-variant">02 Data</button>
+            <button type="button" data-step="2" class="proc-btn text-left text-light-on-surface-variant dark:text-dark-on-surface-variant">03 Train</button>
+            <button type="button" data-step="3" class="proc-btn text-left text-light-on-surface-variant dark:text-dark-on-surface-variant">04 Evaluate</button>
+            <button type="button" data-step="4" class="proc-btn text-left text-light-on-surface-variant dark:text-dark-on-surface-variant">05 Deploy</button>
+            <button type="button" data-step="5" class="proc-btn text-left text-light-on-surface-variant dark:text-dark-on-surface-variant">06 Monitor</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+          <div class="p-gutter-xl rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/60 dark:bg-dark-surface-container-low/60 flex flex-col gap-gutter-md">
+            <span id="proc-num" class="font-label text-label-md uppercase text-light-primary dark:text-dark-primary">STEP 01 // FRAME</span>
+            <h3 id="proc-title" class="font-headline text-headline-md">Define failure modes before writing a line of PyTorch.</h3>
+            <p id="proc-desc" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Translate product requirements into mathematical objectives, latency budgets, and hard acceptance thresholds. Identify distribution shifts early.</p>
+            <div id="proc-tags" class="flex flex-wrap gap-gutter-xs font-label text-label-md">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">Brief</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">Constraints</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">Targets</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">Feasibility</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. NOTES FROM THE LAB + INTERACTIVE UMAP -->
+    <section id="notes" aria-labelledby="heading-notes" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-light-tertiary dark:text-dark-tertiary">NOTES FROM THE LAB</span>
+          <h2 id="heading-notes" class="font-headline text-headline-lg">Technical Writing</h2>
+        </div>
+        <a href="#notes" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">View all entries →</a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">2D EMBEDDING SCATTER (CURSOR-REACTIVE)</span>
+          <canvas id="umap-canvas" width="320" height="180" aria-label="Interactive two-dimensional embedding scatter plot" class="w-full h-44 rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 cursor-crosshair"></canvas>
+        </div>
+
+        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <article class="flex flex-col justify-between gap-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-primary dark:text-dark-primary">INTERPRETABILITY · NOV 2026</span>
+              <h3 class="font-headline text-title-md">Decomposing Polysemantic MLP Neurons</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sparse dictionary learning reveals monosemantic feature directions across middle layers.</p>
+            </div>
+            <a href="#notes" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">Read article → · 4 min read</a>
+          </article>
+          <article class="flex flex-col justify-between gap-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-secondary dark:text-dark-secondary">LORA DYNAMICS · SEP 2026</span>
+              <h3 class="font-headline text-title-md">Spectral Alignment in Low-Rank Adapters</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Why SVD-initialized LoRA subspaces converge 2.4× faster on domain corpora.</p>
+            </div>
+            <a href="#notes" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">Read article → · 6 min read</a>
+          </article>
+          <article class="flex flex-col justify-between gap-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 pt-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-tertiary dark:text-dark-tertiary">CALIBRATION · JUL 2026</span>
+              <h3 class="font-headline text-title-md">Conformal Bounds Under Shift</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Maintaining reliable uncertainty estimates when production queries drift.</p>
+            </div>
+            <a href="#notes" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">Read article → · 5 min read</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. CLOSING CTA -->
+    <section id="contact" aria-labelledby="heading-cta" class="relative z-20 max-w-[1360px] mx-auto px-page-margin py-section border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+      <div class="flex flex-col items-start gap-gutter-lg max-w-3xl">
+        <h2 id="heading-cta" class="font-display text-display-md-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+          Let’s build models that generalize.
+        </h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Tell me what the system has to do. I’ll tell you how I’d build it, evaluate it and ship it.
+        </p>
+        <a href="mailto:arjun@visible-intelligence.dev" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity">
+          <span>Get in touch</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. STRUCTURED FOOTER -->
+  <footer class="relative z-20 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 bg-light-surface/90 dark:bg-dark-surface-dim/90">
+    <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-xl font-label text-label-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-light-on-surface dark:text-dark-on-surface uppercase">Navigation</span>
+        <a href="#work" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">Work</a>
+        <a href="#about" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">About</a>
+        <a href="#skills" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">Skills</a>
+        <a href="#process" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">Process</a>
+        <a href="#notes" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">Notes</a>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-light-on-surface dark:text-dark-on-surface uppercase">Email</span>
+        <button id="copy-email-btn" type="button" class="text-left text-light-primary dark:text-dark-primary hover:underline">arjun@visible-intelligence.dev</button>
+        <span id="copy-toast" role="status" aria-live="polite" hidden class="text-signal-cyan">Copied.</span>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-light-on-surface dark:text-dark-on-surface uppercase">Location</span>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Delhi, India [PLACEHOLDER]</span>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-light-on-surface dark:text-dark-on-surface uppercase">Availability</span>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Mon–Fri, 10:00–19:00 IST</span>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-light-on-surface dark:text-dark-on-surface uppercase">Links</span>
+        <a href="https://github.com/arjunmehta-ml" target="_blank" rel="noopener noreferrer" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">GitHub</a>
+        <a href="https://linkedin.com/in/arjunmehta-ml" target="_blank" rel="noopener noreferrer" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">LinkedIn</a>
+        <a href="#resume-placeholder" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary">Résumé</a>
+      </div>
+    </div>
+    <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 flex items-center justify-between font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span>© 2026 Arjun Mehta · Privacy</span>
+      <a href="#top" class="text-light-primary dark:text-dark-primary hover:underline">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const heroWrap = document.getElementById('hero-canvas-wrap');
+
+      function updateThemeIcon() { themeIcon.textContent = htmlEl.classList.contains('dark') ? 'light_mode' : 'dark_mode'; }
+      themeToggle.addEventListener('click', () => {
+        htmlEl.classList.toggle('dark'); updateThemeIcon();
+        try { localStorage.setItem('vi-theme', htmlEl.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
+      });
+      updateThemeIcon();
+
+      // Projects Data
+      const PROJECTS = [
+        { id: 'sparse-attn', domain: 'LLMs', year: '2026', title: 'Sparse Attention Routing', metric: '−38% KV-cache memory at 128k context [PLACEHOLDER]', problem: 'Dense self-attention scales quadratically in memory.', approach: 'Triton block-sparse kernel selecting top-k key blocks per query head.', tech: ['PyTorch', 'Triton'] },
+        { id: 'tool-graph-agent', domain: 'Agents', year: '2026', title: 'Deterministic Tool-Graph Agent', metric: '94% verified multi-step success [PLACEHOLDER]', problem: 'Unconstrained ReAct loops fail silently on malformed payloads.', approach: 'Typed state-machine planner in LangGraph with fallback edges.', tech: ['Python', 'LangGraph'] },
+        { id: 'contrastive-manifold', domain: 'Representation', year: '2025', title: 'Contrastive Embedding Manifold', metric: '+11.4% Recall@5 vs CLIP [PLACEHOLDER]', problem: 'Dimensional collapse on narrow scientific corpora.', approach: 'Spectral variance regularization in JAX.', tech: ['JAX', 'UMAP'] },
+        { id: 'lora-dynamics', domain: 'LLMs', year: '2025', title: 'LoRA Rank-Adaptation Dynamics', metric: '2.4× faster convergence [PLACEHOLDER]', problem: 'Random LoRA init wastes early steps aligning subspaces.', approach: 'SVD-initialized adapter matrices.', tech: ['PyTorch', 'LoRA'] },
+        { id: 'shift-calibration', domain: 'Systems', year: '2025', title: 'Calibration Under Distribution Shift', metric: 'ECE 0.091 → 0.024 [PLACEHOLDER]', problem: 'Overconfident softmax under out-of-distribution queries.', approach: 'Online temperature scaling with conformal quantiles.', tech: ['vLLM', 'CUDA'] }
+      ];
+
+      const projectsList = document.getElementById('projects-list');
+      const drawerEl = document.getElementById('project-drawer');
+      let currentFilter = 'All';
+
+      function openProject(id) {
+        const p = PROJECTS.find((x) => x.id === id);
+        if (!p) return;
+        document.getElementById('pd-domain').textContent = `${p.domain} · ${p.year}`;
+        document.getElementById('pd-title').textContent = p.title;
+        document.getElementById('pd-metric').textContent = p.metric;
+        document.getElementById('pd-problem').textContent = p.problem;
+        document.getElementById('pd-approach').textContent = p.approach;
+        document.getElementById('pd-tech').innerHTML = p.tech.map((t) => `<span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">${t}</span>`).join('');
+        drawerEl.removeAttribute('hidden');
+      }
+
+      document.querySelectorAll('.open-proj').forEach((b) => b.addEventListener('click', () => openProject(b.getAttribute('data-proj-id'))));
+      document.getElementById('pd-close').addEventListener('click', () => drawerEl.setAttribute('hidden', ''));
+
+      function renderRows() {
+        const list = PROJECTS.slice(2).filter((p) => currentFilter === 'All' || p.domain === currentFilter);
+        projectsList.innerHTML = list.map((p) => `
+          <button type="button" data-proj-id="${p.id}" class="proj-row py-gutter-md w-full text-left grid grid-cols-1 sm:grid-cols-12 gap-gutter-sm items-center hover:text-light-primary dark:hover:text-dark-primary">
+            <span class="sm:col-span-5 font-headline text-title-md">${p.title}</span>
+            <span class="sm:col-span-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">${p.tech.join(' · ')}</span>
+            <span class="sm:col-span-3 font-label text-label-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">${p.year}</span>
+            <span class="sm:col-span-1 text-right font-label text-label-md">→</span>
+          </button>
+        `).join('');
+        projectsList.querySelectorAll('.proj-row').forEach((b) => b.addEventListener('click', () => openProject(b.getAttribute('data-proj-id'))));
+      }
+
+      document.querySelectorAll('.proj-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.proj-filter').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          renderRows();
+        });
+      });
+      renderRows();
+
+      // Process Stepper
+      const STEPS = [
+        { num: 'STEP 01 // FRAME', title: 'Define failure modes before writing a line of PyTorch.', desc: 'Translate product requirements into mathematical objectives, latency budgets, and hard acceptance thresholds.', tags: ['Brief', 'Constraints', 'Targets', 'Feasibility'] },
+        { num: 'STEP 02 // DATA', title: 'Curate, deduplicate, and version the ground truth.', desc: 'Build deterministic ingestion, MinHash deduplication, and quality gates so training runs are reproducible.', tags: ['Curation', 'Dedup', 'Versioning', 'Lineage'] },
+        { num: 'STEP 03 // TRAIN', title: 'Scale architectures with controlled optimization.', desc: 'Distributed FSDP and JAX training with live loss-landscape diagnostics and spectral adapter initialization.', tags: ['PyTorch', 'JAX', 'FSDP', 'Ablations'] },
+        { num: 'STEP 04 // EVALUATE', title: 'Prove generalization on held-out and adversarial suites.', desc: 'Run automated calibration checks, red-team prompts, and slice-level error analysis before release.', tags: ['Harnesses', 'Calibration', 'Red-team', 'ECE'] },
+        { num: 'STEP 05 // DEPLOY', title: 'Ship low-latency serving with one-command rollback.', desc: 'Quantized vLLM and Triton kernels with strict p95 latency SLAs and schema-constrained outputs.', tags: ['vLLM', 'Triton', 'Quantization', 'SLAs'] },
+        { num: 'STEP 06 // MONITOR', title: 'Detect drift and close the retraining loop.', desc: 'Track embedding drift, confidence shifts, and production edge cases back into the dataset.', tags: ['Drift', 'Telemetry', 'Retraining', 'Feedback'] }
+      ];
+      document.querySelectorAll('.proc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = STEPS[Number(btn.getAttribute('data-step'))];
+          document.getElementById('proc-num').textContent = s.num;
+          document.getElementById('proc-title').textContent = s.title;
+          document.getElementById('proc-desc').textContent = s.desc;
+          document.getElementById('proc-tags').innerHTML = s.tags.map((t) => `<span class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">${t}</span>`).join('');
+          document.querySelectorAll('.proc-btn').forEach((b) => {
+            b.classList.toggle('text-light-primary', b === btn);
+            b.classList.toggle('dark:text-dark-primary', b === btn);
+          });
+        });
+      });
+
+      // Interactive 3-4-2 MLP + Hero Canvas
+      const drawer = document.getElementById('interactive-model-drawer');
+      const toggleLabBtn = document.getElementById('toggle-lab-btn');
+      toggleLabBtn.addEventListener('click', () => {
+        const open = drawer.hasAttribute('hidden');
+        if (open) { drawer.removeAttribute('hidden'); toggleLabBtn.setAttribute('aria-expanded', 'true'); }
+        else { drawer.setAttribute('hidden', ''); toggleLabBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      document.getElementById('close-lab-btn').addEventListener('click', () => { drawer.setAttribute('hidden', ''); toggleLabBtn.setAttribute('aria-expanded', 'false'); });
+
+      const canvas = document.getElementById('neural-canvas');
+      const ctx = canvas.getContext('2d');
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let isPaused = reducedMotion;
+      let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let pointer = { x: 0.5, y: 0.5, clientX: -999, clientY: -999 }, smoothPointer = { x: 0.5, y: 0.5 };
+      let tick = 0, mode = 'inference', modeTimer = 0, epoch = 42;
+
+      const LAYER_SPECS = [
+        { count: 8, z: -320, x: -460 }, { count: 14, z: -160, x: -230 },
+        { count: 18, z: 0, x: 0 }, { count: 14, z: 160, x: 230 }, { count: 4, z: 320, x: 460 }
+      ];
+      const neurons = [];
+      const layerGroups = LAYER_SPECS.map((spec, lIdx) => {
+        const cols = spec.count > 10 ? 3 : (spec.count > 6 ? 2 : 1), rows = Math.ceil(spec.count / cols), group = [];
+        for (let i = 0; i < spec.count; i++) {
+          const r = Math.floor(i / cols), c = i % cols;
+          const n = { id: `L${lIdx}·N${i + 1}`, layer: lIdx, index: i, wx: spec.x + (c - (cols - 1) / 2) * 52, wy: (r - (rows - 1) / 2) * 68 + ((c % 2) * 20 - 10), wz: spec.z + (c - (cols - 1) / 2) * 34, activation: Math.random(), radius: lIdx === 4 ? 6.5 : 3.8, sx: 0, sy: 0, depth: 1, outEdges: [], inEdges: [] };
+          neurons.push(n); group.push(n);
+        }
+        return group;
+      });
+      const connections = [];
+      for (let l = 0; l < layerGroups.length - 1; l++) {
+        layerGroups[l].forEach((n1, i) => layerGroups[l + 1].forEach((n2, j) => {
+          if ((i + j) % 2 === 0 || Math.abs(i / layerGroups[l].length - j / layerGroups[l + 1].length) < 0.28) {
+            const e = { from: n1, to: n2, layer: l, weight: Math.random() * 1.6 - 0.8 };
+            connections.push(e); n1.outEdges.push(e); n2.inEdges.push(e);
+          }
+        }));
+      }
+      const pulses = Array.from({ length: 30 }, (_, idx) => ({ conn: connections[idx % connections.length], t: Math.random(), speed: 0.012 + Math.random() * 0.01 }));
+
+      document.getElementById('pause-anim-btn').addEventListener('click', (e) => {
+        isPaused = !isPaused;
+        document.getElementById('pause-label').textContent = isPaused ? 'Play' : 'Pause';
+        e.currentTarget.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        if (!isPaused) requestAnimationFrame(draw);
+      });
+
+      function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw() {
+        const isDark = htmlEl.classList.contains('dark');
+        const edgeFaint = isDark ? 'rgba(180,197,255,0.06)' : 'rgba(21,27,41,0.07)';
+        const blue = isDark ? '#3B82F6' : '#004AC6', cyan = isDark ? '#22D3EE' : '#006780', violet = isDark ? '#A78BFA' : '#6A1EDB', idle = isDark ? 'rgba(141,144,160,0.35)' : 'rgba(67,70,85,0.35)';
+
+        ctx.clearRect(0, 0, W, H);
+        smoothPointer.x += (pointer.x - smoothPointer.x) * 0.05;
+        smoothPointer.y += (pointer.y - smoothPointer.y) * 0.05;
+        const yaw = -0.34 + (smoothPointer.x - 0.5) * 0.22 + (isPaused ? 0 : Math.sin(tick * 0.004) * 0.05);
+        const pitch = 0.14 + (smoothPointer.y - 0.5) * 0.14;
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw), cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+        neurons.forEach((n) => {
+          const x1 = n.wx * cosY - n.wz * sinY, z1 = n.wx * sinY + n.wz * cosY;
+          const y2 = n.wy * cosP - z1 * sinP, z2 = n.wy * sinP + z1 * cosP;
+          const s = 880 / (880 + z2 + 220);
+          n.sx = W * 0.54 + x1 * s; n.sy = H * 0.45 + y2 * s; n.depth = s;
+        });
+
+        connections.forEach((c) => {
+          ctx.strokeStyle = edgeFaint; ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(c.from.sx, c.from.sy); ctx.lineTo(c.to.sx, c.to.sy); ctx.stroke();
+        });
+
+        if (!isPaused) {
+          modeTimer++;
+          if (mode === 'inference' && modeTimer > 420) {
+            mode = 'backprop'; modeTimer = 0; epoch++;
+            document.getElementById('stat-epoch').textContent = String(epoch).padStart(3, '0');
+            document.getElementById('cycle-mode').textContent = 'BACKPROP';
+            document.getElementById('cycle-dot').className = 'w-2 h-2 rounded-full bg-signal-violet inline-block';
+          } else if (mode === 'backprop' && modeTimer > 220) {
+            mode = 'inference'; modeTimer = 0;
+            document.getElementById('cycle-mode').textContent = 'INFERENCE';
+            document.getElementById('cycle-dot').className = 'w-2 h-2 rounded-full bg-signal-cyan inline-block';
+          }
+        }
+
+        pulses.forEach((p) => {
+          if (!isPaused) {
+            p.t += mode === 'backprop' ? -p.speed : p.speed;
+            if (mode === 'inference' && p.t >= 1) { const pool = p.conn.to.outEdges; p.conn = pool.length ? pool[Math.floor(Math.random() * pool.length)] : connections[0]; p.t = 0; }
+            else if (mode === 'backprop' && p.t <= 0) { const pool = p.conn.from.inEdges; p.conn = pool.length ? pool[Math.floor(Math.random() * pool.length)] : connections[0]; p.t = 1; }
+          }
+          ctx.fillStyle = mode === 'backprop' ? violet : cyan;
+          ctx.beginPath(); ctx.arc(p.conn.from.sx + (p.conn.to.sx - p.conn.from.sx) * p.t, p.conn.from.sy + (p.conn.to.sy - p.conn.from.sy) * p.t, 2.2 * p.conn.from.depth, 0, Math.PI * 2); ctx.fill();
+        });
+
+        neurons.forEach((n) => {
+          ctx.fillStyle = n.activation > 0.55 ? (n.layer === 0 ? cyan : blue) : idle;
+          ctx.beginPath(); ctx.arc(n.sx, n.sy, n.radius * n.depth, 0, Math.PI * 2); ctx.fill();
+        });
+
+        if (!isPaused && !document.hidden) { tick++; requestAnimationFrame(draw); }
+      }
+
+      window.addEventListener('pointermove', (e) => { pointer.x = e.clientX / window.innerWidth; pointer.y = e.clientY / window.innerHeight; });
+      window.addEventListener('scroll', () => { heroWrap.style.opacity = Math.max(0.15, 1 - (window.scrollY / window.innerHeight) * 0.85).toFixed(2); }, { passive: true });
+      window.addEventListener('resize', () => { resize(); if (isPaused) draw(); });
+
+      // UMAP Scatter
+      const umapCanvas = document.getElementById('umap-canvas'), uCtx = umapCanvas.getContext('2d');
+      const uPts = [
+        ...Array.from({ length: 16 }, () => ({ x: 65 + (Math.random() - 0.5) * 45, y: 55 + (Math.random() - 0.5) * 35, c: '#06B6D4' })),
+        ...Array.from({ length: 16 }, () => ({ x: 165 + (Math.random() - 0.5) * 50, y: 120 + (Math.random() - 0.5) * 35, c: '#3B82F6' })),
+        ...Array.from({ length: 14 }, () => ({ x: 250 + (Math.random() - 0.5) * 45, y: 65 + (Math.random() - 0.5) * 35, c: '#A78BFA' }))
+      ];
+      function drawUMAP(mx = -99, my = -99) {
+        uCtx.clearRect(0, 0, 320, 180);
+        uPts.forEach((pt) => { uCtx.fillStyle = pt.c; uCtx.beginPath(); uCtx.arc(pt.x, pt.y, Math.hypot(mx - pt.x, my - pt.y) < 32 ? 4 : 2.5, 0, Math.PI * 2); uCtx.fill(); });
+      }
+      umapCanvas.addEventListener('pointermove', (e) => { const r = umapCanvas.getBoundingClientRect(); drawUMAP(((e.clientX - r.left) / r.width) * 320, ((e.clientY - r.top) / r.height) * 180); });
+      umapCanvas.addEventListener('pointerleave', () => drawUMAP());
+      drawUMAP();
+
+      document.getElementById('copy-email-btn').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText('arjun@visible-intelligence.dev').catch(() => {});
+        const t = document.getElementById('copy-toast'); t.removeAttribute('hidden'); setTimeout(() => t.setAttribute('hidden', ''), 2000);
+      });
+
+      resize();
+      draw();
+    })();
+  </script>
+
+
+</body></html>

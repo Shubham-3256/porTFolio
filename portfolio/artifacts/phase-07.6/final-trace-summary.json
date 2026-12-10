@@ -1,0 +1,81 @@
+{
+  "topLongTasks": [
+    {
+      "durMs": 191.1,
+      "breakdown": {
+        "Scheduler::RunTask": 191.1,
+        "GpuChannel::ExecuteDeferredRequest": 191.1,
+        "GPUTask": 191,
+        "RendererRasterWorker": 191,
+        "CommandBuffer::Flush": 191,
+        "CommandBufferStub::OnAsyncFlush": 191,
+        "CommandBufferService:PutChanged": 191,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 189.7,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 189.6
+      }
+    },
+    {
+      "durMs": 114.9,
+      "breakdown": {
+        "Scheduler::RunTask": 114.9,
+        "GpuChannel::ExecuteDeferredRequest": 114.9,
+        "GPUTask": 114.9,
+        "RendererRasterWorker": 114.9,
+        "CommandBuffer::Flush": 114.9,
+        "CommandBufferStub::OnAsyncFlush": 114.8,
+        "CommandBufferService:PutChanged": 114.8,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 112.5,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 112.5
+      }
+    },
+    {
+      "durMs": 100.2,
+      "breakdown": {
+        "Scheduler::RunTask": 100.2,
+        "GpuChannel::ExecuteDeferredRequest": 100.2,
+        "GPUTask": 100.2,
+        "RendererRasterWorker": 100.2,
+        "CommandBuffer::Flush": 100.2,
+        "CommandBufferStub::OnAsyncFlush": 100.2,
+        "CommandBufferService:PutChanged": 100.2,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 99.5,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 99.5
+      }
+    },
+    {
+      "durMs": 97.3,
+      "breakdown": {
+        "Layout": 90.3
+      }
+    },
+    {
+      "durMs": 95.9,
+      "breakdown": {}
+    },
+    {
+      "durMs": 78.4,
+      "breakdown": {
+        "FireAnimationFrame": 77.6,
+        "FunctionCall": 77.5,
+        "GLES2Implementation::GetProgramiv": 58.9,
+        "ImplementationBase::WaitForCmd": 58.9,
+        "CommandBufferHelper::Finish": 58.9,
+        "CommandBufferProxyImpl::WaitForGetOffset": 58.9
+      }
+    },
+    {
+      "durMs": 64.5,
+      "breakdown": {
+        "Scheduler::RunTask": 64.5,
+        "GpuChannel::ExecuteDeferredRequest": 64.5,
+        "GPUTask": 64.5,
+        "RendererRasterWorker": 64.5,
+        "CommandBuffer::Flush": 64.4,
+        "CommandBufferStub::OnAsyncFlush": 64.4,
+        "CommandBufferService:PutChanged": 64.4,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM": 64.4,
+        "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush": 64.4
+      }
+    }
+  ]
+}

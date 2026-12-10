@@ -1,0 +1,788 @@
+{
+  "capturedAt": "2026-12-10T16:01:55.748Z",
+  "hardwareIterations": [
+    {
+      "framesSampled": 91,
+      "avgFrameMs": 16.67,
+      "p95FrameMs": 16.7,
+      "estimatedFps": 60,
+      "longTasks": [
+        {
+          "name": "self",
+          "duration": 78,
+          "startTime": 1054.3
+        }
+      ],
+      "longTaskCount": 1,
+      "maxLongTaskMs": 78,
+      "tbtMs": 28,
+      "lcpMs": 496,
+      "cls": 0.0015,
+      "domNodeCount": 2657,
+      "webglContextCount": 1,
+      "networkRequestCount": 28,
+      "initialJsKB": 170.3,
+      "lazyJsKB": 227.7,
+      "totalTransferKB": 479.5,
+      "failedResponses": [],
+      "topJsChunks": [
+        {
+          "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+          "transferKB": 167.3,
+          "decodedKB": 672,
+          "startMs": 628
+        },
+        {
+          "chunk": "fd9d1056-7408a94c6f324d24.js",
+          "transferKB": 52.8,
+          "decodedKB": 168.8,
+          "startMs": 38
+        },
+        {
+          "chunk": "9254.b4413b3ae51ea797.js",
+          "transferKB": 49.2,
+          "decodedKB": 153.5,
+          "startMs": 628
+        },
+        {
+          "chunk": "2117-278cbb334d5b360c.js",
+          "transferKB": 31.4,
+          "decodedKB": 121.5,
+          "startMs": 39
+        },
+        {
+          "chunk": "page-27a027b2f2a1cac8.js",
+          "transferKB": 29.9,
+          "decodedKB": 117.9,
+          "startMs": 39
+        },
+        {
+          "chunk": "739-5407fb2ecd38acb0.js",
+          "transferKB": 9.5,
+          "decodedKB": 27.1,
+          "startMs": 39
+        },
+        {
+          "chunk": "5171.40074a685efdc200.js",
+          "transferKB": 7.5,
+          "decodedKB": 20.9,
+          "startMs": 629
+        },
+        {
+          "chunk": "6462-7982eca4d7127e41.js",
+          "transferKB": 6.3,
+          "decodedKB": 16.8,
+          "startMs": 39
+        },
+        {
+          "chunk": "2696-e8433932692d0d15.js",
+          "transferKB": 5.3,
+          "decodedKB": 14.5,
+          "startMs": 39
+        },
+        {
+          "chunk": "1055.9a83646c9959dc5c.js",
+          "transferKB": 4.3,
+          "decodedKB": 10.9,
+          "startMs": 318
+        },
+        {
+          "chunk": "2290.5b50b1821cbd1449.js",
+          "transferKB": 4.1,
+          "decodedKB": 11.1,
+          "startMs": 324
+        },
+        {
+          "chunk": "3206-e1b385ca54035657.js",
+          "transferKB": 4,
+          "decodedKB": 9.8,
+          "startMs": 39
+        }
+      ]
+    },
+    {
+      "framesSampled": 90,
+      "avgFrameMs": 16.67,
+      "p95FrameMs": 16.7,
+      "estimatedFps": 60,
+      "longTasks": [
+        {
+          "name": "self",
+          "duration": 71,
+          "startTime": 1029
+        }
+      ],
+      "longTaskCount": 1,
+      "maxLongTaskMs": 71,
+      "tbtMs": 21,
+      "lcpMs": 484,
+      "cls": 0.0015,
+      "domNodeCount": 2654,
+      "webglContextCount": 1,
+      "networkRequestCount": 28,
+      "initialJsKB": 170.3,
+      "lazyJsKB": 227.7,
+      "totalTransferKB": 479.5,
+      "failedResponses": [],
+      "topJsChunks": [
+        {
+          "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+          "transferKB": 167.3,
+          "decodedKB": 672,
+          "startMs": 604
+        },
+        {
+          "chunk": "fd9d1056-7408a94c6f324d24.js",
+          "transferKB": 52.8,
+          "decodedKB": 168.8,
+          "startMs": 39
+        },
+        {
+          "chunk": "9254.b4413b3ae51ea797.js",
+          "transferKB": 49.2,
+          "decodedKB": 153.5,
+          "startMs": 604
+        },
+        {
+          "chunk": "2117-278cbb334d5b360c.js",
+          "transferKB": 31.4,
+          "decodedKB": 121.5,
+          "startMs": 40
+        },
+        {
+          "chunk": "page-27a027b2f2a1cac8.js",
+          "transferKB": 29.9,
+          "decodedKB": 117.9,
+          "startMs": 40
+        },
+        {
+          "chunk": "739-5407fb2ecd38acb0.js",
+          "transferKB": 9.5,
+          "decodedKB": 27.1,
+          "startMs": 40
+        },
+        {
+          "chunk": "5171.40074a685efdc200.js",
+          "transferKB": 7.5,
+          "decodedKB": 20.9,
+          "startMs": 605
+        },
+        {
+          "chunk": "6462-7982eca4d7127e41.js",
+          "transferKB": 6.3,
+          "decodedKB": 16.8,
+          "startMs": 40
+        },
+        {
+          "chunk": "2696-e8433932692d0d15.js",
+          "transferKB": 5.3,
+          "decodedKB": 14.5,
+          "startMs": 40
+        },
+        {
+          "chunk": "1055.9a83646c9959dc5c.js",
+          "transferKB": 4.3,
+          "decodedKB": 10.9,
+          "startMs": 340
+        },
+        {
+          "chunk": "2290.5b50b1821cbd1449.js",
+          "transferKB": 4.1,
+          "decodedKB": 11.1,
+          "startMs": 347
+        },
+        {
+          "chunk": "3206-e1b385ca54035657.js",
+          "transferKB": 4,
+          "decodedKB": 9.8,
+          "startMs": 40
+        }
+      ]
+    },
+    {
+      "framesSampled": 90,
+      "avgFrameMs": 16.67,
+      "p95FrameMs": 16.8,
+      "estimatedFps": 60,
+      "longTasks": [
+        {
+          "name": "self",
+          "duration": 78,
+          "startTime": 1051.2
+        }
+      ],
+      "longTaskCount": 1,
+      "maxLongTaskMs": 78,
+      "tbtMs": 28,
+      "lcpMs": 512,
+      "cls": 0.0015,
+      "domNodeCount": 2660,
+      "webglContextCount": 1,
+      "networkRequestCount": 28,
+      "initialJsKB": 170.3,
+      "lazyJsKB": 227.7,
+      "totalTransferKB": 479.5,
+      "failedResponses": [],
+      "topJsChunks": [
+        {
+          "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+          "transferKB": 167.3,
+          "decodedKB": 672,
+          "startMs": 644
+        },
+        {
+          "chunk": "fd9d1056-7408a94c6f324d24.js",
+          "transferKB": 52.8,
+          "decodedKB": 168.8,
+          "startMs": 38
+        },
+        {
+          "chunk": "9254.b4413b3ae51ea797.js",
+          "transferKB": 49.2,
+          "decodedKB": 153.5,
+          "startMs": 644
+        },
+        {
+          "chunk": "2117-278cbb334d5b360c.js",
+          "transferKB": 31.4,
+          "decodedKB": 121.5,
+          "startMs": 38
+        },
+        {
+          "chunk": "page-27a027b2f2a1cac8.js",
+          "transferKB": 29.9,
+          "decodedKB": 117.9,
+          "startMs": 39
+        },
+        {
+          "chunk": "739-5407fb2ecd38acb0.js",
+          "transferKB": 9.5,
+          "decodedKB": 27.1,
+          "startMs": 38
+        },
+        {
+          "chunk": "5171.40074a685efdc200.js",
+          "transferKB": 7.5,
+          "decodedKB": 20.9,
+          "startMs": 645
+        },
+        {
+          "chunk": "6462-7982eca4d7127e41.js",
+          "transferKB": 6.3,
+          "decodedKB": 16.8,
+          "startMs": 38
+        },
+        {
+          "chunk": "2696-e8433932692d0d15.js",
+          "transferKB": 5.3,
+          "decodedKB": 14.5,
+          "startMs": 39
+        },
+        {
+          "chunk": "1055.9a83646c9959dc5c.js",
+          "transferKB": 4.3,
+          "decodedKB": 10.9,
+          "startMs": 316
+        },
+        {
+          "chunk": "2290.5b50b1821cbd1449.js",
+          "transferKB": 4.1,
+          "decodedKB": 11.1,
+          "startMs": 326
+        },
+        {
+          "chunk": "3206-e1b385ca54035657.js",
+          "transferKB": 4,
+          "decodedKB": 9.8,
+          "startMs": 39
+        }
+      ]
+    }
+  ],
+  "hardwareRepresentative": {
+    "estimatedFps": 60,
+    "avgFrameMs": 16.67,
+    "p95FrameMs": 16.7,
+    "maxLongTaskMs": 78,
+    "longTaskCount": 1,
+    "tbtMs": 28,
+    "lcpMs": 496,
+    "cls": 0.0015,
+    "domNodeCount": 2657,
+    "networkRequestCount": 28,
+    "webglContextCount": 1,
+    "initialJsKB": 170.3,
+    "lazyJsKB": 227.7,
+    "totalTransferKB": 479.5,
+    "topJsChunks": [
+      {
+        "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+        "transferKB": 167.3,
+        "decodedKB": 672,
+        "startMs": 628
+      },
+      {
+        "chunk": "fd9d1056-7408a94c6f324d24.js",
+        "transferKB": 52.8,
+        "decodedKB": 168.8,
+        "startMs": 38
+      },
+      {
+        "chunk": "9254.b4413b3ae51ea797.js",
+        "transferKB": 49.2,
+        "decodedKB": 153.5,
+        "startMs": 628
+      },
+      {
+        "chunk": "2117-278cbb334d5b360c.js",
+        "transferKB": 31.4,
+        "decodedKB": 121.5,
+        "startMs": 39
+      },
+      {
+        "chunk": "page-27a027b2f2a1cac8.js",
+        "transferKB": 29.9,
+        "decodedKB": 117.9,
+        "startMs": 39
+      },
+      {
+        "chunk": "739-5407fb2ecd38acb0.js",
+        "transferKB": 9.5,
+        "decodedKB": 27.1,
+        "startMs": 39
+      },
+      {
+        "chunk": "5171.40074a685efdc200.js",
+        "transferKB": 7.5,
+        "decodedKB": 20.9,
+        "startMs": 629
+      },
+      {
+        "chunk": "6462-7982eca4d7127e41.js",
+        "transferKB": 6.3,
+        "decodedKB": 16.8,
+        "startMs": 39
+      },
+      {
+        "chunk": "2696-e8433932692d0d15.js",
+        "transferKB": 5.3,
+        "decodedKB": 14.5,
+        "startMs": 39
+      },
+      {
+        "chunk": "1055.9a83646c9959dc5c.js",
+        "transferKB": 4.3,
+        "decodedKB": 10.9,
+        "startMs": 318
+      },
+      {
+        "chunk": "2290.5b50b1821cbd1449.js",
+        "transferKB": 4.1,
+        "decodedKB": 11.1,
+        "startMs": 324
+      },
+      {
+        "chunk": "3206-e1b385ca54035657.js",
+        "transferKB": 4,
+        "decodedKB": 9.8,
+        "startMs": 39
+      }
+    ]
+  },
+  "swiftshaderIterations": [
+    {
+      "framesSampled": 41,
+      "avgFrameMs": 35.77,
+      "p95FrameMs": 50,
+      "estimatedFps": 28,
+      "longTasks": [
+        {
+          "name": "self",
+          "duration": 59,
+          "startTime": 2130.5
+        }
+      ],
+      "longTaskCount": 1,
+      "maxLongTaskMs": 59,
+      "tbtMs": 9,
+      "lcpMs": 500,
+      "cls": 0.0015,
+      "domNodeCount": 2658,
+      "webglContextCount": 1,
+      "networkRequestCount": 28,
+      "initialJsKB": 170.3,
+      "lazyJsKB": 227.7,
+      "totalTransferKB": 479.5,
+      "failedResponses": [],
+      "topJsChunks": [
+        {
+          "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+          "transferKB": 167.3,
+          "decodedKB": 672,
+          "startMs": 612
+        },
+        {
+          "chunk": "fd9d1056-7408a94c6f324d24.js",
+          "transferKB": 52.8,
+          "decodedKB": 168.8,
+          "startMs": 52
+        },
+        {
+          "chunk": "9254.b4413b3ae51ea797.js",
+          "transferKB": 49.2,
+          "decodedKB": 153.5,
+          "startMs": 613
+        },
+        {
+          "chunk": "2117-278cbb334d5b360c.js",
+          "transferKB": 31.4,
+          "decodedKB": 121.5,
+          "startMs": 52
+        },
+        {
+          "chunk": "page-27a027b2f2a1cac8.js",
+          "transferKB": 29.9,
+          "decodedKB": 117.9,
+          "startMs": 53
+        },
+        {
+          "chunk": "739-5407fb2ecd38acb0.js",
+          "transferKB": 9.5,
+          "decodedKB": 27.1,
+          "startMs": 52
+        },
+        {
+          "chunk": "5171.40074a685efdc200.js",
+          "transferKB": 7.5,
+          "decodedKB": 20.9,
+          "startMs": 613
+        },
+        {
+          "chunk": "6462-7982eca4d7127e41.js",
+          "transferKB": 6.3,
+          "decodedKB": 16.8,
+          "startMs": 52
+        },
+        {
+          "chunk": "2696-e8433932692d0d15.js",
+          "transferKB": 5.3,
+          "decodedKB": 14.5,
+          "startMs": 52
+        },
+        {
+          "chunk": "1055.9a83646c9959dc5c.js",
+          "transferKB": 4.3,
+          "decodedKB": 10.9,
+          "startMs": 378
+        },
+        {
+          "chunk": "2290.5b50b1821cbd1449.js",
+          "transferKB": 4.1,
+          "decodedKB": 11.1,
+          "startMs": 383
+        },
+        {
+          "chunk": "3206-e1b385ca54035657.js",
+          "transferKB": 4,
+          "decodedKB": 9.8,
+          "startMs": 52
+        }
+      ]
+    },
+    {
+      "framesSampled": 40,
+      "avgFrameMs": 37.5,
+      "p95FrameMs": 66.7,
+      "estimatedFps": 26.7,
+      "longTasks": [
+        {
+          "name": "self",
+          "duration": 54,
+          "startTime": 2022.8
+        }
+      ],
+      "longTaskCount": 1,
+      "maxLongTaskMs": 54,
+      "tbtMs": 4,
+      "lcpMs": 416,
+      "cls": 0.0015,
+      "domNodeCount": 2658,
+      "webglContextCount": 1,
+      "networkRequestCount": 28,
+      "initialJsKB": 170.3,
+      "lazyJsKB": 227.7,
+      "totalTransferKB": 479.5,
+      "failedResponses": [],
+      "topJsChunks": [
+        {
+          "chunk": "b536a0f1.41d2bb65dc6b4641.js",
+          "transferKB": 167.3,
+          "decodedKB": 672,
+          "startMs": 525
+        },
+        {
+          "chunk": "fd9d1056-7408a94c6f324d24.js",
+          "transferKB": 52.8,
+          "decodedKB": 168.8,
+          "startMs": 33
+        },
+        {
+          "chunk": "9254.b4413b3ae51ea797.js",
+          "transferKB": 49.2,
+          "decodedKB": 153.5,
+          "startMs": 525
+        },
+        {
+          "chunk": "2117-278cbb334d5b360c.js",
+          "transferKB": 31.4,
+          "decodedKB": 121.5,
+          "startMs": 33
+        },
+        {
+          "chunk": "page-27a027b2f2a1cac8.js",
+          "transferKB": 29.9,
+          "decodedKB": 117.9,
+          "startMs": 33
+        },
+        {
+          "chunk": "739-5407fb2ecd38acb0.js",
+          "transferKB": 9.5,
+          "decodedKB": 27.1,
+          "startMs": 33
+        },
+        {
+          "chunk": "5171.40074a685efdc200.js",
+          "transferKB": 7.5,
+          "decodedKB": 20.9,
+          "startMs": 525
+        },
+        {
+          "chunk": "6462-7982eca4d7127e41.js",
+          "transferKB": 6.3,
+          "decodedKB": 16.8,
+          "startMs": 33
+        },
+        {
+          "chunk": "2696-e8433932692d0d15.js",
+          "transferKB": 5.3,
+          "decodedKB": 14.5,
+          "startMs": 33
+        },
+        {
+          "chunk": "1055.9a83646c9959dc5c.js",
+          "transferKB": 4.3,
+          "decodedKB": 10.9,
+          "startMs": 305
+        },
+        {
+          "chunk": "2290.5b50b1821cbd1449.js",
+          "transferKB": 4.1,
+          "decodedKB": 11.1,
+          "startMs": 311
+        },
+        {
+          "chunk": "3206-e1b385ca54035657.js",
+          "transferKB": 4,
+          "decodedKB": 9.8,
+          "startMs": 33
+        }
+      ]
+    }
+  ],
+  "swiftshaderRepresentative": {
+    "estimatedFps": 28,
+    "avgFrameMs": 37.5,
+    "p95FrameMs": 66.7,
+    "maxLongTaskMs": 59,
+    "longTaskCount": 1
+  },
+  "lighthouseFinal": [
+    {
+      "url": "http://localhost:3000",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "metrics": {
+        "fcpMs": 429,
+        "lcpMs": 429,
+        "tbtMs": 64,
+        "cls": 0.0017,
+        "siMs": 744
+      },
+      "consoleErrors": 0
+    },
+    {
+      "url": "http://localhost:3000",
+      "formFactor": "mobile",
+      "performance": 83,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "metrics": {
+        "fcpMs": 1055,
+        "lcpMs": 1055,
+        "tbtMs": 707,
+        "cls": 0.002,
+        "siMs": 1402
+      },
+      "consoleErrors": 0
+    },
+    {
+      "url": "http://localhost:3000/projects/neural-engine",
+      "formFactor": "desktop",
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "metrics": {
+        "fcpMs": 216,
+        "lcpMs": 216,
+        "tbtMs": 122,
+        "cls": 0.0037,
+        "siMs": 371
+      },
+      "consoleErrors": 0
+    },
+    {
+      "url": "http://localhost:3000/projects/neural-engine",
+      "formFactor": "mobile",
+      "performance": 78,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "metrics": {
+        "fcpMs": 905,
+        "lcpMs": 905,
+        "tbtMs": 1005,
+        "cls": 0,
+        "siMs": 905
+      },
+      "consoleErrors": 0
+    }
+  ],
+  "a11ySummary": [
+    {
+      "theme": "dark",
+      "route": "/",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "route": "/projects/neural-engine",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "route": "/projects/multi-agent-analyst",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "route": "/",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "route": "/projects/neural-engine",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "route": "/projects/multi-agent-analyst",
+      "violationCount": 0,
+      "violations": []
+    }
+  ],
+  "consoleErrorsCount": 0,
+  "consoleErrors": [],
+  "pageErrorsCount": 0,
+  "viewportOverflowCount": 0,
+  "viewportResults": [
+    {
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320
+    },
+    {
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "viewport": "430x932",
+      "overflowX": false,
+      "scrollWidth": 430,
+      "innerWidth": 430
+    },
+    {
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    {
+      "viewport": "1024x768",
+      "overflowX": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    {
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366
+    },
+    {
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920
+    },
+    {
+      "viewport": "2560x1440",
+      "overflowX": false,
+      "scrollWidth": 2560,
+      "innerWidth": 2560
+    }
+  ],
+  "securityAndSeo": {
+    "homeStatus": 200,
+    "securityHeaders": {
+      "csp": true,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "DENY",
+      "referrerPolicy": "strict-origin-when-cross-origin",
+      "permissionsPolicy": "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+    },
+    "robotsStatus": 200,
+    "robotsDisallowsAdmin": true,
+    "sitemapStatus": 200,
+    "sitemapHasPublishedProjects": true,
+    "sitemapExcludesAdmin": true,
+    "faviconStatus": 200,
+    "iconSvgStatus": 200,
+    "adminNoAuthStatus": 307,
+    "adminApiProjectsStatus": 401,
+    "adminApiMessagesStatus": 401,
+    "adminApiMediaStatus": 401,
+    "contactWrongContentTypeStatus": 415,
+    "contactOversizedPayloadStatus": 413,
+    "staticChunkCountScanned": 66,
+    "bundleLeaks": []
+  }
+}
