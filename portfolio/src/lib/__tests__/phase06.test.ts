@@ -93,6 +93,27 @@ export async function runPhase06Tests(): Promise<{
     contactSubtext: '',
   });
   assert.equal(invalidProfile.success, false);
+
+  const validMinimalProfile = profileUpdateSchema.safeParse({
+    fullName: '',
+    displayName: 'Visible Intelligence',
+    title: 'AI & ML Engineer',
+    heroHeadline: ['Engineering', 'Intelligence'],
+    heroDescription: 'Concise systems overview.',
+    bio: 'Computer Science graduate focused on machine learning systems and data science.',
+    qualification: 'B.Tech in Computer Science and Engineering',
+    cgpa: '9.01',
+    portraitUrl: '',
+    location: '',
+    email: '',
+    githubUsername: '',
+    githubProfileUrl: '',
+    linkedinUrl: '',
+    availabilityStatus: 'Open to opportunities',
+    contactHeadline: 'Get in touch',
+    contactSubtext: 'Open to collaborations.',
+  });
+  assert.equal(validMinimalProfile.success, true);
   checks.push('Project, research, and profile Zod validation');
 
   // 3. Binary magic-byte upload validation (never trusting spoofed MIME/extensions)

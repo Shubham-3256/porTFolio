@@ -40,13 +40,8 @@ export function ProfileEditorForm({
     initialProfile.heroDescription ?? '',
   );
   const [bio, setBio] = useState(initialProfile.bio);
-  const [extendedBio, setExtendedBio] = useState(initialProfile.extendedBio);
-  const [researchFocus, setResearchFocus] = useState(initialProfile.researchFocus);
   const [qualification, setQualification] = useState(initialProfile.qualification);
   const [cgpa, setCgpa] = useState(initialProfile.cgpa);
-  const [interests, setInterests] = useState<string[]>([
-    ...initialProfile.interests,
-  ]);
   const [portraitUrl, setPortraitUrl] = useState(initialProfile.portraitUrl);
   const [location, setLocation] = useState(initialProfile.location);
   const [email, setEmail] = useState(initialProfile.email);
@@ -109,11 +104,8 @@ export function ProfileEditorForm({
           heroHeadline,
           heroDescription,
           bio,
-          extendedBio,
-          researchFocus,
           qualification,
           cgpa,
-          interests,
           portraitUrl,
           location,
           email,
@@ -204,6 +196,9 @@ export function ProfileEditorForm({
           </h2>
           <p className="mt-2 font-body text-sm text-text-secondary">{bio}</p>
           <div className="mt-3 flex flex-wrap gap-3 font-mono text-xs text-text-muted">
+            {qualification && <span>{qualification}</span>}
+            {cgpa && <span>CGPA: {cgpa}</span>}
+            {availabilityStatus && <span>{availabilityStatus}</span>}
             {location && <span>Location: {location}</span>}
             {email && <span>Email: {email}</span>}
             {githubUsername && <span>GitHub: @{githubUsername}</span>}
@@ -302,8 +297,9 @@ export function ProfileEditorForm({
         </AdminField>
 
         <AdminField
-          label="Primary Biography"
+          label="About Me Introductory Paragraph"
           htmlFor="prof-bio"
+          hint="Displayed as the single concise paragraph in the public About Me section."
           error={fieldErrors.bio}
         >
           <textarea
@@ -318,29 +314,12 @@ export function ProfileEditorForm({
             className={ADMIN_INPUT_CLASS}
           />
         </AdminField>
-
-        <AdminField
-          label="Extended Engineering Philosophy"
-          htmlFor="prof-extbio"
-          error={fieldErrors.extendedBio}
-        >
-          <textarea
-            id="prof-extbio"
-            rows={3}
-            value={extendedBio}
-            onChange={(e) => {
-              setExtendedBio(e.target.value);
-              markDirty();
-            }}
-            className={ADMIN_INPUT_CLASS}
-          />
-        </AdminField>
       </section>
 
-      {/* Academic, Interests & Portrait */}
+      {/* Academic Summary & Portrait */}
       <section className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6">
         <h2 className="font-headline text-base font-semibold text-text-primary">
-          Academic Summary, Interests &amp; Portrait
+          Academic Summary &amp; Portrait
         </h2>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -378,33 +357,6 @@ export function ProfileEditorForm({
             />
           </AdminField>
         </div>
-
-        <AdminField
-          label="Research Interest Summary"
-          htmlFor="prof-resfocus"
-          error={fieldErrors.researchFocus}
-        >
-          <textarea
-            id="prof-resfocus"
-            rows={2}
-            value={researchFocus}
-            onChange={(e) => {
-              setResearchFocus(e.target.value);
-              markDirty();
-            }}
-            className={ADMIN_INPUT_CLASS}
-          />
-        </AdminField>
-
-        <StringListInput
-          label="Professional Interests"
-          values={interests}
-          onChange={(next) => {
-            setInterests(next);
-            markDirty();
-          }}
-          placeholder="Add focus area (e.g. Deep Learning)..."
-        />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <AdminField

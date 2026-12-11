@@ -10,34 +10,6 @@ import type {
   ProfileContent,
 } from '@/types/portfolio';
 
-export interface EngineeringPhilosophyStage {
-  readonly index: string;
-  readonly key: 'understand' | 'experiment' | 'engineer';
-  readonly label: string;
-  readonly cue: string;
-}
-
-export const ENGINEERING_PHILOSOPHY_STAGES: readonly EngineeringPhilosophyStage[] = [
-  {
-    index: '01',
-    key: 'understand',
-    label: 'Understand',
-    cue: 'Frame the data structure, constraints, and mathematical assumptions first.',
-  },
-  {
-    index: '02',
-    key: 'experiment',
-    label: 'Experiment',
-    cue: 'Run controlled baselines, ablations, and quantitative error analysis.',
-  },
-  {
-    index: '03',
-    key: 'engineer',
-    label: 'Engineer',
-    cue: 'Ship reproducible pipelines, typed interfaces, and observable systems.',
-  },
-];
-
 /**
  * Derives 1-2 character monogram purely from configured identity fields.
  * Returns empty string when no public name/displayName is configured.

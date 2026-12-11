@@ -198,11 +198,15 @@ export async function updateAdminProfile(
     hero_headline: input.heroHeadline,
     hero_description: input.heroDescription,
     bio: input.bio,
-    extended_bio: input.extendedBio,
-    research_focus: input.researchFocus,
+    ...(input.extendedBio !== undefined
+      ? { extended_bio: input.extendedBio }
+      : {}),
+    ...(input.researchFocus !== undefined
+      ? { research_focus: input.researchFocus }
+      : {}),
     qualification: input.qualification,
     cgpa: input.cgpa,
-    interests: input.interests,
+    ...(input.interests !== undefined ? { interests: input.interests } : {}),
     portrait_url: input.portraitUrl,
     location: input.location,
     public_email: input.email,
