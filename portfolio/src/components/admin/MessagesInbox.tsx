@@ -1,253 +1,81 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import {
-  Archive,
-  Check,
-  Mail,
-  MailOpen,
-  Reply,
-  Trash2,
-} from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui';
 import type { ContactMessageRecord } from '@/types/portfolio';
+import { adminRequest } from './request';
 import { AdminStatusBanner } from './ui';
 
-export function MessagesInbox({
-  initialMessages,
-}: {
-  initialMessages: readonly ContactMessageRecord[];
-}) {
-  const [messages, setMessages] = useState<ContactMessageRecord[]>([
-    ...initialMessages,
-  ]);
-  const [filter, setFilter] = useState<'all' | 'unread' | 'read' | 'archived'>(
-    'all',
-  );
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [banner, setBanner] = useState<{
-    kind: 'success' | 'error';
-    text: string;
-  } | null>(null);
+const dateFormat = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium', timeStyle: 'short',
+});
 
-  const visibleMessages = useMemo(
-    () =>
-      filter === 'all'
-        ? messages
-        : messages.filter((m) => m.status === filter),
-    [messages, filter],
-  );
+export function MessagesInbox({ initialMessages }: { initialMessages: readonly ContactMessageRecord[] }) {
+  const [messages, setMessages] = useState(initialMessages);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [banner, setBanner] = useState<{ kind: 'success' | 'error'; message: string }>();
+  const visible = unreadOnly ? messages.filter((message) => message.status === 'unread') : messages;
 
-  const updateStatus = async (
-    id: string,
-    status: 'unread' | 'read' | 'archived',
-  ) => {
-    setBanner(null);
+  async function changeMessage(id: string, status?: 'read' | 'unread') {
+    setBusy(true);
+    setBanner(undefined);
     try {
-      const res = await fetch('/api/admin/messages', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
-      });
-      if (!res.ok) throw new Error('Unable to update status.');
-      const now = new Date().toISOString();
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === id
-            ? {
-                ...m,
-                status,
-                readAt: status === 'read' ? now : m.readAt,
-                archivedAt: status === 'archived' ? now : m.archivedAt,
-              }
-            : m,
-        ),
-      );
-    } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof Error ? err.message : 'Status update failed.',
-      });
+      if (status) {
+        await adminRequest('/api/admin/messages', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }),
+        });
+        setMessages((list) => list.map((message) => message.id === id ? { ...message, status } : message));
+        setBanner({ kind: 'success', message: status === 'read' ? 'Marked as read.' : 'Marked as unread.' });
+      } else {
+        await adminRequest(`/api/admin/messages?id=${id}`, { method: 'DELETE' });
+        setMessages((list) => list.filter((message) => message.id !== id));
+        setConfirmDelete(undefined);
+        setBanner({ kind: 'success', message: 'Message deleted.' });
+      }
+    } catch (error) {
+      setBanner({ kind: 'error', message: error instanceof Error ? error.message : 'Could not update the message.' });
+    } finally {
+      setBusy(false);
     }
-  };
-
-  const handleDelete = async (id: string) => {
-    setBanner(null);
-    try {
-      const res = await fetch(
-        `/api/admin/messages?id=${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-      );
-      if (!res.ok) throw new Error('Delete failed.');
-      setMessages((prev) => prev.filter((m) => m.id !== id));
-      setConfirmDeleteId(null);
-      setBanner({ kind: 'success', text: 'Contact message permanently deleted.' });
-    } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof Error ? err.message : 'Delete failed.',
-      });
-    }
-  };
+  }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2">
-        {(['all', 'unread', 'read', 'archived'] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setFilter(tab)}
-            className={`rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
-              filter === tab
-                ? 'border-accent bg-accent text-accent-foreground'
-                : 'border-border bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <Button size="sm" variant={unreadOnly ? 'ghost' : 'secondary'} aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All messages</Button>
+        <Button size="sm" variant={unreadOnly ? 'secondary' : 'ghost'} aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread</Button>
       </div>
-
-      {banner && <AdminStatusBanner kind={banner.kind} message={banner.text} />}
-
-      {visibleMessages.length === 0 ? (
-        <div className="rounded-sm border border-border bg-surface p-8 text-center font-mono text-xs text-text-muted">
-          No messages in the {filter} view.
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {visibleMessages.map((msg) => (
-            <article
-              key={msg.id}
-              className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-5"
-            >
-              <div className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
-                        msg.status === 'unread'
-                          ? 'border-accent bg-surface-elevated text-accent'
-                          : 'border-border text-text-muted'
-                      }`}
-                    >
-                      {msg.status}
-                    </span>
-                    <span className="font-headline text-base font-semibold text-text-primary">
-                      {msg.subject || 'General Inquiry'}
-                    </span>
+      {banner && <AdminStatusBanner {...banner} />}
+      {visible.length === 0 ? <p className="text-sm text-text-muted">{unreadOnly ? 'No unread messages.' : 'No messages yet.'}</p> : (
+        <ul className="divide-y divide-border border-y border-border">
+          {visible.map((message) => (
+            <li key={message.id}>
+              <details className="py-2.5">
+                <summary className="cursor-pointer rounded text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                  <span className="break-words font-semibold">{message.subject || 'General inquiry'}</span>
+                  <span className="ml-2 text-xs text-text-muted">{message.status === 'unread' ? 'Unread' : message.status === 'archived' ? 'Archived' : 'Read'}</span>
+                  <span className="mt-0.5 block break-words pl-4 text-xs text-text-secondary">
+                    {message.senderName} · <time dateTime={message.createdAt}>{dateFormat.format(new Date(message.createdAt))}</time>
+                  </span>
+                </summary>
+                <div className="space-y-3 p-3">
+                  <a href={`mailto:${encodeURIComponent(message.senderEmail)}`} className="break-all text-sm text-accent underline">{message.senderEmail}</a>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.messageBody}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="secondary" disabled={busy} onClick={() => void changeMessage(message.id, message.status === 'read' ? 'unread' : 'read')}>{message.status === 'read' ? 'Mark unread' : 'Mark read'}</Button>
+                    {confirmDelete === message.id ? <>
+                      <Button size="sm" disabled={busy} onClick={() => void changeMessage(message.id)}>Confirm delete</Button>
+                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmDelete(undefined)}>Cancel</Button>
+                    </> : <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmDelete(message.id)}>Delete</Button>}
                   </div>
-                  <p className="mt-1 font-mono text-xs text-text-secondary">
-                    {msg.senderName} ·{' '}
-                    <span className="text-signal">{msg.senderEmail}</span>
-                  </p>
                 </div>
-
-                <span className="font-mono text-[11px] text-text-muted tabular-nums">
-                  {new Date(msg.createdAt).toLocaleString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
-              </div>
-
-              {/* Strictly plain-text rendered message body — never executes HTML */}
-              <p className="whitespace-pre-wrap break-words font-body text-sm leading-relaxed text-text-secondary">
-                {msg.messageBody}
-              </p>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`mailto:${encodeURIComponent(msg.senderEmail)}?subject=${encodeURIComponent(`Re: ${msg.subject || 'Portfolio Inquiry'}`)}`}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-accent bg-accent px-3 font-mono text-[11px] text-accent-foreground hover:opacity-90"
-                  >
-                    <Reply className="h-3 w-3" aria-hidden="true" />
-                    <span>Reply</span>
-                  </a>
-
-                  {msg.status === 'unread' ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => updateStatus(msg.id, 'read')}
-                    >
-                      <Check className="h-3 w-3" aria-hidden="true" />
-                      <span>Mark Read</span>
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => updateStatus(msg.id, 'unread')}
-                    >
-                      <MailOpen className="h-3 w-3" aria-hidden="true" />
-                      <span>Mark Unread</span>
-                    </Button>
-                  )}
-
-                  {msg.status !== 'archived' && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => updateStatus(msg.id, 'archived')}
-                    >
-                      <Archive className="h-3 w-3" aria-hidden="true" />
-                      <span>Archive</span>
-                    </Button>
-                  )}
-                </div>
-
-                {confirmDeleteId === msg.id ? (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="primary"
-                      onClick={() => handleDelete(msg.id)}
-                    >
-                      Confirm Delete
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setConfirmDeleteId(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label="Delete message"
-                    onClick={() => setConfirmDeleteId(msg.id)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border px-2.5 font-mono text-[11px] text-text-muted hover:border-accent hover:text-accent"
-                  >
-                    <Trash2 className="h-3 w-3" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
-                )}
-              </div>
-            </article>
+              </details>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-
-      <p className="flex items-center gap-1.5 font-mono text-[11px] text-text-muted">
-        <Mail className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
-        <span>
-          Messages are stored privately under owner-only RLS policies and rendered
-          as inert plain text.
-        </span>
-      </p>
     </div>
   );
 }

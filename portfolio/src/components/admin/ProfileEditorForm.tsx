@@ -1,670 +1,171 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Eye, Plus, Save, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui';
-import type {
-  AdminProfilePrivate,
-  MediaAssetRecord,
-  ProfileContent,
-} from '@/types/portfolio';
-import {
-  ADMIN_INPUT_CLASS,
-  AdminField,
-  AdminStatusBanner,
-  StringListInput,
-} from './ui';
+import type { MediaAssetRecord, ProfileContent, SocialLink } from '@/types/portfolio';
+import { SOCIAL_PLATFORMS, resolveSocialPlatform } from '@/lib/socialPlatforms';
+import { adminRequest, adminSave } from './request';
+import { ADMIN_INPUT_CLASS, ADMIN_SELECT_CLASS, AdminField, AdminStatusBanner } from './ui';
 
-interface EditableSocialLink {
-  label: string;
-  url: string;
-  platform: string;
-}
-
-export function ProfileEditorForm({
-  initialProfile,
-  initialPrivate,
-  mediaImages,
-}: {
+export function ProfileEditorForm({ initialProfile: profile, mediaImages }: {
   initialProfile: ProfileContent;
-  initialPrivate: AdminProfilePrivate;
   mediaImages: readonly MediaAssetRecord[];
 }) {
-  const [fullName, setFullName] = useState(initialProfile.fullName);
-  const [displayName, setDisplayName] = useState(initialProfile.displayName);
-  const [title, setTitle] = useState(initialProfile.title);
-  const [heroHeadline, setHeroHeadline] = useState<string[]>([
-    ...(initialProfile.heroHeadline ?? ['Engineering', 'Intelligence', 'from Data.']),
-  ]);
-  const [heroDescription, setHeroDescription] = useState(
-    initialProfile.heroDescription ?? '',
-  );
-  const [bio, setBio] = useState(initialProfile.bio);
-  const [qualification, setQualification] = useState(initialProfile.qualification);
-  const [cgpa, setCgpa] = useState(initialProfile.cgpa);
-  const [portraitUrl, setPortraitUrl] = useState(initialProfile.portraitUrl);
-  const [location, setLocation] = useState(initialProfile.location);
-  const [email, setEmail] = useState(initialProfile.email);
-  const [githubUsername, setGithubUsername] = useState(
-    initialProfile.githubUsername,
-  );
-  const [githubProfileUrl, setGithubProfileUrl] = useState(
-    initialProfile.githubProfileUrl,
-  );
-  const [linkedinUrl, setLinkedinUrl] = useState(initialProfile.linkedinUrl);
-  const [availabilityStatus, setAvailabilityStatus] = useState(
-    initialProfile.availabilityStatus,
-  );
-  const [contactHeadline, setContactHeadline] = useState(
-    initialProfile.contactHeadline,
-  );
-  const [contactSubtext, setContactSubtext] = useState(
-    initialProfile.contactSubtext,
-  );
-  const [socialLinks, setSocialLinks] = useState<EditableSocialLink[]>(
-    initialProfile.socialLinks.map((s) => ({
-      label: s.label,
-      url: s.url,
-      platform: s.platform ?? 'website',
-    })),
-  );
-  const [privateNotes, setPrivateNotes] = useState(initialPrivate.privateNotes);
-  const [notificationEmail, setNotificationEmail] = useState(
-    initialPrivate.notificationEmail,
-  );
+  const [portrait, setPortrait] = useState(profile.portraitUrl);
+  const [portraitAlt, setPortraitAlt] = useState(profile.portraitAlt ?? '');
+  const [images, setImages] = useState(mediaImages);
+  const [pendingPortrait, setPendingPortrait] = useState<{ file: File; preview: string }>();
+  const portraitInput = useRef<HTMLInputElement>(null);
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>(profile.socialLinks.map((link) => ({ ...link, platform: resolveSocialPlatform(link.platform, link.label, link.url) })));
+  const [busy, setBusy] = useState(false);
+  const [banner, setBanner] = useState<{ kind: 'success' | 'error'; message: string }>();
 
-  const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [statusKind, setStatusKind] = useState<'success' | 'error' | 'info'>(
-    'info',
-  );
-  const [statusMessage, setStatusMessage] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [showPreview, setShowPreview] = useState(false);
+  const portraitPreview = pendingPortrait?.preview;
+  useEffect(() => {
+    if (portraitPreview) return () => URL.revokeObjectURL(portraitPreview);
+  }, [portraitPreview]);
 
-  const markDirty = () => {
-    if (!dirty) setDirty(true);
-    if (statusMessage) setStatusMessage('');
-  };
+  function clearPortraitUpload() {
+    if (portraitInput.current) portraitInput.current.value = '';
+    setPendingPortrait(undefined);
+  }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSaving(true);
-    setStatusMessage('');
-    setFieldErrors({});
+  function updateLink(index: number, patch: Partial<SocialLink>) {
+    setSocialLinks((list) => list.map((link, i) => i === index ? { ...link, ...patch } : link));
+  }
 
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget).entries());
+    setBusy(true);
+    setBanner(undefined);
+    let portraitUrl = portrait;
+    let uploaded = false;
     try {
-      const response = await fetch('/api/admin/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName,
-          displayName,
-          title,
-          heroHeadline,
-          heroDescription,
-          bio,
-          qualification,
-          cgpa,
-          portraitUrl,
-          location,
-          email,
-          githubUsername,
-          githubProfileUrl,
-          linkedinUrl,
-          availabilityStatus,
-          contactHeadline,
-          contactSubtext,
-          socialLinks: socialLinks.map((s, idx) => ({
-            ...s,
-            displayOrder: idx,
-            published: true,
-          })),
-          privateNotes,
-          notificationEmail,
-        }),
-      });
-
-      const body = (await response.json()) as {
-        ok?: boolean;
-        error?: string;
-        fieldErrors?: Record<string, string>;
-      };
-
-      if (!response.ok) {
-        setFieldErrors(body.fieldErrors ?? {});
-        throw new Error(body.error || 'Failed updating profile.');
+      if (pendingPortrait) {
+        const upload = new FormData();
+        upload.set('file', pendingPortrait.file);
+        upload.set('category', 'portrait');
+        upload.set('altText', portraitAlt);
+        const { asset } = await adminRequest<{ asset: MediaAssetRecord }>('/api/admin/media', {
+          method: 'POST', body: upload,
+        });
+        portraitUrl = asset.publicUrl;
+        setPortrait(portraitUrl);
+        setImages((library) => [asset, ...library]);
+        clearPortraitUpload();
+        uploaded = true;
       }
-
-      setDirty(false);
-      setStatusKind('success');
-      setStatusMessage(
-        'Profile saved and public portfolio routes revalidated.',
-      );
-    } catch (err) {
-      setStatusKind('error');
-      setStatusMessage(
-        err instanceof Error ? err.message : 'Unable to save profile.',
-      );
+      await adminSave('/api/admin/profile', {
+        ...fields,
+        portraitUrl,
+        portraitAlt,
+        socialLinks: socialLinks.map((link, displayOrder) => ({ ...link, displayOrder })),
+      });
+      setBanner({ kind: 'success', message: 'Profile saved.' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not save the profile.';
+      setBanner({ kind: 'error', message: uploaded ? `Portrait uploaded. Profile save failed. ${message}` : message });
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border bg-surface p-4">
-        <div className="flex items-center gap-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[11px] uppercase ${
-              dirty
-                ? 'border-accent bg-surface-elevated text-accent'
-                : 'border-border bg-bg text-text-muted'
-            }`}
-          >
-            {dirty ? 'Unsaved changes' : 'All changes saved'}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowPreview((v) => !v)}
-          >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{showPreview ? 'Hide Preview' : 'Public Preview'}</span>
-          </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={saving}>
-            <Save className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{saving ? 'Saving...' : 'Save Profile'}</span>
-          </Button>
-        </div>
-      </div>
-
-      {statusMessage && (
-        <AdminStatusBanner kind={statusKind} message={statusMessage} />
-      )}
-
-      {showPreview && (
-        <div className="rounded-sm border border-border-strong bg-surface p-6">
-          <span className="font-mono text-[10.5px] uppercase tracking-wider text-signal">
-            Public About &amp; Contact Preview
-          </span>
-          <h2 className="mt-2 font-headline text-xl font-semibold text-text-primary">
-            {fullName || displayName} — {title}
-          </h2>
-          <p className="mt-2 font-body text-sm text-text-secondary">{bio}</p>
-          <div className="mt-3 flex flex-wrap gap-3 font-mono text-xs text-text-muted">
-            {qualification && <span>{qualification}</span>}
-            {cgpa && <span>CGPA: {cgpa}</span>}
-            {availabilityStatus && <span>{availabilityStatus}</span>}
-            {location && <span>Location: {location}</span>}
-            {email && <span>Email: {email}</span>}
-            {githubUsername && <span>GitHub: @{githubUsername}</span>}
-          </div>
-        </div>
-      )}
-
-      {/* Identity & Headlines */}
-      <section className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6">
-        <h2 className="font-headline text-base font-semibold text-text-primary">
-          Public Identity &amp; Intro
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField
-            label="Full Name"
-            htmlFor="prof-fullname"
-            hint="Leave empty if preferring brand display name only"
-            error={fieldErrors.fullName}
-          >
-            <input
-              id="prof-fullname"
-              type="text"
-              value={fullName}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
+    <form onSubmit={save} className="space-y-5">
+      {banner && <AdminStatusBanner {...banner} />}
+      <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-3 font-headline font-semibold">Identity</legend>
+        {([
+          ['fullName', 'Full name', 120], ['displayName', 'Display name', 120], ['title', 'Professional specialization', 180],
+          ['backgroundHeading', 'Background heading', 120], ['backgroundLabel', 'Background label', 60],
+        ] as const).map(([name, label, maxLength]) => (
+          <AdminField key={name} label={label} htmlFor={name}>
+            <input name={name} id={name} maxLength={maxLength} required={name !== 'fullName'} defaultValue={profile[name]} className={ADMIN_INPUT_CLASS} />
           </AdminField>
+        ))}
+      </fieldset>
 
-          <AdminField
-            label="Display Name / Brand"
-            htmlFor="prof-displayname"
-            error={fieldErrors.displayName}
-          >
-            <input
-              id="prof-displayname"
-              type="text"
-              required
-              value={displayName}
-              onChange={(e) => {
-                setDisplayName(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Professional Title"
-            htmlFor="prof-title"
-            error={fieldErrors.title}
-            className="md:col-span-2"
-          >
-            <input
-              id="prof-title"
-              type="text"
-              required
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
+      <fieldset disabled={busy} className="grid items-start gap-4 border-t border-border pt-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+        <legend className="pr-3 font-headline font-semibold">Portrait</legend>
+        <div className="grid h-32 w-28 place-items-center overflow-hidden rounded border border-border bg-surface text-sm text-text-muted">
+          {portraitPreview || portrait ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={portraitPreview ?? portrait} alt={portraitAlt || 'Portrait preview'} className="h-full w-full object-cover" />
+          ) : 'No portrait'}
         </div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <AdminField label="Upload new portrait" htmlFor="portrait-upload" hint="JPEG, PNG, or WebP. Save your profile to publish the new portrait." className="sm:col-span-2">
+            <input id="portrait-upload" ref={portraitInput} type="file" accept="image/jpeg,image/png,image/webp" className={ADMIN_INPUT_CLASS} onChange={(event) => {
+              const file = event.target.files?.[0];
+              setPendingPortrait(file ? { file, preview: URL.createObjectURL(file) } : undefined);
+            }} />
+            {pendingPortrait && <Button type="button" size="sm" variant="secondary" className="self-start" onClick={clearPortraitUpload}>Cancel upload</Button>}
+          </AdminField>
+          <AdminField label="Portrait URL" htmlFor="portraitUrl">
+            <input id="portraitUrl" value={portrait} onChange={(event) => {
+              clearPortraitUpload();
+              setPortrait(event.target.value);
+            }} maxLength={600} className={ADMIN_INPUT_CLASS} />
+          </AdminField>
+          <AdminField label="Portrait alt text" htmlFor="portraitAlt">
+            <input id="portraitAlt" value={portraitAlt} onChange={(event) => setPortraitAlt(event.target.value)} maxLength={240} className={ADMIN_INPUT_CLASS} />
+          </AdminField>
+          {images.length > 0 && <AdminField label="Choose from Media Library" htmlFor="portrait-media">
+            <select id="portrait-media" className={ADMIN_SELECT_CLASS} value={!pendingPortrait && images.some((asset) => asset.publicUrl === portrait) ? portrait : ''} onChange={(event) => {
+              const asset = images.find((item) => item.publicUrl === event.target.value);
+              if (asset) {
+                clearPortraitUpload();
+                setPortrait(asset.publicUrl);
+                if (asset.altText) setPortraitAlt(asset.altText);
+              }
+            }}>
+              <option value="">Select an image</option>
+              {images.map((asset) => <option key={asset.id} value={asset.publicUrl}>{asset.fileName}</option>)}
+            </select>
+          </AdminField>}
+        </div>
+      </fieldset>
 
-        <StringListInput
-          label="Hero Headline Lines"
-          values={heroHeadline}
-          onChange={(next) => {
-            setHeroHeadline(next);
-            markDirty();
-          }}
-          placeholder="Add headline line..."
-          hint="Each line renders sequentially in the Hero H1."
-        />
-
-        <AdminField
-          label="Hero Description"
-          htmlFor="prof-hero-desc"
-          error={fieldErrors.heroDescription}
-        >
-          <textarea
-            id="prof-hero-desc"
-            rows={2}
-            value={heroDescription}
-            onChange={(e) => {
-              setHeroDescription(e.target.value);
-              markDirty();
-            }}
-            className={ADMIN_INPUT_CLASS}
-          />
+      <fieldset disabled={busy} className="grid gap-4 border-t border-border pt-3 sm:grid-cols-2">
+        <legend className="pr-3 font-headline font-semibold">Contact</legend>
+        {([
+          ['location', 'Location', 120, 'text'], ['email', 'Public email', 254, 'email'],
+          ['linkedinUrl', 'LinkedIn URL', 600, 'url'], ['contactHeadline', 'Contact heading', 160, 'text'],
+        ] as const).map(([name, label, maxLength, type]) => (
+          <AdminField key={name} label={label} htmlFor={name}>
+            <input name={name} id={name} type={type} maxLength={maxLength} defaultValue={profile[name]} className={ADMIN_INPUT_CLASS} />
+          </AdminField>
+        ))}
+        <AdminField label="Contact introduction" htmlFor="contactSubtext" className="sm:col-span-2">
+          <textarea id="contactSubtext" name="contactSubtext" rows={2} maxLength={500} defaultValue={profile.contactSubtext} className={ADMIN_INPUT_CLASS} />
         </AdminField>
+      </fieldset>
 
-        <AdminField
-          label="About Me Introductory Paragraph"
-          htmlFor="prof-bio"
-          hint="Displayed as the single concise paragraph in the public About Me section."
-          error={fieldErrors.bio}
-        >
-          <textarea
-            id="prof-bio"
-            rows={3}
-            required
-            value={bio}
-            onChange={(e) => {
-              setBio(e.target.value);
-              markDirty();
-            }}
-            className={ADMIN_INPUT_CLASS}
-          />
-        </AdminField>
-      </section>
-
-      {/* Academic Summary & Portrait */}
-      <section className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6">
-        <h2 className="font-headline text-base font-semibold text-text-primary">
-          Academic Summary &amp; Portrait
-        </h2>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField
-            label="Headline Qualification"
-            htmlFor="prof-qual"
-            error={fieldErrors.qualification}
-          >
-            <input
-              id="prof-qual"
-              type="text"
-              value={qualification}
-              onChange={(e) => {
-                setQualification(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="CGPA / Academic Metric"
-            htmlFor="prof-cgpa"
-            error={fieldErrors.cgpa}
-          >
-            <input
-              id="prof-cgpa"
-              type="text"
-              value={cgpa}
-              onChange={(e) => {
-                setCgpa(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField
-            label="Portrait URL"
-            htmlFor="prof-portrait"
-            error={fieldErrors.portraitUrl}
-            hint="Select from Media Library or enter an HTTPS image URL"
-          >
-            <input
-              id="prof-portrait"
-              type="text"
-              value={portraitUrl}
-              onChange={(e) => {
-                setPortraitUrl(e.target.value);
-                markDirty();
-              }}
-              placeholder="https://..."
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          {mediaImages.length > 0 && (
-            <AdminField
-              label="Pick Portrait from Uploaded Images"
-              htmlFor="prof-portrait-select"
-            >
-              <select
-                id="prof-portrait-select"
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) {
-                    setPortraitUrl(e.target.value);
-                    markDirty();
-                  }
-                }}
-                className={ADMIN_INPUT_CLASS}
-              >
-                <option value="">Choose uploaded image...</option>
-                {mediaImages.map((img) => (
-                  <option key={img.id} value={img.publicUrl}>
-                    {img.fileName} ({img.category})
-                  </option>
-                ))}
+      <fieldset disabled={busy} className="space-y-3 border-t border-border pt-3">
+        <legend className="pr-3 font-headline font-semibold">Additional social links</legend>
+        {socialLinks.map((link, index) => (
+          <div key={link.slug ?? index} className="grid gap-2 border-b border-border pb-3 sm:grid-cols-[8rem_1fr_2fr_auto] sm:items-end">
+            <AdminField label="Platform" htmlFor={`platform-${index}`}>
+              <select id={`platform-${index}`} value={link.platform} onChange={(event) => updateLink(index, { platform: event.target.value })} className={ADMIN_SELECT_CLASS}>
+                {SOCIAL_PLATFORMS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
               </select>
             </AdminField>
-          )}
-        </div>
-      </section>
-
-      {/* Contact Channels & Links */}
-      <section className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6">
-        <h2 className="font-headline text-base font-semibold text-text-primary">
-          Public Contact &amp; Developer Profiles
-        </h2>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField
-            label="General Location (City / Country)"
-            htmlFor="prof-location"
-            hint="Never enter a street address"
-            error={fieldErrors.location}
-          >
-            <input
-              id="prof-location"
-              type="text"
-              value={location}
-              onChange={(e) => {
-                setLocation(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Public Professional Email"
-            htmlFor="prof-email"
-            error={fieldErrors.email}
-          >
-            <input
-              id="prof-email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="GitHub Username"
-            htmlFor="prof-gh-user"
-            error={fieldErrors.githubUsername}
-          >
-            <input
-              id="prof-gh-user"
-              type="text"
-              value={githubUsername}
-              onChange={(e) => {
-                setGithubUsername(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="GitHub Profile URL"
-            htmlFor="prof-gh-url"
-            error={fieldErrors.githubProfileUrl}
-          >
-            <input
-              id="prof-gh-url"
-              type="url"
-              value={githubProfileUrl}
-              onChange={(e) => {
-                setGithubProfileUrl(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="LinkedIn URL"
-            htmlFor="prof-linkedin"
-            error={fieldErrors.linkedinUrl}
-          >
-            <input
-              id="prof-linkedin"
-              type="url"
-              value={linkedinUrl}
-              onChange={(e) => {
-                setLinkedinUrl(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Availability Status"
-            htmlFor="prof-avail"
-            error={fieldErrors.availabilityStatus}
-          >
-            <input
-              id="prof-avail"
-              type="text"
-              value={availabilityStatus}
-              onChange={(e) => {
-                setAvailabilityStatus(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Contact Section Headline"
-            htmlFor="prof-contact-head"
-            error={fieldErrors.contactHeadline}
-          >
-            <input
-              id="prof-contact-head"
-              type="text"
-              value={contactHeadline}
-              onChange={(e) => {
-                setContactHeadline(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Contact Section Description"
-            htmlFor="prof-contact-sub"
-            error={fieldErrors.contactSubtext}
-          >
-            <input
-              id="prof-contact-sub"
-              type="text"
-              value={contactSubtext}
-              onChange={(e) => {
-                setContactSubtext(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-        </div>
-
-        {/* Additional Social Links */}
-        <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-text-secondary">
-              Additional Social / Scholar Links
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setSocialLinks((prev) => [
-                  ...prev,
-                  { label: '', url: '', platform: 'website' },
-                ]);
-                markDirty();
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Social Link</span>
-            </Button>
+            <AdminField label="Label" htmlFor={`label-${index}`}>
+              <input id={`label-${index}`} required maxLength={60} value={link.label} onChange={(event) => updateLink(index, { label: event.target.value })} className={ADMIN_INPUT_CLASS} />
+            </AdminField>
+            <AdminField label="URL" htmlFor={`url-${index}`}>
+              <input id={`url-${index}`} type="url" required maxLength={500} value={link.url} onChange={(event) => updateLink(index, { url: event.target.value })} className={ADMIN_INPUT_CLASS} />
+            </AdminField>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setSocialLinks((links) => links.filter((_, i) => i !== index))} aria-label={`Remove social link ${index + 1}`}>Remove</Button>
+            <label className="flex items-center gap-2 text-sm text-text-secondary sm:col-span-4">
+              <input type="checkbox" checked={link.published ?? true} onChange={(event) => updateLink(index, { published: event.target.checked })} /> Published
+            </label>
           </div>
-
-          {socialLinks.map((link, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-1 gap-2 rounded-sm border border-border bg-bg p-3 sm:grid-cols-12"
-            >
-              <input
-                type="text"
-                placeholder="Label (e.g. Google Scholar)"
-                value={link.label}
-                onChange={(e) => {
-                  const next = [...socialLinks];
-                  next[idx] = { ...next[idx], label: e.target.value };
-                  setSocialLinks(next);
-                  markDirty();
-                }}
-                className={`${ADMIN_INPUT_CLASS} sm:col-span-4`}
-              />
-              <input
-                type="url"
-                placeholder="https://..."
-                value={link.url}
-                onChange={(e) => {
-                  const next = [...socialLinks];
-                  next[idx] = { ...next[idx], url: e.target.value };
-                  setSocialLinks(next);
-                  markDirty();
-                }}
-                className={`${ADMIN_INPUT_CLASS} sm:col-span-7`}
-              />
-              <button
-                type="button"
-                aria-label="Remove social link"
-                onClick={() => {
-                  setSocialLinks((prev) => prev.filter((_, i) => i !== idx));
-                  markDirty();
-                }}
-                className="inline-flex h-10 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent sm:col-span-1"
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Strictly Private Owner Notes */}
-      <section className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-6">
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-[10.5px] uppercase tracking-wider text-signal">
-            Private Owner Metadata (Never Publicly Exposed)
-          </span>
-          <h2 className="font-headline text-base font-semibold text-text-primary">
-            Internal Profile Notes
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField
-            label="Private Notification Email"
-            htmlFor="prof-notif-email"
-            error={fieldErrors.notificationEmail}
-          >
-            <input
-              id="prof-notif-email"
-              type="email"
-              value={notificationEmail}
-              onChange={(e) => {
-                setNotificationEmail(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-          <AdminField
-            label="Private Owner Notes"
-            htmlFor="prof-private-notes"
-            error={fieldErrors.privateNotes}
-          >
-            <input
-              id="prof-private-notes"
-              type="text"
-              value={privateNotes}
-              onChange={(e) => {
-                setPrivateNotes(e.target.value);
-                markDirty();
-              }}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-        </div>
-      </section>
+        ))}
+        <Button type="button" size="sm" variant="secondary" disabled={socialLinks.length >= 20} onClick={() => setSocialLinks((links) => [...links, { slug: crypto.randomUUID(), label: '', url: '', platform: 'website', published: true, isPlaceholder: false }])}>Add social link</Button>
+      </fieldset>
+      <Button type="submit" size="sm" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</Button>
     </form>
   );
 }

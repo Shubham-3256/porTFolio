@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Edit3, Plus, Save, Trash2 } from 'lucide-react';
+import { Edit3, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui';
 import type { AchievementEntry } from '@/types/portfolio';
-import { ADMIN_INPUT_CLASS, AdminField, AdminStatusBanner } from './ui';
+import { ADMIN_INPUT_CLASS, AdminDeleteButton, AdminField, AdminStatusBanner } from './ui';
 
 function slugify(v: string): string {
   return v
@@ -90,6 +90,7 @@ export function AchievementsManager({
   };
 
   const handleDelete = async (id: string) => {
+    setBanner(null);
     try {
       const res = await fetch(
         `/api/admin/achievements?id=${encodeURIComponent(id)}`,
@@ -98,6 +99,7 @@ export function AchievementsManager({
       if (!res.ok) throw new Error('Delete failed.');
       setEntries((prev) => prev.filter((x) => x.id !== id));
       if (editing?.id === id) setEditing(null);
+      setBanner({ kind: 'success', text: 'Entry deleted.' });
     } catch (err) {
       setBanner({
         kind: 'error',
@@ -107,7 +109,7 @@ export function AchievementsManager({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button
           type="button"
@@ -127,7 +129,7 @@ export function AchievementsManager({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="flex flex-col gap-4 rounded-sm border border-accent/40 bg-surface p-6"
+          className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-4"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-headline text-base font-semibold">
@@ -143,7 +145,7 @@ export function AchievementsManager({
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AdminField label="Achievement Title" htmlFor="ach-title">
               <input
                 id="ach-title"
@@ -172,7 +174,7 @@ export function AchievementsManager({
             <AdminField
               label="Description"
               htmlFor="ach-desc"
-              className="md:col-span-2"
+              className="sm:col-span-2"
             >
               <textarea
                 id="ach-desc"
@@ -210,7 +212,7 @@ export function AchievementsManager({
               />
             </AdminField>
 
-            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs">
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={editing.published !== false}
@@ -234,7 +236,7 @@ export function AchievementsManager({
 
       <div className="divide-y divide-border rounded-sm border border-border bg-surface">
         {entries.length === 0 ? (
-          <p className="p-6 font-mono text-xs text-text-muted">
+          <p className="p-3 text-sm text-text-muted">
             No achievements recorded yet (empty section remains hidden on public
             site).
           </p>
@@ -242,10 +244,10 @@ export function AchievementsManager({
           entries.map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div>
-                <h3 className="font-headline text-base font-semibold text-text-primary">
+              <div className="min-w-0">
+                <h3 className="break-words font-headline text-base font-semibold text-text-primary">
                   {entry.title}
                 </h3>
                 <p className="font-body text-xs text-text-secondary">
@@ -262,14 +264,7 @@ export function AchievementsManager({
                   <Edit3 className="h-3 w-3" aria-hidden="true" />
                   <span>Edit</span>
                 </Button>
-                <button
-                  type="button"
-                  aria-label={`Delete ${entry.title}`}
-                  onClick={() => handleDelete(entry.id)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <AdminDeleteButton label={`Delete ${entry.title}`} onDelete={() => handleDelete(entry.id)} />
               </div>
             </div>
           ))

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { ScrollProgress } from '@/components/motion';
 import { Container, IconButton, ThemeToggle } from '@/components/ui';
-import { NAVIGATION_CONFIG } from '@/config/navigation.config';
+import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { SITE_CONFIG } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { cn } from '@/lib/cn';
@@ -15,11 +15,13 @@ import { MobileNavigation } from './MobileNavigation';
 interface SiteHeaderProps {
   brandName?: string;
   resumePath?: string;
+  navigation?: readonly NavItem[];
 }
 
 export function SiteHeader({
   brandName = SITE_CONFIG.brand,
   resumePath = PROFILE_CONTENT.resumePath,
+  navigation = NAVIGATION_CONFIG,
 }: SiteHeaderProps = {}) {
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -27,29 +29,22 @@ export function SiteHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
 
-  const isProjectCaseStudy = Boolean(pathname?.startsWith('/projects/'));
-
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      if (y < 180 && !isProjectCaseStudy) {
+      if (y < 180) {
         setActiveSection('');
       }
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isProjectCaseStudy]);
+  }, []);
 
   useEffect(() => {
-    if (isProjectCaseStudy) {
-      setActiveSection('projects');
-      return undefined;
-    }
-
     const topEl = document.getElementById('top');
-    const ids = NAVIGATION_CONFIG.map((item) => item.id);
+    const ids = navigation.map((item) => item.id);
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -73,7 +68,7 @@ export function SiteHeader({
     if (topEl) observer.observe(topEl);
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [isProjectCaseStudy]);
+  }, [navigation]);
 
   // Close mobile drawer automatically on route change
   useEffect(() => {
@@ -109,7 +104,7 @@ export function SiteHeader({
             aria-label="Primary navigation"
             className="hidden items-center gap-7 md:flex"
           >
-            {NAVIGATION_CONFIG.map((item) => {
+            {navigation.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <Link
@@ -176,6 +171,7 @@ export function SiteHeader({
         isOpen={mobileOpen}
         activeSection={activeSection}
         resumePath={resumePath}
+        navigation={navigation}
         returnFocusRef={menuButtonRef}
         onClose={() => setMobileOpen(false)}
       />

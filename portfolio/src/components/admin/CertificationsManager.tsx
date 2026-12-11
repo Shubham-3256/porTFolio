@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Edit3, Plus, Save, Trash2 } from 'lucide-react';
+import { Edit3, Plus, Save } from 'lucide-react';
 import { Button } from '@/components/ui';
-import type { CertificationEntry, MediaAssetRecord } from '@/types/portfolio';
+import type { CertificationEntry } from '@/types/portfolio';
 import {
   ADMIN_INPUT_CLASS,
-  ADMIN_SELECT_CLASS,
   AdminField,
+  AdminDeleteButton,
   AdminStatusBanner,
 } from './ui';
 
@@ -34,10 +34,8 @@ const EMPTY_CERT: CertificationEntry = {
 
 export function CertificationsManager({
   initialEntries,
-  mediaImages,
 }: {
   initialEntries: readonly CertificationEntry[];
-  mediaImages: readonly MediaAssetRecord[];
 }) {
   const [entries, setEntries] = useState<CertificationEntry[]>([
     ...initialEntries,
@@ -69,7 +67,6 @@ export function CertificationsManager({
           date: editing.date,
           credentialId: editing.credentialId ?? '',
           credentialUrl: editing.credentialUrl ?? '',
-          imageUrl: editing.imageUrl ?? '',
           displayOrder: Number(editing.displayOrder ?? 0),
           published: editing.published ?? true,
         }),
@@ -99,6 +96,7 @@ export function CertificationsManager({
   };
 
   const handleDelete = async (id: string) => {
+    setBanner(null);
     try {
       const res = await fetch(
         `/api/admin/certifications?id=${encodeURIComponent(id)}`,
@@ -107,6 +105,7 @@ export function CertificationsManager({
       if (!res.ok) throw new Error('Delete failed.');
       setEntries((prev) => prev.filter((x) => x.id !== id));
       if (editing?.id === id) setEditing(null);
+      setBanner({ kind: 'success', text: 'Entry deleted.' });
     } catch (err) {
       setBanner({
         kind: 'error',
@@ -116,7 +115,7 @@ export function CertificationsManager({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button
           type="button"
@@ -136,7 +135,7 @@ export function CertificationsManager({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="flex flex-col gap-4 rounded-sm border border-accent/40 bg-surface p-6"
+          className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-4"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-headline text-base font-semibold">
@@ -152,7 +151,7 @@ export function CertificationsManager({
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AdminField label="Certification Title" htmlFor="cert-title">
               <input
                 id="cert-title"
@@ -215,40 +214,7 @@ export function CertificationsManager({
               />
             </AdminField>
 
-            <AdminField label="Certificate Image URL" htmlFor="cert-img">
-              <div className="flex flex-col gap-2">
-                <input
-                  id="cert-img"
-                  type="text"
-                  value={editing.imageUrl ?? ''}
-                  onChange={(e) =>
-                    setEditing({ ...editing, imageUrl: e.target.value })
-                  }
-                  className={ADMIN_INPUT_CLASS}
-                />
-                {mediaImages.length > 0 && (
-                  <select
-                    aria-label="Choose uploaded certificate image"
-                    value=""
-                    onChange={(e) => {
-                      if (e.target.value) {
-                        setEditing({ ...editing, imageUrl: e.target.value });
-                      }
-                    }}
-                    className={ADMIN_SELECT_CLASS}
-                  >
-                    <option value="">Pick uploaded image...</option>
-                    {mediaImages.map((img) => (
-                      <option key={img.id} value={img.publicUrl}>
-                        {img.fileName}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            </AdminField>
-
-            <label className="flex cursor-pointer items-center gap-2 font-mono text-xs">
+            <label className="flex cursor-pointer items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={editing.published !== false}
@@ -272,7 +238,7 @@ export function CertificationsManager({
 
       <div className="divide-y divide-border rounded-sm border border-border bg-surface">
         {entries.length === 0 ? (
-          <p className="p-6 font-mono text-xs text-text-muted">
+          <p className="p-3 text-sm text-text-muted">
             No certifications added yet (empty certifications section stays hidden
             on the public site).
           </p>
@@ -280,13 +246,13 @@ export function CertificationsManager({
           entries.map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div>
-                <h3 className="font-headline text-base font-semibold text-text-primary">
+              <div className="min-w-0">
+                <h3 className="break-words font-headline text-base font-semibold text-text-primary">
                   {entry.title}
                 </h3>
-                <p className="font-mono text-xs text-text-muted">
+                <p className="text-sm text-text-muted">
                   {[entry.issuer, entry.date].filter(Boolean).join(' · ')}
                 </p>
               </div>
@@ -300,14 +266,7 @@ export function CertificationsManager({
                   <Edit3 className="h-3 w-3" aria-hidden="true" />
                   <span>Edit</span>
                 </Button>
-                <button
-                  type="button"
-                  aria-label={`Delete ${entry.title}`}
-                  onClick={() => handleDelete(entry.id)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <AdminDeleteButton label={`Delete ${entry.title}`} onDelete={() => handleDelete(entry.id)} />
               </div>
             </div>
           ))

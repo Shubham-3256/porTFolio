@@ -14,12 +14,13 @@ import { HeroContent } from './HeroContent';
 interface HeroSectionProps {
   profile?: ProfileContent;
   settings?: SiteSettings;
+  expertiseHref?: string;
 }
 
 const HERO_FRAME_CONTAINER =
   'mx-auto w-full max-w-[1360px] px-5 sm:px-8 min-[1720px]:max-w-[1620px] min-[1720px]:px-12 min-[2200px]:max-w-[1920px] min-[2200px]:px-16';
 
-export function HeroSection({ profile, settings }: HeroSectionProps = {}) {
+export function HeroSection({ profile, settings, expertiseHref }: HeroSectionProps = {}) {
   const reducedMotion = useMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -212,7 +213,7 @@ export function HeroSection({ profile, settings }: HeroSectionProps = {}) {
       <div className="mt-2 flex w-full flex-col gap-2.5 min-[375px]:mt-3 min-[375px]:gap-3 sm:mt-4 sm:gap-4 lg:my-auto">
         <div className={`${HERO_FRAME_CONTAINER} relative z-10 pointer-events-none`}>
           <div className="pointer-events-auto max-w-[590px] xl:max-w-[660px] min-[1900px]:max-w-[760px]">
-            <HeroContent profile={profile} settings={settings} />
+            <HeroContent profile={profile} settings={settings} expertiseHref={expertiseHref} />
           </div>
         </div>
 

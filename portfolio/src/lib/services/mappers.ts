@@ -16,20 +16,20 @@ import type {
   DisciplineItem,
   EducationEntry,
   ExperienceEntry,
-  ExperimentalResultsData,
+
   FeaturedGitHubRepoRecord,
   MediaAssetRecord,
-  MetricDefinitionItem,
+
   PortfolioDataBundle,
   ProfileContent,
-  ProjectCategory,
-  ProjectDiagramKey,
-  ProjectGalleryItem,
-  ProjectItem,
-  ResearchEntry,
+
+
+
+
+
   SiteSettings,
-  SkillGroup,
-  SkillItem,
+
+
   SocialLink,
 } from '@/types/portfolio';
 
@@ -60,10 +60,6 @@ export function getDefaultStaticSiteSettings(): SiteSettings {
     sectionOrder: [
       'about',
       'disciplines',
-      'stack',
-      'journey',
-      'projects',
-      'research',
       'open-source',
       'contact',
     ],
@@ -93,8 +89,6 @@ export function buildStaticFallbackBundle(): PortfolioDataBundle {
       id: `static-gh-${i}`,
       repoName: r.name,
       customDescription: r.customDescription ?? '',
-      relatedProjectSlug: r.relatedProjectSlug ?? '',
-      coverImage: r.coverImage ?? '',
       displayOrder: r.displayOrder,
       featured: r.featured,
       visible: true,
@@ -178,6 +172,9 @@ export function mapProfileRow(
     cgpa: row.cgpa ?? '',
     interests: Array.isArray(row.interests) ? row.interests : [],
     portraitUrl: row.portrait_url ?? '',
+    portraitAlt: row.portrait_alt ?? '',
+    backgroundLabel: row.background_label || '01 / BACKGROUND',
+    backgroundHeading: row.background_heading || 'Education & Experience.',
     location: row.location ?? '',
     email: row.public_email ?? '',
     githubUsername: row.github_username ?? '',
@@ -204,47 +201,13 @@ export function mapDisciplineRow(row: DbRow): DisciplineItem {
     icon: row.icon,
     description: row.description,
     keywords: Array.isArray(row.keywords) ? row.keywords : [],
+    actionLabel: row.action_label ?? '',
     relatedProjectIds: Array.isArray(row.related_project_ids)
       ? row.related_project_ids
       : [],
     displayOrder: row.display_order ?? 0,
     published: row.published ?? true,
   };
-}
-
-export function mapSkillGroups(
-  categories: readonly DbRow[],
-  skills: readonly DbRow[],
-): SkillGroup[] {
-  const byCategory = new Map<string, SkillItem[]>();
-  for (const s of skills) {
-    const list = byCategory.get(s.category_id) ?? [];
-    list.push({
-      id: s.id,
-      categoryId: s.category_id,
-      slug: s.slug,
-      name: s.name,
-      keywords: Array.isArray(s.keywords) ? s.keywords : [],
-      relatedProjectIds: Array.isArray(s.related_project_ids)
-        ? s.related_project_ids
-        : [],
-      displayOrder: s.display_order ?? 0,
-      published: s.published ?? true,
-    });
-    byCategory.set(s.category_id, list);
-  }
-
-  return categories.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    category: c.name,
-    description: c.description ?? '',
-    displayOrder: c.display_order ?? 0,
-    published: c.published ?? true,
-    items: (byCategory.get(c.id) ?? []).sort(
-      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
-    ),
-  }));
 }
 
 export function mapEducationRow(row: DbRow): EducationEntry {
@@ -318,104 +281,6 @@ export function mapAchievementRow(row: DbRow): AchievementEntry {
   };
 }
 
-export function mapProjectRow(
-  row: DbRow,
-  assets: readonly DbRow[] = [],
-): ProjectItem {
-  const gallery: ProjectGalleryItem[] = [...assets]
-    .filter((a) => a.project_id === row.id)
-    .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-    .map((a) => ({
-      id: a.id,
-      src: a.url,
-      alt: a.alt ?? '',
-      caption: a.caption ?? '',
-      mediaAssetId: a.media_asset_id ?? null,
-      assetType: a.asset_type ?? 'screenshot',
-      displayOrder: a.display_order ?? 0,
-    }));
-
-  return {
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    subtitle: row.subtitle ?? '',
-    summary: row.summary ?? '',
-    category: (row.category as ProjectCategory) ?? 'Machine Learning',
-    categories: Array.isArray(row.categories)
-      ? (row.categories as ProjectCategory[])
-      : ['Machine Learning'],
-    tags: Array.isArray(row.tags) ? row.tags : [],
-    techStack: Array.isArray(row.tech_stack) ? row.tech_stack : [],
-    featured: Boolean(row.featured),
-    status: row.development_status ?? 'Preliminary',
-    publicationStatus: row.publication_status ?? 'draft',
-    date: row.project_date ?? '',
-    coverImage: row.cover_image || undefined,
-    coverAlt: row.cover_alt || undefined,
-    gallery,
-    videoUrl: row.video_url || undefined,
-    diagramKey: (row.diagram_key as ProjectDiagramKey) ?? 'neural-engine',
-    customDiagramUrl: row.custom_diagram_url || undefined,
-    highlights: Array.isArray(row.highlights) ? row.highlights : [],
-    problemStatement: row.problem_statement ?? '',
-    objectives: Array.isArray(row.objectives) ? row.objectives : [],
-    systemArchitecture: row.system_architecture ?? '',
-    methodology: row.methodology ?? '',
-    implementationDetails: Array.isArray(row.implementation_details)
-      ? row.implementation_details
-      : [],
-    experimentalResults:
-      (row.experimental_results as ExperimentalResultsData | null) ?? undefined,
-    metricDefinitions: Array.isArray(row.metric_definitions)
-      ? (row.metric_definitions as MetricDefinitionItem[])
-      : [],
-    datasetInfo: row.dataset_info ?? '',
-    challenges: Array.isArray(row.challenges) ? row.challenges : [],
-    lessonsLearned: Array.isArray(row.lessons_learned)
-      ? row.lessons_learned
-      : [],
-    limitations: Array.isArray(row.limitations) ? row.limitations : [],
-    githubUrl: row.github_url || undefined,
-    liveDemoUrl: row.live_demo_url || undefined,
-    paperUrl: row.paper_url || undefined,
-    docsUrl: row.docs_url || undefined,
-    order: row.display_order ?? 0,
-    published: row.publication_status === 'published',
-    updatedAt: row.updated_at,
-  };
-}
-
-export function mapResearchRow(row: DbRow): ResearchEntry {
-  return {
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    status: row.research_status ?? 'Ongoing Research',
-    domain: row.research_area ?? '',
-    summary: row.summary ?? '',
-    methodology: row.methodology ?? '',
-    datasetInfo: row.dataset_info || undefined,
-    experimentalResultsSummary: row.experimental_results_summary || undefined,
-    concepts: Array.isArray(row.concepts) ? row.concepts : [],
-    authors: Array.isArray(row.authors) ? row.authors : [],
-    relatedProjectSlug: row.related_project_slug || undefined,
-    venue: row.publication_venue || undefined,
-    doi: row.doi || undefined,
-    paperUrl: row.paper_url || undefined,
-    paperPdfUrl: row.paper_pdf_url || undefined,
-    supportingScreenshots: Array.isArray(row.supporting_screenshots)
-      ? row.supporting_screenshots
-      : [],
-    repoUrl: row.repo_url || undefined,
-    publicationDate: row.publication_date || undefined,
-    publicationStatus: row.publication_status ?? 'draft',
-    displayOrder: row.display_order ?? 0,
-    published: row.publication_status === 'published',
-    updatedAt: row.updated_at,
-  };
-}
-
 export function mapMediaAssetRow(row: DbRow): MediaAssetRecord {
   return {
     id: row.id,
@@ -453,8 +318,7 @@ export function mapFeaturedRepoRow(row: DbRow): FeaturedGitHubRepoRecord {
     id: row.id,
     repoName: row.repo_name,
     customDescription: row.custom_description ?? '',
-    relatedProjectSlug: row.related_project_slug ?? '',
-    coverImage: row.cover_image ?? '',
+    liveWebsiteUrl: row.live_website_url ?? '',
     displayOrder: row.display_order ?? 0,
     featured: Boolean(row.featured),
     visible: Boolean(row.visible),

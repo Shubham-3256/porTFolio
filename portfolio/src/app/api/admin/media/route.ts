@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { jsonAdminError } from '@/lib/api/admin-route';
 import {
+  MediaReferencedError,
   MediaValidationError,
   deleteAdminMediaAsset,
   getPrivateMediaSignedUrl,
@@ -25,7 +26,8 @@ const CATEGORY_ENUM = z.enum([
 export async function GET(request: NextRequest) {
   try {
     const { supabase } = await assertOwnerApiSession();
-    const signedPath = request.nextUrl.searchParams.get('signedPath');
+    const preview = request.nextUrl.searchParams.get('preview');
+    const signedPath = preview ?? request.nextUrl.searchParams.get('signedPath');
     if (signedPath) {
       if (
         signedPath.includes('..') ||
@@ -38,7 +40,7 @@ export async function GET(request: NextRequest) {
         );
       }
       const signedUrl = await getPrivateMediaSignedUrl(supabase, signedPath);
-      return NextResponse.json({ signedUrl });
+      return preview ? NextResponse.redirect(signedUrl, 303) : NextResponse.json({ signedUrl });
     }
     const assets = await listAdminMediaAssets(supabase);
     return NextResponse.json({ assets });
@@ -50,6 +52,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const { supabase } = await assertOwnerApiSession();
+    if (!request.headers.get('content-type')?.startsWith('multipart/form-data')) {
+      return NextResponse.json({ error: 'Upload an image or PDF.' }, { status: 415 });
+    }
     const formData = await request.formData();
     const file = formData.get('file');
     if (!(file instanceof File)) {
@@ -68,10 +73,10 @@ export async function POST(request: NextRequest) {
     const category = CATEGORY_ENUM.parse(
       formData.get('category') ?? 'other',
     ) as MediaCategory;
-    const altText = String(formData.get('altText') ?? '');
-    const caption = String(formData.get('caption') ?? '');
-    const isPublic = String(formData.get('isPublic') ?? 'true') !== 'false';
+    const altText = z.string().trim().max(240).parse(formData.get('altText') ?? '');
+    const isPublic = z.enum(['true', 'false']).parse(formData.get('isPublic') ?? 'true') === 'true';
 
+    const replaces = z.string().uuid().nullable().parse(formData.get('replaces'));
     const bytes = new Uint8Array(await file.arrayBuffer());
     const asset = await uploadAdminMediaAsset({
       supabase,
@@ -80,11 +85,18 @@ export async function POST(request: NextRequest) {
       mimeType: file.type,
       category,
       altText,
-      caption,
       isPublic,
     });
 
-    return NextResponse.json({ ok: true, asset }, { status: 201 });
+    if (replaces) {
+      try {
+        await deleteAdminMediaAsset(supabase, replaces);
+      } catch (error) {
+        const detail = error instanceof MediaReferencedError ? error.message : 'The old file could not be deleted.';
+        return NextResponse.json({ ok: true, asset, warning: `New file uploaded. ${detail}` }, { status: 201 });
+      }
+    }
+    return NextResponse.json({ ok: true, asset, replaced: replaces }, { status: 201 });
   } catch (error) {
     if (error instanceof MediaValidationError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
@@ -100,13 +112,12 @@ export async function DELETE(request: NextRequest) {
       .string()
       .uuid()
       .parse(request.nextUrl.searchParams.get('id') ?? '');
-    const allowForce = request.nextUrl.searchParams.get('force') === 'true';
-    const result = await deleteAdminMediaAsset(supabase, id, allowForce);
+    const result = await deleteAdminMediaAsset(supabase, id);
     return NextResponse.json({ ok: true, references: result.references });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Unable to delete media asset.';
-    if (message.startsWith('Cannot delete asset while referenced')) {
+    if (error instanceof MediaReferencedError) {
       return NextResponse.json({ error: message }, { status: 409 });
     }
     return jsonAdminError(error);

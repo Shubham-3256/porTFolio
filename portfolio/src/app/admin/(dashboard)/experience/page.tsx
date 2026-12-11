@@ -1,22 +1,5 @@
-import { ExperienceManager } from '@/components/admin/ExperienceManager';
-import { AdminPageHeader } from '@/components/admin/ui';
-import { listAdminExperience } from '@/lib/services/admin-catalog';
-import { requireOwnerSession } from '@/lib/supabase/auth';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
-export default async function AdminExperiencePage() {
-  const { supabase } = await requireOwnerSession();
-  const entries = await listAdminExperience(supabase);
-
-  return (
-    <div>
-      <AdminPageHeader
-        eyebrow="Experience"
-        title="Experience Management"
-        description="Manage engineering roles, internships, organizations, dates, responsibilities, and technology stacks."
-      />
-      <ExperienceManager initialEntries={entries} />
-    </div>
-  );
+export default function AdminExperienceRedirectPage() {
+  redirect('/admin/profile?tab=experience');
 }

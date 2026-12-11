@@ -10,6 +10,7 @@ import type { ProfileContent, SiteSettings } from '@/types/portfolio';
 interface HeroContentProps {
   profile?: ProfileContent;
   settings?: SiteSettings;
+  expertiseHref?: string;
 }
 
 function isSafeAssetOrHttpUrl(value: string): boolean {
@@ -33,6 +34,7 @@ function resolveGithubHref(
 export function HeroContent({
   profile = PROFILE_CONTENT,
   settings,
+  expertiseHref = '#skills',
 }: HeroContentProps = {}) {
   const roleIdentity = settings?.roleIdentity || SITE_CONFIG.roleIdentity;
   const heroHeadline =
@@ -130,10 +132,10 @@ export function HeroContent({
         style={{ '--hero-delay': '760ms' } as React.CSSProperties}
       >
         <a
-          href="#projects"
+          href={expertiseHref}
           className="group inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-accent-fill bg-accent-fill px-4 py-2 font-mono text-xs uppercase tracking-[0.11em] text-accent-foreground transition-[background-color,border-color,transform,filter] duration-150 hover:brightness-110 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[375px]:min-h-[44px] sm:px-5 sm:py-2.5"
         >
-          <span>Explore Work</span>
+          <span>{expertiseHref === '#skills' ? 'Explore Work' : 'Explore Background'}</span>
           <ArrowRight
             className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
             aria-hidden="true"

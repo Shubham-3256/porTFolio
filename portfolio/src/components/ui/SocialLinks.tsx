@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Github, Globe, Linkedin, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import type { ProfileContent } from '@/types/portfolio';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { cn } from '@/lib/cn';
+import { resolveSocialPlatform } from '@/lib/socialPlatforms';
 import { isValidEmail, isValidHttpUrl } from '@/lib/validation/contact';
+import { SocialPlatformIcon } from './SocialPlatformIcon';
 
 export type SocialLinksVariant = 'icons' | 'labeled';
 
@@ -42,7 +44,7 @@ function resolveSocialLinks(
       label: 'GitHub',
       href: githubHref,
       external: true,
-      icon: <Github className="h-4 w-4" aria-hidden="true" />,
+      icon: <SocialPlatformIcon platform="github" />,
     });
   }
 
@@ -54,7 +56,7 @@ function resolveSocialLinks(
       label: 'LinkedIn',
       href: linkedinHref,
       external: true,
-      icon: <Linkedin className="h-4 w-4" aria-hidden="true" />,
+      icon: <SocialPlatformIcon platform="linkedin" />,
     });
   }
 
@@ -74,6 +76,7 @@ function resolveSocialLinks(
   for (const entry of profile.socialLinks) {
     const trimmedUrl = entry.url.trim();
     if (
+      entry.published === false ||
       entry.isPlaceholder ||
       !trimmedUrl ||
       !isValidHttpUrl(trimmedUrl) ||
@@ -82,12 +85,17 @@ function resolveSocialLinks(
       continue;
     }
     seenHrefs.add(trimmedUrl.toLowerCase());
+    const platformId = resolveSocialPlatform(
+      entry.platform,
+      entry.label,
+      trimmedUrl,
+    );
     resolved.push({
-      key: `social-${entry.label.toLowerCase()}`,
+      key: entry.id ?? entry.slug ?? trimmedUrl,
       label: entry.label,
       href: trimmedUrl,
       external: true,
-      icon: <Globe className="h-4 w-4" aria-hidden="true" />,
+      icon: <SocialPlatformIcon platform={platformId} />,
     });
   }
 

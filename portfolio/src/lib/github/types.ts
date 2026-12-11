@@ -17,8 +17,8 @@ export interface GitHubRepository {
   readonly forksCount: number;
   readonly updatedAt: string;
   readonly htmlUrl: string;
+  readonly liveWebsiteUrl?: string;
   readonly featured: boolean;
-  readonly relatedProjectSlug?: string;
 }
 
 export interface ContributionDay {

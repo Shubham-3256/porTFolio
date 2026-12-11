@@ -146,7 +146,7 @@ VALUES
   (
     'generative-ai-llms',
     '04',
-    'Generative AI and LLMs',
+    'Generative AI & LLMs',
     'genai',
     'Retrieval-augmented generation, vector indexing, embedding retrieval pipelines, and grounded language model orchestration.',
     ARRAY['LangChain', 'FAISS', 'RAG', 'Embeddings'],
@@ -163,7 +163,7 @@ VALUES
     ARRAY['LangGraph', 'n8n', 'Tool Workflows', 'Intelligent Systems'],
     ARRAY[]::text[],
     5,
-    true
+    false
   ),
   (
     'ai-research',
@@ -174,7 +174,7 @@ VALUES
     ARRAY['Acoustic Signal Processing', '3D Localization', 'Trajectory Estimation'],
     ARRAY[]::text[],
     6,
-    true
+    false
   )
 ON CONFLICT (slug) DO NOTHING;
 

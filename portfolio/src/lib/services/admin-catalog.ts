@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { ACTIVE_DISCIPLINE_SLUGS } from '@/lib/experiments/active';
 import type { z } from 'zod';
 import { requireOwnerSession } from '@/lib/supabase/auth';
 import type {
@@ -7,8 +8,8 @@ import type {
   disciplineUpsertSchema,
   educationUpsertSchema,
   experienceUpsertSchema,
-  skillCategoryUpsertSchema,
-  skillUpsertSchema,
+
+
 } from '@/lib/validation/schemas';
 import type {
   AchievementEntry,
@@ -16,8 +17,8 @@ import type {
   DisciplineItem,
   EducationEntry,
   ExperienceEntry,
-  SkillGroup,
-  SkillItem,
+
+
 } from '@/types/portfolio';
 import {
   mapAchievementRow,
@@ -25,13 +26,13 @@ import {
   mapDisciplineRow,
   mapEducationRow,
   mapExperienceRow,
-  mapSkillGroups,
+
 } from './mappers';
 import { revalidatePublicPortfolio } from './revalidate';
 
 type DisciplineInput = z.infer<typeof disciplineUpsertSchema>;
-type SkillCategoryInput = z.infer<typeof skillCategoryUpsertSchema>;
-type SkillInput = z.infer<typeof skillUpsertSchema>;
+
+
 type EducationInput = z.infer<typeof educationUpsertSchema>;
 type ExperienceInput = z.infer<typeof experienceUpsertSchema>;
 type CertificationInput = z.infer<typeof certificationUpsertSchema>;
@@ -50,6 +51,7 @@ export async function listAdminDisciplines(
   const { data, error } = await supabase
     .from('disciplines')
     .select('*')
+    .in('slug', ACTIVE_DISCIPLINE_SLUGS)
     .order('display_order', { ascending: true });
   assertOk(error, 'List disciplines');
   return (data ?? []).map(mapDisciplineRow);
@@ -59,143 +61,17 @@ export async function upsertAdminDiscipline(
   supabase: SupabaseClient,
   input: DisciplineInput,
 ): Promise<DisciplineItem> {
-  const payload = {
-    slug: input.slug,
-    index_label: input.index,
-    title: input.title,
-    icon: input.icon,
-    description: input.description,
-    keywords: input.keywords,
-    related_project_ids: input.relatedProjectIds ?? [],
-    display_order: input.displayOrder,
-    published: input.published,
-  };
-  const { data, error } = input.id
-    ? await supabase
-        .from('disciplines')
-        .update(payload)
-        .eq('id', input.id)
-        .select('*')
-        .single()
-    : await supabase.from('disciplines').insert(payload).select('*').single();
-  assertOk(error, 'Save discipline');
+  const { data, error } = await supabase
+    .from('disciplines')
+    .update({
+      title: input.title, description: input.description, keywords: input.keywords,
+      action_label: input.actionLabel, display_order: input.displayOrder, published: input.published,
+    })
+    .eq('slug', input.slug)
+    .select('*').single();
+  assertOk(error, 'Save expertise discipline');
   revalidatePublicPortfolio();
   return mapDisciplineRow(data);
-}
-
-export async function deleteAdminDiscipline(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<void> {
-  const { error } = await supabase.from('disciplines').delete().eq('id', id);
-  assertOk(error, 'Delete discipline');
-  revalidatePublicPortfolio();
-}
-
-export async function listAdminSkillGroups(
-  existingClient?: SupabaseClient,
-): Promise<readonly SkillGroup[]> {
-  const supabase = existingClient ?? (await requireOwnerSession()).supabase;
-  const [catsRes, skillsRes] = await Promise.all([
-    supabase
-      .from('skill_categories')
-      .select('*')
-      .order('display_order', { ascending: true }),
-    supabase
-      .from('skills')
-      .select('*')
-      .order('display_order', { ascending: true }),
-  ]);
-  assertOk(catsRes.error, 'List skill categories');
-  assertOk(skillsRes.error, 'List skills');
-  return mapSkillGroups(catsRes.data ?? [], skillsRes.data ?? []);
-}
-
-export async function upsertAdminSkillCategory(
-  supabase: SupabaseClient,
-  input: SkillCategoryInput,
-): Promise<{ id: string }> {
-  const payload = {
-    slug: input.slug,
-    name: input.name,
-    description: input.description ?? '',
-    display_order: input.displayOrder,
-    published: input.published,
-  };
-  const { data, error } = input.id
-    ? await supabase
-        .from('skill_categories')
-        .update(payload)
-        .eq('id', input.id)
-        .select('id')
-        .single()
-    : await supabase
-        .from('skill_categories')
-        .insert(payload)
-        .select('id')
-        .single();
-  assertOk(error, 'Save skill category');
-  if (!data) {
-    throw new Error('Save skill category returned no record.');
-  }
-  revalidatePublicPortfolio();
-  return { id: data.id as string };
-}
-
-export async function deleteAdminSkillCategory(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<void> {
-  const { error } = await supabase
-    .from('skill_categories')
-    .delete()
-    .eq('id', id);
-  assertOk(error, 'Delete skill category');
-  revalidatePublicPortfolio();
-}
-
-export async function upsertAdminSkill(
-  supabase: SupabaseClient,
-  input: SkillInput,
-): Promise<SkillItem> {
-  const payload = {
-    category_id: input.categoryId,
-    slug: input.slug,
-    name: input.name,
-    keywords: input.keywords ?? [],
-    related_project_ids: input.relatedProjectIds ?? [],
-    display_order: input.displayOrder,
-    published: input.published,
-  };
-  const { data, error } = input.id
-    ? await supabase
-        .from('skills')
-        .update(payload)
-        .eq('id', input.id)
-        .select('*')
-        .single()
-    : await supabase.from('skills').insert(payload).select('*').single();
-  assertOk(error, 'Save skill');
-  revalidatePublicPortfolio();
-  return {
-    id: data.id,
-    categoryId: data.category_id,
-    slug: data.slug,
-    name: data.name,
-    keywords: data.keywords ?? [],
-    relatedProjectIds: data.related_project_ids ?? [],
-    displayOrder: data.display_order ?? 0,
-    published: data.published ?? true,
-  };
-}
-
-export async function deleteAdminSkill(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<void> {
-  const { error } = await supabase.from('skills').delete().eq('id', id);
-  assertOk(error, 'Delete skill');
-  revalidatePublicPortfolio();
 }
 
 export async function listAdminEducation(
@@ -266,19 +142,21 @@ export async function upsertAdminExperience(
   supabase: SupabaseClient,
   input: ExperienceInput,
 ): Promise<ExperienceEntry> {
+  const isCurrent = Boolean(input.isCurrent);
+  const startDate = input.startDate ?? '';
+  const endDate = isCurrent ? '' : (input.endDate ?? '');
   const payload = {
     slug: input.slug,
     role: input.role,
     organization: input.organization,
-    start_date: input.startDate ?? '',
-    end_date: input.endDate ?? '',
-    is_current: Boolean(input.isCurrent),
+    start_date: startDate,
+    end_date: endDate,
+    is_current: isCurrent,
     location: input.location ?? '',
     period: input.period,
     summary: input.summary,
     responsibilities: input.responsibilities,
     technologies: input.technologies ?? [],
-    supporting_links: input.supportingLinks ?? [],
     display_order: input.displayOrder,
     published: input.published,
   };
@@ -327,7 +205,6 @@ export async function upsertAdminCertification(
     issue_date: input.date,
     credential_id: input.credentialId ?? '',
     credential_url: input.credentialUrl ?? '',
-    image_url: input.imageUrl ?? '',
     display_order: input.displayOrder,
     published: input.published,
   };

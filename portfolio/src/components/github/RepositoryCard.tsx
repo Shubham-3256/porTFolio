@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowUpRight, GitFork, Star } from 'lucide-react';
 import type { GitHubRepository } from '@/lib/github/types';
 import { isValidHttpUrl } from '@/lib/validation/contact';
@@ -22,6 +21,9 @@ function formatUpdatedDate(isoDate: string): string {
 export function RepositoryCard({ repository }: RepositoryCardProps) {
   const safeRepoUrl = isValidHttpUrl(repository.htmlUrl)
     ? repository.htmlUrl
+    : '';
+  const safeLiveUrl = isValidHttpUrl(repository.liveWebsiteUrl ?? '')
+    ? repository.liveWebsiteUrl!
     : '';
 
   return (
@@ -71,18 +73,7 @@ export function RepositoryCard({ repository }: RepositoryCardProps) {
           <span>Updated {formatUpdatedDate(repository.updatedAt)}</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {repository.relatedProjectSlug ? (
-            <Link
-              href={`/projects/${repository.relatedProjectSlug}`}
-              className="font-mono text-xs uppercase tracking-wider text-accent hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Read Case Study →
-            </Link>
-          ) : (
-            <span />
-          )}
-
+        <div className="flex flex-wrap items-center justify-end gap-4">
           {safeRepoUrl && (
             <a
               href={safeRepoUrl}
@@ -93,6 +84,21 @@ export function RepositoryCard({ repository }: RepositoryCardProps) {
               <span>Source</span>
               <ArrowUpRight
                 className="h-3.5 w-3.5 transition-transform duration-[180ms] group-hover/src:translate-x-[2px] group-hover/src:-translate-y-[2px] motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+
+          {safeLiveUrl && (
+            <a
+              href={safeLiveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/live inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-signal transition-colors duration-[180ms] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span>Live Site</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-[180ms] group-hover/live:translate-x-[2px] group-hover/live:-translate-y-[2px] motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </a>

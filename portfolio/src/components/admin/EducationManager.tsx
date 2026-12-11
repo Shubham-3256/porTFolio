@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Edit3, Plus, Save, Trash2 } from 'lucide-react';
+import { Edit3, Plus, Save } from 'lucide-react';
+import { formatPeriodLabel } from '@/lib/identityAndJourney';
 import { Button } from '@/components/ui';
 import type { EducationEntry } from '@/types/portfolio';
 import {
   ADMIN_INPUT_CLASS,
   AdminField,
+  AdminDeleteButton,
   AdminStatusBanner,
   StringListInput,
 } from './ui';
@@ -101,6 +103,7 @@ export function EducationManager({
   };
 
   const handleDelete = async (id: string) => {
+    setBanner(null);
     try {
       const res = await fetch(
         `/api/admin/education?id=${encodeURIComponent(id)}`,
@@ -109,6 +112,7 @@ export function EducationManager({
       if (!res.ok) throw new Error('Delete failed.');
       setEntries((prev) => prev.filter((x) => x.id !== id));
       if (editing?.id === id) setEditing(null);
+      setBanner({ kind: 'success', text: 'Entry deleted.' });
     } catch (err) {
       setBanner({
         kind: 'error',
@@ -118,7 +122,7 @@ export function EducationManager({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button
           type="button"
@@ -138,7 +142,7 @@ export function EducationManager({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="flex flex-col gap-4 rounded-sm border border-accent/40 bg-surface p-6"
+          className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-4"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-headline text-base font-semibold">
@@ -154,7 +158,7 @@ export function EducationManager({
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AdminField label="Qualification / Degree" htmlFor="edu-qual">
               <input
                 id="edu-qual"
@@ -204,7 +208,7 @@ export function EducationManager({
               />
             </AdminField>
 
-            <AdminField label="Display Period Label" htmlFor="edu-period">
+            <AdminField label="Date label override" htmlFor="edu-period">
               <input
                 id="edu-period"
                 type="text"
@@ -228,7 +232,7 @@ export function EducationManager({
               />
             </AdminField>
 
-            <AdminField label="Description" htmlFor="edu-desc" className="md:col-span-2">
+            <AdminField label="Description" htmlFor="edu-desc" className="sm:col-span-2">
               <textarea
                 id="edu-desc"
                 rows={2}
@@ -253,7 +257,7 @@ export function EducationManager({
               />
             </AdminField>
 
-            <label className="flex cursor-pointer items-center gap-2 self-end pb-2 font-mono text-xs">
+            <label className="flex cursor-pointer items-center gap-2 self-end pb-2 text-sm">
               <input
                 type="checkbox"
                 checked={editing.published !== false}
@@ -266,7 +270,7 @@ export function EducationManager({
             </label>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <StringListInput
               label="Relevant Coursework"
               values={[...editing.coursework]}
@@ -290,18 +294,19 @@ export function EducationManager({
         </form>
       )}
 
-      <div className="divide-y divide-border rounded-sm border border-border bg-surface">
+      <div className="divide-y divide-border border-y border-border">
+        {entries.length === 0 && <p className="py-3 text-sm text-text-muted">No education entries yet.</p>}
         {entries.map((entry) => (
           <div
             key={entry.id}
-            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div>
-              <h3 className="font-headline text-base font-semibold text-text-primary">
+            <div className="min-w-0">
+              <h3 className="break-words font-headline text-base font-semibold text-text-primary">
                 {entry.qualification}
               </h3>
-              <p className="font-mono text-xs text-text-muted">
-                {[entry.institution, entry.period, entry.performance]
+              <p className="text-sm text-text-muted">
+                {[entry.published === false ? 'Hidden' : 'Published', entry.institution, formatPeriodLabel(entry), entry.performance]
                   .filter(Boolean)
                   .join(' · ')}
               </p>
@@ -316,14 +321,7 @@ export function EducationManager({
                 <Edit3 className="h-3 w-3" aria-hidden="true" />
                 <span>Edit</span>
               </Button>
-              <button
-                type="button"
-                aria-label={`Delete ${entry.qualification}`}
-                onClick={() => handleDelete(entry.id)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <AdminDeleteButton label={`Delete ${entry.qualification}`} onDelete={() => handleDelete(entry.id)} />
             </div>
           </div>
         ))}

@@ -2,7 +2,8 @@ import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import type { ProfileContent } from '@/types/portfolio';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { cn } from '@/lib/cn';
-import { isValidHttpUrl } from '@/lib/validation/contact';
+import { getResumeDownloadHref } from '@/lib/storage/resume';
+import { isSafeHttpOrLocalAssetPath } from '@/lib/validation/contact';
 
 export type ResumeLinkVariant = 'buttons' | 'compact' | 'inline';
 
@@ -13,15 +14,6 @@ interface ResumeLinkProps {
   showMetadata?: boolean;
 }
 
-function isSafeResumeHref(path: string): boolean {
-  const trimmed = path.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    return true;
-  }
-  return isValidHttpUrl(trimmed);
-}
-
 export function ResumeLink({
   profile = PROFILE_CONTENT,
   variant = 'buttons',
@@ -29,10 +21,11 @@ export function ResumeLink({
   showMetadata = false,
 }: ResumeLinkProps) {
   const resumeHref = profile.resumePath.trim();
-  if (!isSafeResumeHref(resumeHref)) {
+  if (!resumeHref || !isSafeHttpOrLocalAssetPath(resumeHref)) {
     return null;
   }
 
+  const downloadHref = getResumeDownloadHref(resumeHref);
   const version = profile.resumeVersion?.trim();
   const lastUpdated = profile.resumeLastUpdated?.trim();
   const metadataParts = [
@@ -70,7 +63,7 @@ export function ResumeLink({
           <span>View Résumé</span>
         </a>
         <a
-          href={resumeHref}
+          href={downloadHref}
           download
           aria-label="Download résumé PDF"
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-border bg-surface px-3 py-2.5 font-mono text-xs uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -97,7 +90,7 @@ export function ResumeLink({
         </a>
 
         <a
-          href={resumeHref}
+          href={downloadHref}
           download
           className="inline-flex min-h-[42px] items-center gap-2 rounded-sm border border-border bg-transparent px-4 py-2 font-mono text-xs uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >

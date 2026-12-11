@@ -10,54 +10,8 @@ import {
   Section,
   SectionHeading,
 } from '@/components/ui';
-import { getGitHubPortfolioData } from '@/lib/github/client';
-import type {
-  FeaturedGitHubRepoRecord,
-  ProfileContent,
-  SiteSettings,
-} from '@/types/portfolio';
-
-interface GitHubSectionProps {
-  profile?: ProfileContent;
-  settings?: SiteSettings;
-  featuredRepos?: readonly FeaturedGitHubRepoRecord[];
-}
-
-export async function GitHubSection({
-  profile,
-  settings,
-  featuredRepos = [],
-}: GitHubSectionProps = {}) {
-  if (settings && !settings.showGitHubSection) {
-    return null;
-  }
-
-  const configuredUsername = (
-    settings?.githubUsername ||
-    profile?.githubUsername ||
-    process.env.GITHUB_USERNAME ||
-    ''
-  ).trim();
-
-  if (!configuredUsername) {
-    // Do not show internal setup / unconfigured notices to public visitors
-    return null;
-  }
-
-  const data = await getGitHubPortfolioData({
-    username: configuredUsername,
-    featuredRepositories: featuredRepos
-      .filter((r) => r.visible)
-      .map((r) => ({
-        name: r.repoName,
-        displayOrder: r.displayOrder,
-        featured: r.featured,
-        customDescription: r.customDescription || undefined,
-        relatedProjectSlug: r.relatedProjectSlug || undefined,
-        coverImage: r.coverImage || undefined,
-      })),
-  });
-
+import type { GitHubPortfolioResult } from '@/lib/github/types';
+export function GitHubSection({ data }: { data: GitHubPortfolioResult }) {
   if (data.status !== 'ok' || !data.profile) {
     return null;
   }
@@ -69,9 +23,8 @@ export async function GitHubSection({
           <div className="flex flex-col gap-10">
             <SectionHeading
               id="heading-open-source"
-              eyebrow="07 / OPEN SOURCE"
-              title="Beyond the portfolio."
-              description="Live public engineering activity, standalone repositories, and open-source codebases synchronized via GitHub."
+              eyebrow="03 / OPEN SOURCE"
+              title="Github"
             />
 
             <div className="flex flex-col gap-6">
@@ -91,7 +44,7 @@ export async function GitHubSection({
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-wider text-text-muted">
-                      Selected Public Repositories
+                      Public Repositories
                     </span>
                     <span className="font-mono text-[11px] text-text-muted">
                       Showing {data.repositories.length} repositories

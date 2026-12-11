@@ -16,19 +16,20 @@ interface ThemeContextValue {
   mounted: boolean;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  followsSiteDefault: boolean;
+  followSiteDefault: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function resolveClientInitialTheme(fallback: ThemeMode): ThemeMode {
-  if (typeof window === 'undefined') return fallback;
+function readThemePreference(): ThemeMode | null {
   try {
     const stored = window.localStorage.getItem(SITE_CONFIG.themeStorageKey);
     if (stored === 'dark' || stored === 'light') return stored;
   } catch {
     // Ignore storage errors
   }
-  return fallback;
+  return null;
 }
 
 export function ThemeProvider({
@@ -38,40 +39,44 @@ export function ThemeProvider({
   children: ReactNode;
   defaultTheme?: ThemeMode;
 }) {
-  const [theme, setThemeState] = useState<ThemeMode>(defaultTheme);
+  const [preference, setPreference] = useState<ThemeMode | null>(null);
   const [mounted, setMounted] = useState(false);
+  const theme = preference ?? defaultTheme;
 
   useEffect(() => {
-    const initial = resolveClientInitialTheme(defaultTheme);
-    setThemeState(initial);
+    setPreference(readThemePreference());
     setMounted(true);
-  }, [defaultTheme]);
+  }, []);
 
   useEffect(() => {
     if (!mounted) return;
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [defaultTheme, theme, mounted]);
+
+  const setTheme = useCallback((next: ThemeMode) => {
+    setPreference(next);
     try {
-      window.localStorage.setItem(SITE_CONFIG.themeStorageKey, theme);
+      window.localStorage.setItem(SITE_CONFIG.themeStorageKey, next);
     } catch {
       // Ignore storage errors
     }
-  }, [theme, mounted]);
+  }, []);
 
-  const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
+  const followSiteDefault = useCallback(() => {
+    setPreference(null);
+    try {
+      window.localStorage.removeItem(SITE_CONFIG.themeStorageKey);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [setTheme, theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, mounted, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, mounted, setTheme, toggleTheme, followsSiteDefault: preference === null, followSiteDefault }}>
       {children}
     </ThemeContext.Provider>
   );

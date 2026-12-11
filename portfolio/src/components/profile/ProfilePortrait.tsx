@@ -15,101 +15,86 @@ export function ProfilePortrait({ profile }: ProfilePortraitProps) {
   const portraitSrc = resolveConfiguredPortraitUrl(profile.portraitUrl);
   const ownerName = resolveOwnerHeadingName(profile);
   const monogram = deriveProfileMonogram(profile);
-
-  if (portraitSrc) {
-    return (
-      <figure className="relative overflow-hidden rounded-sm border border-border bg-surface">
-        <div className="relative">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={portraitSrc}
-            alt={ownerName ? `${ownerName} portrait` : 'Author portrait'}
-            loading="lazy"
-            className="h-auto max-h-56 w-full object-cover"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-bg/70 to-transparent"
-          />
-        </div>
-        {ownerName && (
-          <figcaption className="flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-2 font-mono text-[11px] text-text-secondary">
-            <span className="truncate font-medium text-text-primary">
-              {ownerName}
-            </span>
-            {profile.title && (
-              <span className="hidden truncate text-text-muted sm:inline">
-                {profile.title}
-              </span>
-            )}
-          </figcaption>
-        )}
-      </figure>
-    );
-  }
+  const altText =
+    profile.portraitAlt?.trim() ||
+    (ownerName ? `${ownerName} portrait` : 'Author portrait');
 
   return (
-    <div
-      className="relative overflow-hidden rounded-sm border border-border bg-surface p-4 sm:p-5"
-      aria-label={ownerName ? `Identity plate for ${ownerName}` : 'Technical identity plate'}
+    <aside
+      aria-label={ownerName ? `Identity card for ${ownerName}` : 'Identity index card'}
+      className="flex flex-col gap-4 rounded-sm border border-border bg-surface/70 p-5"
     >
-      {/* Subtle coordinate calibration background without decorative bloat */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-scientific-grid opacity-60"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-0 h-24 w-24 bg-[radial-gradient(circle_at_top_right,var(--hero-glow-secondary),transparent_70%)]"
-      />
+      <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-text-muted">
+        <span>Identity Index</span>
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-signal"
+        />
+      </div>
 
-      <div className="relative flex flex-col gap-3.5">
-        <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-text-muted">
-          <span className="inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
-            <span>Identity Index</span>
-          </span>
-          {profile.availabilityStatus && (
-            <span className="truncate text-right text-[10px] text-signal">
-              Active
-            </span>
-          )}
-        </div>
+      <div className="relative flex aspect-[4/3.6] w-full items-center justify-center overflow-hidden rounded-sm border border-border bg-bg/75">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-scientific-grid opacity-65"
+        />
 
-        <div className="flex items-center gap-4">
-          {monogram && (
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-sm border border-border-strong bg-surface-elevated">
+        {portraitSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={portraitSrc}
+            alt={altText}
+            loading="lazy"
+            className="relative h-full w-full object-cover"
+          />
+        ) : (
+          <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-border-strong bg-surface-elevated/90">
+            {monogram ? (
               <span
                 aria-hidden="true"
-                className="font-display text-xl font-semibold tracking-tight text-text-primary"
+                className="font-display text-3xl font-semibold tracking-tight text-text-primary"
               >
                 {monogram}
               </span>
+            ) : (
               <span
                 aria-hidden="true"
-                className="absolute -right-1 -top-1 h-2 w-2 border-r border-t border-signal"
+                className="h-10 w-10 rounded-full border border-border-strong bg-surface"
               />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 -left-1 h-2 w-2 border-b border-l border-accent"
-              />
-            </div>
-          )}
-
-          <div className="min-w-0 flex-1">
-            {ownerName && (
-              <p className="font-display text-lg font-semibold tracking-tight text-text-primary sm:text-xl">
-                {ownerName}
-              </p>
-            )}
-            {profile.title && (
-              <p className="mt-0.5 font-body text-xs leading-snug text-text-secondary sm:text-sm">
-                {profile.title}
-              </p>
             )}
           </div>
-        </div>
+        )}
+
+        {/* Scientific 4-corner reticle brackets */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l-2 border-t-2 border-signal"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r-2 border-t-2 border-signal"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-signal"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-signal"
+        />
       </div>
-    </div>
+
+      <div className="flex flex-col gap-1 pt-0.5">
+        {ownerName && (
+          <p className="font-display text-xl font-semibold tracking-tight text-text-primary">
+            {ownerName}
+          </p>
+        )}
+        {profile.title && (
+          <p className="font-body text-xs leading-relaxed text-text-secondary sm:text-sm">
+            {profile.title}
+          </p>
+        )}
+      </div>
+    </aside>
   );
 }

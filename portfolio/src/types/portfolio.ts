@@ -26,6 +26,9 @@ export interface ProfileContent {
   readonly cgpa: string;
   readonly interests: readonly string[];
   readonly portraitUrl: string;
+  readonly portraitAlt?: string;
+  readonly backgroundLabel?: string;
+  readonly backgroundHeading?: string;
   readonly location: string;
   readonly email: string;
   readonly githubUsername: string;
@@ -40,11 +43,6 @@ export interface ProfileContent {
   readonly socialLinks: readonly SocialLink[];
   readonly isPlaceholder: boolean;
   readonly updatedAt?: string;
-}
-
-export interface AdminProfilePrivate {
-  readonly privateNotes: string;
-  readonly notificationEmail: string;
 }
 
 export type DisciplineIconKey =
@@ -63,6 +61,7 @@ export interface DisciplineItem {
   readonly icon: DisciplineIconKey;
   readonly description: string;
   readonly keywords: readonly string[];
+  readonly actionLabel?: string;
   readonly relatedProjectIds?: readonly string[];
   readonly displayOrder?: number;
   readonly published?: boolean;
@@ -351,14 +350,16 @@ export interface FeaturedGitHubRepoRecord {
   readonly id: string;
   readonly repoName: string;
   readonly customDescription: string;
-  readonly relatedProjectSlug: string;
-  readonly coverImage: string;
+
+  readonly liveWebsiteUrl?: string;
+
   readonly displayOrder: number;
   readonly featured: boolean;
   readonly visible: boolean;
 }
 
 export interface PortfolioDataBundle {
+  readonly hiddenGitHubRepositories?: readonly string[];
   readonly source: 'supabase' | 'static-fallback';
   readonly settings: SiteSettings;
   readonly profile: ProfileContent;
@@ -373,22 +374,9 @@ export interface PortfolioDataBundle {
   readonly featuredGitHubRepos: readonly FeaturedGitHubRepoRecord[];
 }
 
-export interface AdminOverviewSummary {
-  readonly publishedProjects: number;
-  readonly draftProjects: number;
-  readonly researchEntries: number;
-  readonly totalSkills: number;
-  readonly unreadMessages: number;
-  readonly recentlyUpdated: readonly {
-    id: string;
-    type: 'project' | 'research' | 'profile';
-    title: string;
-    updatedAt: string;
-    href: string;
-  }[];
-  readonly recentMedia: readonly MediaAssetRecord[];
-  readonly supabaseConfigured: boolean;
-  readonly serviceRoleConfigured: boolean;
-  readonly contactBackendActive: boolean;
-  readonly githubConfigured: boolean;
+export interface ActiveResume {
+  readonly url: string;
+  readonly downloadUrl: string;
+  readonly filename: string;
+  readonly updatedAt: string;
 }

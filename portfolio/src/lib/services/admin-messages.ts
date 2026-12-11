@@ -37,7 +37,8 @@ export async function updateAdminContactMessageStatus(
   const { error } = await supabase
     .from('contact_messages')
     .update(updatePayload)
-    .eq('id', id);
+    .eq('id', id)
+    .select('id').single();
 
   assertOk(error, 'Update contact message status');
 }
@@ -49,6 +50,7 @@ export async function deleteAdminContactMessage(
   const { error } = await supabase
     .from('contact_messages')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('id').single();
   assertOk(error, 'Delete contact message');
 }

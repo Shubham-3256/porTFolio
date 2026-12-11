@@ -82,7 +82,7 @@ function buildThemeInitScript(defaultTheme: 'dark' | 'light'): string {
   try {
     var key = '${SITE_CONFIG.themeStorageKey}';
     var saved = localStorage.getItem(key);
-    var useDark = saved ? saved === 'dark' : '${defaultTheme}' === 'dark';
+    var useDark = saved === 'dark' || (saved !== 'light' && '${defaultTheme}' === 'dark');
     if (useDark) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
   } catch (e) {}
@@ -106,7 +106,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}`}
+      className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable}${defaultTheme === 'dark' ? ' dark' : ''}`}
       suppressHydrationWarning
     >
       <head>

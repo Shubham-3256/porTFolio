@@ -1,252 +1,129 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
-  Award,
-  Briefcase,
-  Cpu,
-  ExternalLink,
-  FileText,
-  FolderGit2,
-  Github,
-  GraduationCap,
-  Image as ImageIcon,
-  Inbox,
-  LayoutDashboard,
-  Layers,
-  LogOut,
-  Menu,
-  Microscope,
-  Settings,
-  Trophy,
-  UserCheck,
-  X,
+  ExternalLink, FileText, Github, Image, Inbox, LayoutDashboard, Layers,
+  LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X,
 } from 'lucide-react';
 import { IconButton, ThemeToggle } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-interface AdminNavItem {
-  readonly href: string;
-  readonly label: string;
-  readonly icon: typeof LayoutDashboard;
-}
-
-const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
+const sections = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
-  { href: '/admin/profile', label: 'Profile', icon: UserCheck },
-  { href: '/admin/projects', label: 'Projects', icon: FolderGit2 },
-  { href: '/admin/research', label: 'Research', icon: Microscope },
-  { href: '/admin/disciplines', label: 'Disciplines', icon: Layers },
-  { href: '/admin/skills', label: 'Skills', icon: Cpu },
-  { href: '/admin/education', label: 'Education', icon: GraduationCap },
-  { href: '/admin/experience', label: 'Experience', icon: Briefcase },
-  { href: '/admin/certifications', label: 'Certifications', icon: Award },
-  { href: '/admin/achievements', label: 'Achievements', icon: Trophy },
-  { href: '/admin/media', label: 'Media Library', icon: ImageIcon },
-  { href: '/admin/resume', label: 'Résumé', icon: FileText },
+  { href: '/admin/profile', label: 'Profile & Background', icon: UserRound },
+  { href: '/admin/disciplines', label: 'Expertise', icon: Layers },
   { href: '/admin/github', label: 'GitHub', icon: Github },
-  { href: '/admin/messages', label: 'Messages', icon: Inbox },
+  { href: '/admin/media', label: 'Media Library', icon: Image },
+  { href: '/admin/resume', label: 'Résumé', icon: FileText },
+  { href: '/admin/messages', label: 'Contact Inbox', icon: Inbox },
   { href: '/admin/settings', label: 'Site Settings', icon: Settings },
 ];
 
-function resolveSectionTitle(pathname: string): string {
-  if (pathname === '/admin/projects/new') return 'New Project';
-  if (pathname.startsWith('/admin/projects/') && pathname.endsWith('/edit')) {
-    return 'Edit Project';
-  }
-  const match =
-    ADMIN_NAV_ITEMS.find(
-      (item) =>
-        item.href === pathname ||
-        (item.href !== '/admin' && pathname.startsWith(`${item.href}/`)),
-    ) ?? ADMIN_NAV_ITEMS[0];
-  return match.label;
-}
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-export function AdminShell({
-  ownerEmail,
-  unreadCount = 0,
-  children,
-}: {
-  ownerEmail: string;
-  unreadCount?: number;
-  children: ReactNode;
-}) {
+export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const activeSection = sections.find(({ href }) => href === pathname) ?? sections[0];
+  const [collapsed, setCollapsed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const drawer = useRef<HTMLDialogElement>(null);
 
-  const sectionTitle = resolveSectionTitle(pathname);
-
-  const handleLogout = async () => {
-    setSigningOut(true);
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } finally {
-      router.replace('/admin/login');
-      router.refresh();
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    function closeOnDesktop() {
+      if (desktop.matches) drawer.current?.close();
     }
-  };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
-  const renderNavLinks = (onNavigate?: () => void) => (
-    <nav aria-label="Admin sidebar navigation" className="flex flex-col gap-0.5">
-      {ADMIN_NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active =
-          item.href === '/admin'
-            ? pathname === '/admin'
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  async function logout() {
+    setSigningOut(true);
+    setLogoutError('');
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) throw new Error();
+      window.location.replace('/admin/login');
+    } catch {
+      setLogoutError('Sign-out failed. Please try again.');
+      setSigningOut(false);
+    }
+  }
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'flex min-h-[38px] items-center justify-between rounded-sm px-3 py-1.5 font-mono text-xs transition-colors',
-              active
-                ? 'border border-accent/40 bg-surface-elevated text-accent'
-                : 'border border-transparent text-text-secondary hover:bg-surface-elevated hover:text-text-primary',
-            )}
-          >
-            <span className="flex items-center gap-2.5">
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
-            </span>
-            {item.href === '/admin/messages' && unreadCount > 0 && (
-              <span className="rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-foreground">
-                {unreadCount}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  function navigation(iconOnly = false, closeDrawer = false) {
+    return (
+      <nav aria-label="Admin navigation" className="flex flex-col gap-1 p-2">
+        {sections.map(({ href, label, icon: Icon }) => {
+          const active = href === activeSection.href;
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              title={iconOnly ? label : undefined}
+              onClick={closeDrawer ? () => drawer.current?.close() : undefined}
+              className={cn(
+                'flex min-h-9 items-center gap-2.5 rounded px-2.5 text-sm font-medium',
+                focusRing,
+                active ? 'bg-surface-elevated text-accent' : 'text-text-secondary hover:bg-surface-elevated hover:text-text-primary',
+                iconOnly && 'justify-center px-0',
+              )}
+            >
+              <Icon size={16} className="shrink-0" aria-hidden="true" />
+              <span className={iconOnly ? 'sr-only' : undefined}>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-bg text-text-primary lg:grid lg:grid-cols-[248px_1fr]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden border-r border-border bg-surface/60 lg:flex lg:flex-col lg:justify-between lg:p-4">
-        <div className="flex flex-col gap-5">
-          <Link
-            href="/admin"
-            className="flex items-center gap-2.5 border-b border-border pb-4"
-          >
-            <span
-              className="inline-block h-2 w-2 rounded-full bg-signal"
-              aria-hidden="true"
-            />
-            <div className="flex flex-col">
-              <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-text-primary">
-                Visible Intelligence
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
-                Admin Console
-              </span>
-            </div>
-          </Link>
-
-          {renderNavLinks()}
+    <div className={cn('min-h-screen bg-bg lg:grid', collapsed ? 'lg:grid-cols-[56px_minmax(0,1fr)]' : 'lg:grid-cols-[210px_minmax(0,1fr)]')}>
+      <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r border-border bg-surface lg:flex">
+        <div className={cn('flex h-14 shrink-0 items-center border-b border-border', collapsed ? 'justify-center' : 'justify-between pl-3 pr-2')}>
+          {!collapsed && <span className="whitespace-nowrap text-sm font-semibold">Visible Intelligence</span>}
+          <IconButton aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </IconButton>
         </div>
-
-        <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4">
-          <div className="truncate font-mono text-[11px] text-text-muted" title={ownerEmail}>
-            Signed in: <span className="text-text-primary">{ownerEmail}</span>
-          </div>
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[36px] items-center justify-between rounded-sm border border-border bg-bg px-3 py-1.5 font-mono text-[11px] text-text-secondary transition-colors hover:border-accent hover:text-text-primary"
-          >
-            <span>View Public Portfolio</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
+        {navigation(collapsed)}
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-col overflow-x-hidden">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-bg/95 px-4 backdrop-blur-sm sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="lg:hidden">
-              <IconButton
-                aria-label={mobileNavOpen ? 'Close admin menu' : 'Open admin menu'}
-                aria-expanded={mobileNavOpen}
-                onClick={() => setMobileNavOpen((prev) => !prev)}
-              >
-                {mobileNavOpen ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                )}
-              </IconButton>
-            </div>
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-signal">
-                Admin
-              </span>
-              <span aria-hidden="true" className="text-border-strong">
-                /
-              </span>
-              <span className="font-headline text-sm font-semibold text-text-primary">
-                {sectionTitle}
-              </span>
-            </div>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <IconButton className="lg:hidden" aria-label="Open admin menu" aria-haspopup="dialog" aria-controls="admin-menu" onClick={() => drawer.current?.showModal()}>
+              <Menu size={17} />
+            </IconButton>
+            <h1 className="min-w-0 font-headline text-sm font-semibold leading-tight sm:text-lg">{activeSection.label}</h1>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="hidden font-mono text-[11px] text-text-muted md:inline">
-              {ownerEmail}
-            </span>
-            <Link
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden items-center gap-1.5 rounded-sm border border-border bg-surface px-2.5 py-1.5 font-mono text-[11px] text-text-secondary transition-colors hover:border-accent hover:text-text-primary sm:inline-flex"
-            >
-              <span>Public Site</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link href="/" target="_blank" rel="noopener noreferrer" aria-label="Public site" className={cn('flex h-9 items-center gap-1.5 rounded px-2 text-sm text-text-secondary hover:text-accent', focusRing)}>
+              <span className="hidden sm:inline">Public site</span><ExternalLink size={15} aria-hidden="true" />
             </Link>
             <ThemeToggle />
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={signingOut}
-              className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-border bg-surface px-3 font-mono text-[11px] uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-text-primary disabled:opacity-50"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {signingOut ? 'Signing out' : 'Logout'}
-              </span>
-            </button>
+            <IconButton title="Sign out" aria-label={signingOut ? 'Signing out' : 'Sign out'} disabled={signingOut} onClick={logout}>
+              <LogOut size={16} />
+            </IconButton>
           </div>
         </header>
 
-        {/* Mobile Admin Drawer */}
-        {mobileNavOpen && (
-          <div className="border-b border-border bg-surface px-4 py-4 lg:hidden">
-            {renderNavLinks(() => setMobileNavOpen(false))}
-            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 font-mono text-[11px] text-text-muted">
-              <span className="truncate">{ownerEmail}</span>
-              <Link
-                href="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-accent"
-              >
-                Public Site ↗
-              </Link>
-            </div>
+        <dialog ref={drawer} id="admin-menu" aria-labelledby="admin-menu-title" className="fixed inset-y-0 left-0 right-auto m-0 h-full max-h-none w-[min(18rem,85vw)] border-r border-border bg-surface text-text-primary backdrop:bg-black/55 lg:hidden">
+          <div className="flex h-14 items-center justify-between border-b border-border px-3">
+            <span id="admin-menu-title" className="text-sm font-semibold">Visible Intelligence</span>
+            <IconButton aria-label="Close admin menu" onClick={() => drawer.current?.close()}>
+              <X size={17} />
+            </IconButton>
           </div>
-        )}
+          {navigation(false, true)}
+        </dialog>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-5 [overflow-wrap:anywhere] focus:outline-none sm:px-6 lg:px-8">
+          {logoutError && <p role="alert" className="mb-4 text-sm text-accent">{logoutError}</p>}
           {children}
         </main>
       </div>

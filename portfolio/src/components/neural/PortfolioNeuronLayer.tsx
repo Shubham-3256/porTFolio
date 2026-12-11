@@ -382,14 +382,12 @@ export function PortfolioNeuronLayer({
       if (hoveredIndex !== event.instanceId) {
         onHoverChange(event.instanceId);
       }
-      document.body.style.cursor = 'pointer';
     }
   };
 
   const handlePointerOut = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
     onHoverChange(null);
-    document.body.style.cursor = 'auto';
   };
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {

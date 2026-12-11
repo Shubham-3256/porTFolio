@@ -90,6 +90,8 @@ export async function getGitHubPortfolioData(options?: {
   token?: string;
   fetchImpl?: FetchFn;
   bypassCache?: boolean;
+  repositoryLimit?: number;
+  hiddenRepositories?: readonly string[];
   featuredRepositories?: readonly FeaturedRepositoryConfig[];
 }): Promise<GitHubPortfolioResult> {
   const username = (
@@ -109,7 +111,8 @@ export async function getGitHubPortfolioData(options?: {
     };
   }
 
-  if (!options?.bypassCache) {
+  const useResultCache = !options?.bypassCache && options?.featuredRepositories === undefined && options?.repositoryLimit === undefined && options?.hiddenRepositories === undefined;
+  if (useResultCache) {
     const cached = getCachedGitHubData(username);
     if (cached) return cached;
   }
@@ -132,7 +135,7 @@ export async function getGitHubPortfolioData(options?: {
         next: { revalidate: GITHUB_CONFIG.revalidateSeconds },
       }),
       fetchFn(
-        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=30`,
+        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`,
         {
           headers,
           next: { revalidate: GITHUB_CONFIG.revalidateSeconds },
@@ -170,10 +173,7 @@ export async function getGitHubPortfolioData(options?: {
       followers: userJson.followers,
     };
 
-    const configuredFeatured =
-      options?.featuredRepositories && options.featuredRepositories.length > 0
-        ? options.featuredRepositories
-        : GITHUB_CONFIG.featuredRepositories;
+    const configuredFeatured = options?.featuredRepositories ?? GITHUB_CONFIG.featuredRepositories;
 
     const curatedMap = new Map(
       configuredFeatured.map((c) => [c.name.toLowerCase(), c]),
@@ -185,7 +185,8 @@ export async function getGitHubPortfolioData(options?: {
       0,
     );
 
-    const mappedRepos: GitHubRepository[] = nonForkRepos.map((r) => {
+    const hidden = new Set(options?.hiddenRepositories?.map((name) => name.toLowerCase()));
+    const mappedRepos: GitHubRepository[] = nonForkRepos.filter((repo) => !hidden.has(repo.name.toLowerCase())).map((r) => {
       const curated = curatedMap.get(r.name.toLowerCase());
       return {
         id: r.id,
@@ -197,8 +198,11 @@ export async function getGitHubPortfolioData(options?: {
         forksCount: r.forks_count ?? 0,
         updatedAt: r.updated_at,
         htmlUrl: isValidHttpUrl(r.html_url) ? r.html_url : profile.htmlUrl,
+        liveWebsiteUrl:
+          curated?.liveWebsiteUrl && isValidHttpUrl(curated.liveWebsiteUrl)
+            ? curated.liveWebsiteUrl
+            : undefined,
         featured: Boolean(curated?.featured),
-        relatedProjectSlug: curated?.relatedProjectSlug || undefined,
       };
     });
 
@@ -212,11 +216,11 @@ export async function getGitHubPortfolioData(options?: {
       return b.stargazersCount - a.stargazersCount;
     });
 
-    const selectedRepos = mappedRepos.slice(0, GITHUB_CONFIG.maxRepositories);
+    const selectedRepos = mappedRepos.slice(0, options?.repositoryLimit ?? GITHUB_CONFIG.maxRepositories);
 
     // Optional GraphQL contribution calendar (requires server-side token)
     let calendar: GitHubContributionCalendar | null = null;
-    if (token) {
+    if (token && options?.repositoryLimit === undefined) {
       try {
         const gqlRes = await fetchFn('https://api.github.com/graphql', {
           method: 'POST',
@@ -263,7 +267,7 @@ export async function getGitHubPortfolioData(options?: {
       calendar,
     };
 
-    if (!options?.bypassCache) {
+    if (useResultCache) {
       setCachedGitHubData(username, result, GITHUB_CONFIG.revalidateSeconds);
     }
 

@@ -120,6 +120,9 @@ export function validateUploadedFile(input: {
 
   const isAllowedImage = ALLOWED_IMAGE_MIMES.has(normalizedMime);
   const isAllowedPdf = ALLOWED_PDF_MIMES.has(normalizedMime);
+  if (category === 'portrait' && !isAllowedImage) {
+    return { valid: false, error: 'A portrait must be an image.' };
+  }
 
   if (!isAllowedImage && !isAllowedPdf) {
     return {

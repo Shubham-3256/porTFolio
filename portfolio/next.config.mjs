@@ -53,7 +53,7 @@ const nextConfig = {
     ];
 
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim();
-    if (siteUrl.startsWith('https://')) {
+    if (siteUrl.startsWith('https://') || process.env.VERCEL === '1') {
       securityHeaders.push({
         key: 'Strict-Transport-Security',
         value: 'max-age=63072000; includeSubDomains',

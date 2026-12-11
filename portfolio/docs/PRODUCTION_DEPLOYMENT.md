@@ -30,10 +30,11 @@ Configure environment variables in your production hosting dashboard (never uplo
 Execute all migrations in strict filename order via Supabase SQL Editor or `supabase db push`:
 
 1. `supabase/migrations/202612060001_initial_schema.sql` — Tables, constraints, updated-at triggers, indexes.
-2. `supabase/migrations/202612060002_rls_and_storage.sql` — Row Level Security across all tables, `is_portfolio_owner()`, `check_and_increment_contact_rate_limit`, and storage buckets (`portfolio-public`, `portfolio-private`). *(Note: `portfolio-public` enforces a 10 MB DB bucket limit; `portfolio-private` enforces 15 MB.)*
+2. `supabase/migrations/202612060002_rls_and_storage.sql` — Row Level Security across all tables, `is_portfolio_owner()`, `check_and_increment_contact_rate_limit`, and storage buckets (`portfolio-public`, `portfolio-private`).
 3. `supabase/migrations/202612060003_revoke_rpc_anon.sql` — Revokes public execution of rate-limit RPC from `anon` and `authenticated`.
-4. `supabase/seed.sql` — Idempotent initial portfolio seeding (`ON CONFLICT DO NOTHING`).
-5. Register the owner account inside **Authentication → Users** (with public user signups disabled) and insert matching `(user_id, email, 'owner')` into `public.admin_owners`.
+4. Apply all three `20261211` migrations before deploying the new admin. The [Supabase setup guide](SUPABASE_SETUP.md#4-apply-database-migrations) describes the changes and rollback.
+5. `supabase/seed.sql` — Initial portfolio seeding for a fresh database.
+6. Register the owner account inside **Authentication → Users** (with public user signups disabled) and insert matching `(user_id, email, 'owner')` into `public.admin_owners`.
 
 ---
 
@@ -55,7 +56,7 @@ npm run build
 
 - [ ] **Git & Secrets**: Confirm `.env.local`, `debug.log`, `.next/`, and scratch test artifacts are excluded from source control (`git status`). Confirm zero server-only credentials appear in `.next/static`.
 - [ ] **HTTP Security Headers**: Verify live headers return `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` (when `NEXT_PUBLIC_SITE_URL` starts with `https://`).
-- [ ] **SEO & Metadata**: Verify `/robots.txt` blocks `/admin`, `/api/`, and `/design-system`; `/sitemap.xml` includes only `/` and published `/projects/[slug]`; `/icon.svg` and `/favicon.ico` return `200`; unknown slugs return `404`.
+- [ ] **SEO & Metadata**: Verify `/robots.txt` blocks `/admin`, `/api/`, and `/design-system`; `/sitemap.xml` includes only `/`; `/icon.svg` and `/favicon.ico` return `200`; unknown slugs return `404`.
 - [ ] **Auth & RLS**: Verify `/admin` redirects unauthenticated requests (`307` -> `/admin/login`), `/api/admin/*` rejects unauthenticated calls (`401`), and `anon` PostgREST queries return empty arrays for `draft`/`archived` projects, `contact_messages`, and `profile_private`.
-- [ ] **Contact & Uploads**: Verify `POST /api/contact` rejects non-JSON (`415`), oversized payloads (`413`), and enforces PostgreSQL rate limiting (`429` after `5` requests / `15` min).
+- [ ] **Contact & Uploads**: Verify `POST /api/contact` rejects non-JSON (`415`), oversized payloads (`413`), and enforces PostgreSQL rate limiting (`429` after `5` requests / `15` min). Smoke-test one portrait and one résumé PDF through the deployed upload paths. The app allows images up to 8 MiB and PDFs up to 15 MiB. Verify your host’s request limit before using files of those sizes. [Vercel request limits](https://vercel.com/docs/errors/function_payload_too_large).
 - [ ] **Backup & Recovery**: Enable scheduled Supabase PostgreSQL backups (Point-in-Time Recovery or daily snapshot) and retain original high-resolution media/PDFs outside ephemeral build directories before updating storage objects.

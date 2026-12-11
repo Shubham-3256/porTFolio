@@ -5,12 +5,12 @@ import {
   CoreDisciplinesSection,
   GitHubSection,
   HeroSection,
-  ProfessionalJourneySection,
-  ProjectsSection,
-  ResearchSection,
-  TechnicalStackSection,
 } from '@/components/sections';
 import { Container, Divider, Section } from '@/components/ui';
+import { PortfolioPointer } from '@/components/ui/PortfolioPointer';
+import { HOME_SECTIONS, normalizeSectionOrder } from '@/config/navigation.config';
+import { isActiveDiscipline } from '@/lib/experiments/active';
+import { getGitHubPortfolioData } from '@/lib/github/client';
 import {
   DatabaseQueryError,
   getPublicPortfolioBundle,
@@ -51,30 +51,23 @@ export default async function HomePage() {
     throw error;
   }
 
-  const hasConfiguredGithub = Boolean(
-    bundle.settings.showGitHubSection &&
-      (bundle.settings.githubUsername ||
-        bundle.profile.githubUsername ||
-        process.env.GITHUB_USERNAME ||
-        '').trim(),
-  );
-
-  const hasResearch = Boolean(
-    bundle.settings.showResearchSection &&
-      bundle.research.some((r) => r.published),
-  );
+  const github = bundle.settings.showGitHubSection && bundle.settings.githubUsername
+    ? await getGitHubPortfolioData({
+      username: bundle.settings.githubUsername,
+      featuredRepositories: bundle.featuredGitHubRepos.map((repo) => ({
+        name: repo.repoName, displayOrder: repo.displayOrder, featured: repo.featured,
+        customDescription: repo.customDescription, liveWebsiteUrl: repo.liveWebsiteUrl ?? undefined,
+      })),
+      hiddenRepositories: bundle.hiddenGitHubRepositories,
+    })
+    : null;
+  const hasGitHub = github?.status === 'ok' && Boolean(github.profile);
+  const hasExpertise = bundle.disciplines.some((item) => item.published !== false && isActiveDiscipline(item.slug || item.id));
 
   const sectionElements: Record<string, React.ReactNode> = {
-    about: <AboutSection profile={bundle.profile} />,
-    disciplines: <CoreDisciplinesSection disciplines={bundle.disciplines} />,
-    stack: (
-      <TechnicalStackSection
-        skillGroups={bundle.skillGroups}
-        projects={bundle.projects}
-      />
-    ),
-    journey: (
-      <ProfessionalJourneySection
+    about: (
+      <AboutSection
+        profile={bundle.profile}
         education={bundle.education}
         experience={bundle.experience}
         certifications={bundle.certifications}
@@ -83,38 +76,29 @@ export default async function HomePage() {
         showAchievements={bundle.settings.showAchievementsSection}
       />
     ),
-    projects: <ProjectsSection projects={bundle.projects} />,
-    research: hasResearch ? (
-      <ResearchSection
-        research={bundle.research}
-        showSection={bundle.settings.showResearchSection}
-      />
-    ) : null,
-    'open-source': hasConfiguredGithub ? (
-      <GitHubSection
-        profile={bundle.profile}
-        settings={bundle.settings}
-        featuredRepos={bundle.featuredGitHubRepos}
-      />
-    ) : null,
+    disciplines: hasExpertise ? <CoreDisciplinesSection disciplines={bundle.disciplines} /> : null,
+    'open-source': hasGitHub && github ? <GitHubSection data={github} /> : null,
     contact: (
-      <ContactSection profile={bundle.profile} settings={bundle.settings} />
+      <ContactSection profile={bundle.profile} settings={{ ...bundle.settings, showGitHubSection: hasGitHub }} />
     ),
   };
 
-  const orderedKeys = bundle.settings.sectionOrder.filter(
+  const orderedKeys = normalizeSectionOrder(bundle.settings.sectionOrder).filter(
     (k) => sectionElements[k] != null,
   );
+
+  const navigation = orderedKeys.map((key) => HOME_SECTIONS[key]);
 
   return (
     <>
       <SiteHeader
         brandName={bundle.settings.brandName}
         resumePath={bundle.profile.resumePath}
+        navigation={navigation}
       />
 
-      <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        <HeroSection profile={bundle.profile} settings={bundle.settings} />
+      <main id="main-content" data-portfolio-home tabIndex={-1} className="focus:outline-none">
+        <HeroSection profile={bundle.profile} settings={bundle.settings} expertiseHref={hasExpertise ? "#skills" : "#about"} />
 
         {orderedKeys.map((key) => (
           <div key={key}>
@@ -124,7 +108,8 @@ export default async function HomePage() {
         ))}
       </main>
 
-      <SiteFooter profile={bundle.profile} settings={bundle.settings} />
+      <SiteFooter profile={bundle.profile} settings={bundle.settings} navigation={navigation} />
+      <PortfolioPointer />
     </>
   );
 }

@@ -5,10 +5,11 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 export async function POST() {
   if (isSupabaseConfigured()) {
     try {
-      const supabase = createSupabaseServerClient();
-      await supabase.auth.signOut();
+      const supabase = await createSupabaseServerClient();
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) return NextResponse.json({ error: 'Sign-out failed.' }, { status: 502 });
     } catch {
-      // Proceed clearing session navigation cleanly even if upstream logout fails
+      return NextResponse.json({ error: 'Sign-out failed.' }, { status: 502 });
     }
   }
   return NextResponse.json({ ok: true });

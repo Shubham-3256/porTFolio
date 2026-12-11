@@ -18,6 +18,8 @@
   --color-violet: #7c3aed;
   --color-border: rgba(195, 198, 215, 0.55);
   --color-border-strong: rgba(115, 118, 134, 0.48);
+  --scrollbar-track: var(--color-surface-elevated);
+  --scrollbar-thumb: #7583a1;
 
   /* Phase 07.5 Centralized Motion & Atmosphere Tokens */
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -76,6 +78,7 @@ html.dark {
   --color-violet: #a78bfa;
   --color-border: rgba(180, 197, 255, 0.14);
   --color-border-strong: rgba(180, 197, 255, 0.3);
+  --scrollbar-thumb: #627291;
   --pointer-sheen-color: rgba(34, 211, 238, 0.055);
 
   /* NeuralExperience embedded compatibility tokens */
@@ -121,6 +124,112 @@ body {
     background-color var(--motion-standard) var(--motion-ease),
     color var(--motion-standard) var(--motion-ease),
     border-color var(--motion-standard) var(--motion-ease);
+}
+
+.portfolio-pointer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :where(body:has(main[data-portfolio-home])) {
+    cursor: url('/images/cursors/dot.png') 16 16, auto;
+  }
+
+  :where(body:has(main[data-portfolio-home])) :is(a[href], button:enabled, summary) {
+    cursor: url('/images/cursors/ring.png') 16 16, pointer;
+  }
+
+  :where(body:has(main[data-portfolio-home])) :is(input:not([type]), input:is([type='text'], [type='email']), textarea) {
+    cursor: text;
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    html::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    [data-background-scroll]::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    :is(html, [data-background-scroll])::-webkit-scrollbar-track {
+      background-color: var(--scrollbar-track);
+    }
+
+    [data-background-scroll]::-webkit-scrollbar-track {
+      border-radius: 9999px;
+    }
+
+    :is(html, [data-background-scroll])::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border: 2px solid var(--scrollbar-track);
+      border-radius: 9999px;
+    }
+
+    :is(html, [data-background-scroll])::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-accent);
+    }
+
+    :is(html, [data-background-scroll])::-webkit-scrollbar-button {
+      display: none;
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :is(html, [data-background-scroll]) {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :where(body:has(.portfolio-pointer[data-variant])),
+  :where(body:has(.portfolio-pointer[data-variant])) :is(a[href], button:enabled, summary) {
+    cursor: none;
+  }
+
+  .portfolio-pointer[data-variant] {
+    display: block;
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 70;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .portfolio-pointer::before,
+  .portfolio-pointer::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+  }
+
+  .portfolio-pointer::before {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-accent);
+    box-shadow: 0 0 0 1px #f8fafc, 0 0 0 2px #0f172a;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+
+  .portfolio-pointer::after {
+    width: 10px;
+    height: 10px;
+    background: var(--color-accent);
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+
+  .portfolio-pointer[data-variant='ring']::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .portfolio-pointer[data-variant='ring']::after {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
 }
 
 /* Coordinated theme transitions for scientific surfaces without using transition: all */

@@ -4,7 +4,6 @@ export { Divider } from './Divider';
 export { IconButton } from './IconButton';
 export { MotionReveal } from './MotionReveal';
 export { ResumeLink, type ResumeLinkVariant } from './ResumeLink';
-export { SafeMarkdown } from './SafeMarkdown';
 export { Section } from './Section';
 export { SectionHeading } from './SectionHeading';
 export { SocialLinks, type SocialLinksVariant } from './SocialLinks';

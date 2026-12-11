@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import {
@@ -96,7 +97,7 @@ export async function getOwnerSession(): Promise<OwnerSession | null> {
   }
 
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const {
       data: { user },
       error,
@@ -117,12 +118,12 @@ export async function getOwnerSession(): Promise<OwnerSession | null> {
   }
 }
 
-export async function requireOwnerSession(): Promise<OwnerSession> {
+async function readOwnerSession(): Promise<OwnerSession> {
   if (!isSupabaseConfigured()) {
     redirect('/admin/login?reason=unconfigured');
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error,
@@ -140,12 +141,14 @@ export async function requireOwnerSession(): Promise<OwnerSession> {
   return { user, supabase };
 }
 
+export const requireOwnerSession = typeof cache === 'function' ? cache(readOwnerSession) : readOwnerSession;
+
 export async function assertOwnerApiSession(): Promise<OwnerSession> {
   if (!isSupabaseConfigured()) {
     throw new UnauthorizedError('Supabase is not configured.', 503);
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
     error,

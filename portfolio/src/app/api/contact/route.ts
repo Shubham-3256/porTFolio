@@ -10,7 +10,6 @@ function extractClientIp(request: NextRequest): string {
   }
   return (
     request.headers.get('x-real-ip')?.trim() ||
-    request.ip ||
     '127.0.0.1'
   );
 }

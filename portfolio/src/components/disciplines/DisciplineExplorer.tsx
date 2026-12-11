@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/cn';
 import type { DisciplineItem } from '@/types/portfolio';
 import { DISCIPLINE_ICON_MAP } from './disciplineIcons';
-import { DisciplineNavigation } from './DisciplineNavigation';
 import { DisciplineStage } from './DisciplineStage';
 
 interface DisciplineExplorerProps {
@@ -17,9 +15,7 @@ export function DisciplineExplorer({ disciplines }: DisciplineExplorerProps) {
     () => disciplines[0]?.id ?? '',
   );
   const [hasSwitched, setHasSwitched] = useState(false);
-  const [layoutMode, setLayoutMode] = useState<'ssr' | 'desktop' | 'mobile'>(
-    'ssr',
-  );
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Sync active discipline if admin reorders/removes items dynamically
   useEffect(() => {
@@ -27,17 +23,6 @@ export function DisciplineExplorer({ disciplines }: DisciplineExplorerProps) {
       setActiveId(disciplines[0]?.id ?? '');
     }
   }, [disciplines, activeId]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const syncLayout = () => {
-      setLayoutMode(mq.matches ? 'desktop' : 'mobile');
-    };
-    syncLayout();
-    mq.addEventListener('change', syncLayout);
-    return () => mq.removeEventListener('change', syncLayout);
-  }, []);
 
   if (disciplines.length === 0) return null;
 
@@ -51,85 +36,93 @@ export function DisciplineExplorer({ disciplines }: DisciplineExplorerProps) {
     }
   };
 
-  // Mobile/Tablet (<1024px): compact accessible accordion mounting ONLY the active visualization directly beneath its selector
-  if (layoutMode === 'mobile') {
-    return (
-      <div className="flex flex-col divide-y divide-border border-y border-border">
-        {disciplines.map((item) => {
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    const count = disciplines.length;
+    if (count === 0) return;
+
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % count;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (index - 1 + count) % count;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = count - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const target = disciplines[nextIndex];
+      if (target) {
+        handleSelect(target.id);
+        tabRefs.current[nextIndex]?.focus();
+      }
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div
+        role="tablist"
+        aria-label="Core technical expertise"
+        aria-orientation="horizontal"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+      >
+        {disciplines.map((item, idx) => {
           const Icon = DISCIPLINE_ICON_MAP[item.icon] ?? DISCIPLINE_ICON_MAP.ml;
-          const isOpen = item.id === activeDiscipline.id;
+          const isActive = item.id === activeDiscipline.id;
 
           return (
-            <div key={item.id} className="flex flex-col">
-              <button
-                id={`discipline-accordion-btn-${item.id}`}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`discipline-accordion-panel-${item.id}`}
-                onClick={() => handleSelect(item.id)}
-                className={cn(
-                  'flex min-h-[52px] w-full items-center justify-between gap-3 px-2 py-3.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
-                  isOpen ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary',
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="font-mono text-xs text-accent tabular-nums">
-                    {item.index}
-                  </span>
-                  <Icon
-                    className={cn(
-                      'h-4 w-4 shrink-0',
-                      isOpen ? 'text-signal' : 'text-text-muted',
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate font-headline text-base font-medium text-text-primary">
-                    {item.title}
-                  </span>
-                </div>
-
-                <ChevronDown
-                  className={cn(
-                    'h-4 w-4 shrink-0 text-text-muted transition-transform duration-200',
-                    isOpen ? 'rotate-180 text-accent' : '',
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
-
-              {isOpen && (
-                <div className="pb-4 pt-1">
-                  <DisciplineStage
-                    discipline={item}
-                    animateTransition={hasSwitched}
-                    isAccordionPanel
-                  />
-                </div>
+            <button
+              key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`discipline-tab-${item.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`discipline-panel-${item.id}`}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => handleSelect(item.id)}
+              onKeyDown={(e) => handleKeyDown(e, idx)}
+              className={cn(
+                'group relative flex min-h-[44px] items-center gap-2 rounded-sm border px-3 py-2 text-left transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4',
+                isActive
+                  ? 'border-accent bg-surface text-text-primary'
+                  : 'border-border bg-transparent text-text-secondary hover:border-border-strong hover:bg-surface/40 hover:text-text-primary',
               )}
-            </div>
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute inset-x-0 bottom-0 h-[2px] bg-accent transition-opacity duration-200 motion-reduce:transition-none',
+                  isActive ? 'opacity-100' : 'opacity-0',
+                )}
+              />
+              <Icon
+                className={cn(
+                  'h-3.5 w-3.5 shrink-0 transition-colors',
+                  isActive ? 'text-signal' : 'text-text-muted group-hover:text-signal',
+                )}
+                aria-hidden="true"
+              />
+              <span className="truncate font-mono text-[11px] font-medium sm:text-xs">
+                {item.title}
+              </span>
+            </button>
           );
         })}
       </div>
-    );
-  }
 
-  // Desktop (>=1024px) & SSR: two-column 35-40% left selectors / 60-65% shared stage
-  return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      <div className="lg:col-span-5 xl:col-span-4">
-        <DisciplineNavigation
-          disciplines={disciplines}
-          activeId={activeDiscipline.id}
-          onSelect={handleSelect}
-        />
-      </div>
-
-      <div className="lg:col-span-7 xl:col-span-8">
-        <DisciplineStage
-          discipline={activeDiscipline}
-          animateTransition={hasSwitched}
-        />
-      </div>
+      <DisciplineStage
+        discipline={activeDiscipline}
+        animateTransition={hasSwitched}
+      />
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { SiteSettingsForm } from '@/components/admin/SiteSettingsForm';
-import { AdminPageHeader } from '@/components/admin/ui';
 import { listAdminMediaAssets } from '@/lib/services/admin-media';
 import { getAdminSiteSettings } from '@/lib/services/admin-overview';
 import { requireOwnerSession } from '@/lib/supabase/auth';
@@ -19,11 +18,6 @@ export default async function AdminSiteSettingsPage() {
 
   return (
     <div>
-      <AdminPageHeader
-        eyebrow="Settings"
-        title="Site Settings"
-        description="Configure brand identity, SEO metadata, default theme, section visibility, and homepage section ordering."
-      />
       <SiteSettingsForm
         initialSettings={settings}
         mediaImages={mediaImages}

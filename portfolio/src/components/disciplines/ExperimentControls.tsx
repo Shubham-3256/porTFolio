@@ -50,49 +50,6 @@ export function ExperimentControlButton({
   );
 }
 
-interface ExperimentSliderProps {
-  id: string;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  valueDisplay: string;
-  onChange: (value: number) => void;
-}
-
-export function ExperimentSlider({
-  id,
-  label,
-  value,
-  min,
-  max,
-  step,
-  valueDisplay,
-  onChange,
-}: ExperimentSliderProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-        <label htmlFor={id} className="text-text-secondary">
-          {label}
-        </label>
-        <span className="tabular-nums text-text-primary">{valueDisplay}</span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="h-2 w-full cursor-pointer accent-accent rounded-sm bg-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      />
-    </div>
-  );
-}
-
 interface ExperimentResetButtonProps {
   onReset: () => void;
   label?: string;

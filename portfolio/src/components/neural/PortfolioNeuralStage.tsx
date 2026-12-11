@@ -491,7 +491,8 @@ export function PortfolioNeuralStage({
           );
         }}
         onPointerMissed={() => setSelectedIndex(null)}
-        style={{ background: 'transparent' }}
+        data-portfolio-native-cursor
+        style={{ background: 'transparent', cursor: hoveredIndex === null ? undefined : 'pointer' }}
       >
         <InnerHeroScene
           topology={topology}

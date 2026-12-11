@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { z } from 'zod';
 import { jsonAdminError } from '@/lib/api/admin-route';
 import {
-  deleteAdminDiscipline,
   listAdminDisciplines,
   upsertAdminDiscipline,
 } from '@/lib/services/admin-catalog';
@@ -26,20 +24,6 @@ export async function POST(request: NextRequest) {
     const input = disciplineUpsertSchema.parse(raw);
     const saved = await upsertAdminDiscipline(supabase, input);
     return NextResponse.json({ ok: true, discipline: saved });
-  } catch (error) {
-    return jsonAdminError(error);
-  }
-}
-
-export async function DELETE(request: NextRequest) {
-  try {
-    const { supabase } = await assertOwnerApiSession();
-    const id = z
-      .string()
-      .uuid()
-      .parse(request.nextUrl.searchParams.get('id') ?? '');
-    await deleteAdminDiscipline(supabase, id);
-    return NextResponse.json({ ok: true });
   } catch (error) {
     return jsonAdminError(error);
   }

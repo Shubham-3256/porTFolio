@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import { Container, ResumeLink, SocialLinks } from '@/components/ui';
-import { NAVIGATION_CONFIG } from '@/config/navigation.config';
+import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { SITE_CONFIG } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
 import type { ProfileContent, SiteSettings } from '@/types/portfolio';
@@ -7,11 +8,13 @@ import type { ProfileContent, SiteSettings } from '@/types/portfolio';
 interface SiteFooterProps {
   profile?: ProfileContent;
   settings?: SiteSettings;
+  navigation?: readonly NavItem[];
 }
 
 export function SiteFooter({
   profile = PROFILE_CONTENT,
   settings,
+  navigation = NAVIGATION_CONFIG,
 }: SiteFooterProps = {}) {
   const brandLabel =
     profile.displayName || settings?.brandName || SITE_CONFIG.brand;
@@ -38,26 +41,26 @@ export function SiteFooter({
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-4 font-mono text-xs text-text-secondary"
           >
-            {NAVIGATION_CONFIG.map((item) => (
-              <a
+            {navigation.map((item) => (
+              <Link
                 key={item.id}
                 href={item.href}
                 className="transition-colors hover:text-accent"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           <SocialLinks profile={profile} variant="icons" includeEmail={false} />
           <ResumeLink profile={profile} variant="inline" />
 
-          <a
+          <Link
             href="/#top"
             className="font-mono text-xs text-accent hover:underline underline-offset-4"
           >
             Back to top ↑
-          </a>
+          </Link>
         </div>
       </Container>
     </footer>

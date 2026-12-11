@@ -26,7 +26,7 @@ export function ContactSection({
     profile.email && isValidEmail(profile.email) ? profile.email.trim() : '';
   const location = profile.location.trim();
   const availabilityStatus =
-    settings?.availabilityStatus || profile.availabilityStatus;
+    settings?.availabilityStatus ?? profile.availabilityStatus;
   const hasResume = Boolean(profile.resumePath.trim());
   const hasExternalSocial = Boolean(
     (profile.githubProfileUrl && isValidHttpUrl(profile.githubProfileUrl)) ||
@@ -43,7 +43,7 @@ export function ContactSection({
   );
 
   const sectionEyebrow =
-    settings && !settings.showGitHubSection ? '07 / CONTACT' : '08 / CONTACT';
+    settings && !settings.showGitHubSection ? '03 / CONTACT' : '04 / CONTACT';
 
   return (
     <Section id="contact" aria-labelledby="heading-contact" className="scroll-mt-20">

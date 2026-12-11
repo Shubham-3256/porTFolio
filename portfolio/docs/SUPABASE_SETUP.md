@@ -62,6 +62,11 @@ Apply the SQL migrations in exact timestamp order via **Supabase Dashboard → S
    - Provisions `portfolio-public` (public read, owner write) and `portfolio-private` (owner-only read/write) Storage buckets and storage policies.
 3. Open and run `supabase/migrations/202612060003_revoke_rpc_anon.sql`.
    - Explicitly revokes direct execution of `check_and_increment_contact_rate_limit` from `anon` and `authenticated` roles (overriding Supabase default function privileges so only `service_role` may increment rate-limit buckets).
+4. Apply `202612110001_unified_background_and_expertise.sql` for portrait alt text, background headings, and expertise action labels.
+5. Apply `202612110002_featured_repo_live_url.sql` for manually curated Live Site URLs.
+6. Apply `202612110003_admin_synchronization.sql` for atomic profile and social-link saves, the GitHub exclusion view, the canonical settings backfill, and the 15 MiB public Storage bucket limit. It inserts the fourth expertise discipline only when its canonical row is missing.
+
+For an existing database, apply only migrations missing from its migration history. Apply all pending migrations before deploying the admin code. The 20261211 migrations retain historical projects, skills, research, profile metadata, and media. For an application rollback, deploy the prior application first and keep the schema additions in place to preserve edits made after upgrading. If the new SQL interfaces must be removed after rollback, drop `public.hidden_github_repository_names` and `public.save_portfolio_profile(jsonb, jsonb)`. Before undoing the settings backfill or legacy publication changes, recover prior values from a database backup.
 
 ---
 
@@ -119,7 +124,7 @@ With the SQL Editor or `curl`:
 
 1. Ensure `SUPABASE_SERVICE_ROLE_KEY` is configured in `.env.local`.
 2. Set `NEXT_PUBLIC_CONTACT_BACKEND_ENABLED=true`.
-3. Inside `/admin/settings`, verify **Enable public contact form submissions** is checked.
+3. Inside `/admin/settings`, verify **Enable contact form** is checked.
 4. Valid submissions hit `POST /api/contact`, pass Zod validation + honeypot checks + PostgreSQL rate limiting (`5` submissions per `15` minutes per hashed IP), and store into `contact_messages` for review under `/admin/messages`.
 5. *(Optional)* To receive email notifications via Resend when new inquiries arrive, also configure `RESEND_API_KEY`, `CONTACT_NOTIFICATION_TO`, and verified sender `CONTACT_NOTIFICATION_FROM`.
 
@@ -127,7 +132,7 @@ With the SQL Editor or `curl`:
 
 ## 10. Configure GitHub Showcase
 
-1. Open `/admin/github` inside the Admin Dashboard to set your `githubUsername`, profile URL, section visibility, and curated repositories (`featured_github_repos`).
+1. Open `/admin/github` inside the Admin Dashboard to set your `githubUsername`, profile URL, section visibility, and curated repositories (`featured_github_repos`). Add Live Site URLs manually. Clear the URL to return a card to Source only. A hidden curation row removes the corresponding repository from the public list.
 2. *(Optional)* Add a read-only personal access token (`GITHUB_TOKEN`) inside `.env.local` on the server to unlock the contribution activity heatmap graph.
 
 ---

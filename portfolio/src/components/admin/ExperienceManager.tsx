@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Edit3, Plus, Save, Trash2 } from 'lucide-react';
+import { Edit3, Plus, Save } from 'lucide-react';
+import { formatPeriodLabel } from '@/lib/identityAndJourney';
 import { Button } from '@/components/ui';
 import type { ExperienceEntry } from '@/types/portfolio';
 import {
   ADMIN_INPUT_CLASS,
   AdminField,
+  AdminDeleteButton,
   AdminStatusBanner,
   StringListInput,
 } from './ui';
@@ -75,9 +77,6 @@ export function ExperienceManager({
           summary: editing.summary,
           responsibilities: editing.responsibilities,
           technologies: editing.technologies ?? [],
-          supportingLinks: (editing.supportingLinks ?? []).filter(
-            (l) => l.label.trim() && l.url.trim(),
-          ),
           displayOrder: Number(editing.displayOrder ?? 0),
           published: editing.published ?? true,
         }),
@@ -107,6 +106,7 @@ export function ExperienceManager({
   };
 
   const handleDelete = async (id: string) => {
+    setBanner(null);
     try {
       const res = await fetch(
         `/api/admin/experience?id=${encodeURIComponent(id)}`,
@@ -115,6 +115,7 @@ export function ExperienceManager({
       if (!res.ok) throw new Error('Delete failed.');
       setEntries((prev) => prev.filter((x) => x.id !== id));
       if (editing?.id === id) setEditing(null);
+      setBanner({ kind: 'success', text: 'Entry deleted.' });
     } catch (err) {
       setBanner({
         kind: 'error',
@@ -124,7 +125,7 @@ export function ExperienceManager({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button
           type="button"
@@ -144,7 +145,7 @@ export function ExperienceManager({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="flex flex-col gap-4 rounded-sm border border-accent/40 bg-surface p-6"
+          className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-4"
         >
           <div className="flex items-center justify-between border-b border-border pb-3">
             <h2 className="font-headline text-base font-semibold">
@@ -162,7 +163,7 @@ export function ExperienceManager({
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <AdminField label="Role / Title" htmlFor="exp-role">
               <input
                 id="exp-role"
@@ -213,7 +214,7 @@ export function ExperienceManager({
               />
             </AdminField>
 
-            <AdminField label="Formatted Period Label" htmlFor="exp-period">
+            <AdminField label="Date label override" htmlFor="exp-period">
               <input
                 id="exp-period"
                 type="text"
@@ -238,7 +239,7 @@ export function ExperienceManager({
               />
             </AdminField>
 
-            <AdminField label="Summary" htmlFor="exp-summary" className="md:col-span-2">
+            <AdminField label="Summary" htmlFor="exp-summary" className="sm:col-span-2">
               <textarea
                 id="exp-summary"
                 rows={3}
@@ -265,7 +266,7 @@ export function ExperienceManager({
             </AdminField>
 
             <div className="flex flex-wrap items-center gap-5 self-end pb-2">
-              <label className="flex cursor-pointer items-center gap-2 font-mono text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={Boolean(editing.isCurrent)}
@@ -276,7 +277,7 @@ export function ExperienceManager({
                 />
                 <span>Current Role</span>
               </label>
-              <label className="flex cursor-pointer items-center gap-2 font-mono text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={editing.published !== false}
@@ -290,7 +291,7 @@ export function ExperienceManager({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <StringListInput
               label="Responsibilities"
               values={[...editing.responsibilities]}
@@ -316,18 +317,19 @@ export function ExperienceManager({
         </form>
       )}
 
-      <div className="divide-y divide-border rounded-sm border border-border bg-surface">
+      <div className="divide-y divide-border border-y border-border">
+        {entries.length === 0 && <p className="py-3 text-sm text-text-muted">No experience entries yet.</p>}
         {entries.map((entry) => (
           <div
             key={entry.id}
-            className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div>
-              <h3 className="font-headline text-base font-semibold text-text-primary">
+            <div className="min-w-0">
+              <h3 className="break-words font-headline text-base font-semibold text-text-primary">
                 {entry.role} — {entry.organization}
               </h3>
-              <p className="font-mono text-xs text-text-muted">
-                {[entry.period, entry.location].filter(Boolean).join(' · ')}
+              <p className="text-sm text-text-muted">
+                {[entry.published === false ? 'Hidden' : 'Published', formatPeriodLabel(entry), entry.location].filter(Boolean).join(' · ')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -335,19 +337,12 @@ export function ExperienceManager({
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() => setEditing(entry)}
+                onClick={() => setEditing({ ...entry, period: entry.period === formatPeriodLabel({ ...entry, period: '' }) ? '' : entry.period })}
               >
                 <Edit3 className="h-3 w-3" aria-hidden="true" />
                 <span>Edit</span>
               </Button>
-              <button
-                type="button"
-                aria-label={`Delete ${entry.role}`}
-                onClick={() => handleDelete(entry.id)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <AdminDeleteButton label={`Delete ${entry.role}`} onDelete={() => handleDelete(entry.id)} />
             </div>
           </div>
         ))}

@@ -1,5 +1,4 @@
 import { MessagesInbox } from '@/components/admin/MessagesInbox';
-import { AdminPageHeader } from '@/components/admin/ui';
 import { listAdminContactMessages } from '@/lib/services/admin-messages';
 import { requireOwnerSession } from '@/lib/supabase/auth';
 
@@ -11,11 +10,6 @@ export default async function AdminMessagesPage() {
 
   return (
     <div>
-      <AdminPageHeader
-        eyebrow="Inbox"
-        title="Contact Message Inbox"
-        description="Private correspondence submitted through your public inquiry endpoint."
-      />
       <MessagesInbox initialMessages={messages} />
     </div>
   );

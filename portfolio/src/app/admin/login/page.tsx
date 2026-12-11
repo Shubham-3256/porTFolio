@@ -4,18 +4,19 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminLoginPage({
+export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams?: { error?: string; reason?: string };
+  searchParams: Promise<{ error?: string }>;
 }) {
   const supabaseReady = isSupabaseConfigured();
 
+  const { error } = await searchParams;
   let initialError = '';
-  if (searchParams?.error === 'unauthorized') {
+  if (error === 'unauthorized') {
     initialError =
       'Access denied: this authenticated account does not match the authorized portfolio owner.';
-  } else if (searchParams?.error === 'expired') {
+  } else if (error === 'expired') {
     initialError = 'Your administrative session expired. Please sign in again.';
   }
 
@@ -28,16 +29,13 @@ export default function AdminLoginPage({
         <ThemeToggle />
       </div>
 
-      <main className="mx-auto my-auto flex w-full max-w-md items-center justify-center py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto my-auto flex w-full max-w-md items-center justify-center py-8 focus:outline-none">
         <AdminLoginForm
           supabaseReady={supabaseReady}
           initialError={initialError}
         />
       </main>
 
-      <footer className="mx-auto w-full max-w-5xl text-center font-mono text-[11px] text-text-muted">
-        Protected owner console · RLS &amp; server session enforced
-      </footer>
     </div>
   );
 }

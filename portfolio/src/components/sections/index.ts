@@ -1,12 +1,6 @@
 export { AboutSection } from './AboutSection';
 export { ContactSection } from './ContactSection';
 export { CoreDisciplinesSection } from './CoreDisciplinesSection';
-export { EducationSection } from './EducationSection';
-export { ExperienceSection } from './ExperienceSection';
 export { GitHubSection } from './GitHubSection';
 export { HeroContent } from './HeroContent';
 export { HeroSection } from './HeroSection';
-export { ProfessionalJourneySection } from './ProfessionalJourneySection';
-export { ProjectsSection } from './ProjectsSection';
-export { ResearchSection } from './ResearchSection';
-export { TechnicalStackSection } from './TechnicalStackSection';

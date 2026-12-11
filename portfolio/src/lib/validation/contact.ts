@@ -28,7 +28,7 @@ export function isValidHttpUrl(url?: string): boolean {
   if (!url) return false;
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && !parsed.username && !parsed.password;
   } catch {
     return false;
   }
@@ -37,6 +37,7 @@ export function isValidHttpUrl(url?: string): boolean {
 export function isSafeHttpOrLocalAssetPath(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return true;
+  if (trimmed.includes('\\')) return false;
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     return true;
   }

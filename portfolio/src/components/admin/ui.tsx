@@ -9,40 +9,7 @@ export const ADMIN_INPUT_CLASS =
   'w-full rounded-sm border border-border bg-bg px-3 py-2 font-body text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-border-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 export const ADMIN_SELECT_CLASS =
-  'w-full rounded-sm border border-border bg-bg px-3 py-2 font-mono text-xs text-text-primary transition-colors hover:border-border-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
-
-export function AdminPageHeader({
-  eyebrow,
-  title,
-  description,
-  actions,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  actions?: ReactNode;
-}) {
-  return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-signal">
-          {eyebrow}
-        </span>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
-          {title}
-        </h1>
-        {description && (
-          <p className="max-w-2xl font-body text-sm text-text-secondary">
-            {description}
-          </p>
-        )}
-      </div>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
-      )}
-    </div>
-  );
-}
+  'w-full rounded-sm border border-border bg-bg px-3 py-2 font-body text-sm text-text-primary transition-colors hover:border-border-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 export function AdminField({
   label,
@@ -63,7 +30,7 @@ export function AdminField({
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label
         htmlFor={htmlFor}
-        className="font-mono text-[11px] uppercase tracking-wider text-text-secondary"
+        className="font-body text-sm font-medium text-text-secondary"
       >
         {label}
       </label>
@@ -143,16 +110,17 @@ export function StringListInput({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-mono text-[11px] uppercase tracking-wider text-text-secondary">
+      <span className="font-body text-sm font-medium text-text-secondary">
         {label}
       </span>
 
       {values.length > 0 && (
         <ul className="flex flex-col gap-2">
           {values.map((item, idx) => (
-            <li key={`${idx}-${item.slice(0, 12)}`} className="flex gap-2">
+            <li key={idx} className="flex gap-2">
               {multiline ? (
                 <textarea
+                  aria-label={`${label} ${idx + 1}`}
                   rows={2}
                   value={item}
                   onChange={(e) => {
@@ -165,6 +133,7 @@ export function StringListInput({
               ) : (
                 <input
                   type="text"
+                  aria-label={`${label} ${idx + 1}`}
                   value={item}
                   onChange={(e) => {
                     const copy = [...values];
@@ -190,6 +159,7 @@ export function StringListInput({
       <div className="flex gap-2">
         <input
           type="text"
+          aria-label={`Add ${label.toLowerCase()}`}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -208,5 +178,31 @@ export function StringListInput({
       </div>
       {hint && <span className="font-mono text-[11px] text-text-muted">{hint}</span>}
     </div>
+  );
+}
+
+export function AdminDeleteButton({ label, onDelete }: { label: string; onDelete: () => Promise<void> }) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    try {
+      await onDelete();
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
+
+  return confirming ? (
+    <span className="flex flex-wrap items-center gap-1">
+      <Button size="sm" disabled={busy} onClick={remove}>Confirm delete</Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>Cancel</Button>
+    </span>
+  ) : (
+    <Button size="sm" variant="ghost" aria-label={label} onClick={() => setConfirming(true)}>
+      <Trash2 size={14} aria-hidden="true" />
+    </Button>
   );
 }

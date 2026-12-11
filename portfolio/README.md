@@ -9,10 +9,9 @@ Personal research and engineering portfolio built with Next.js App Router, TypeS
 ## Key Capabilities
 
 - **Hero Visualization**: Asymmetric editorial landing page featuring an interactive 5-layer (`8 → 14 → 18 → 14 → 4`) Three.js neural stage driven by real mathematical forward propagation (`@neural-engine`) with static SVG fallback and reduced-motion support.
-- **Interactive Scientific Disciplines**: Six domain labs running real deterministic client algorithms (Logistic Regression gradient descent, 5-layer MLP forward pass, Gaussian empirical statistics vs PDF, Scaled Dot-Product Attention matrix, stateful Agentic DAG transitions, and 4-microphone acoustic TDOA localization) with viewport/visibility lifecycle pausing.
-- **Technology Ecosystem**: Interactive bipartite skill-category-to-project graph and engineering workflow explorer backed by normalized PostgreSQL skill taxonomies.
-- **Project Showcase & Technical Case Studies**: Six project-specific interactive previews, dynamic SSG case studies (`/projects/[slug]`), interactive `ArchitectureExplorer`, gallery lightbox (`ProjectGallery`), and experimental result charts with synthetic disclosures where applicable.
-- **Live Open-Source Integration**: Server-side cached GitHub REST + GraphQL contribution heatmap (`getGitHubPortfolioData`) with graceful rate-limit and offline degradation.
+- **Profile & Background**: Published portrait, identity, and accordion records for education, experience, certifications, and achievements.
+- **Interactive Scientific Disciplines**: Four client-side demonstrations covering logistic regression, a neural forward pass, empirical distributions, and scaled dot-product attention.
+- **Live Open-Source Integration**: Server-side cached GitHub repository data and an optional contribution calendar, with owner-curated repositories and manually entered Live Site URLs.
 - **Supabase Backend & Single-Owner Admin Console**: Protected `/admin` dashboard guarded by middleware, SSR session verification (`requireOwnerSession`), per-endpoint API owner verification (`assertOwnerApiSession`), PostgreSQL RLS (`is_portfolio_owner()`), magic-byte verified media/résumé uploads, and private contact inbox with PostgreSQL rate limiting.
 
 ---
@@ -33,7 +32,7 @@ npm run dev
 | `npm run build` | Build production `.next` output |
 | `npm run start` | Serve production build locally (`http://localhost:3000`) |
 | `npm run lint` | Run Next.js ESLint checks |
-| `npm run typecheck` | Run strict TypeScript validation (`tsc --noEmit`) |
+| `npm run typecheck` | Generate route types and run strict TypeScript validation |
 
 ---
 

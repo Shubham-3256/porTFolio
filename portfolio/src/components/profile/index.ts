@@ -1,2 +1,2 @@
-export { ProfileIdentity } from './ProfileIdentity';
+export { BackgroundAccordionList } from './BackgroundAccordionList';
 export { ProfilePortrait } from './ProfilePortrait';

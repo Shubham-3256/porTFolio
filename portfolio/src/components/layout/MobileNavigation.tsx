@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import Link from 'next/link';
-import { NAVIGATION_CONFIG } from '@/config/navigation.config';
+import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { cn } from '@/lib/cn';
 
@@ -10,7 +10,8 @@ interface MobileNavigationProps {
   isOpen: boolean;
   activeSection: string;
   resumePath?: string;
-  returnFocusRef?: RefObject<HTMLButtonElement>;
+  navigation?: readonly NavItem[];
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }
 
@@ -18,6 +19,7 @@ export function MobileNavigation({
   isOpen,
   activeSection,
   resumePath = PROFILE_CONTENT.resumePath,
+  navigation = NAVIGATION_CONFIG,
   returnFocusRef,
   onClose,
 }: MobileNavigationProps) {
@@ -105,7 +107,7 @@ export function MobileNavigation({
         className="motion-drawer-enter relative z-40 border-b border-border bg-bg shadow-lg md:hidden"
       >
         <div className="mx-auto flex max-w-container flex-col px-5 py-4">
-          {NAVIGATION_CONFIG.map((item, idx) => {
+          {navigation.map((item, idx) => {
             const isActive = activeSection === item.id;
             return (
               <Link

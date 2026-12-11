@@ -1,12 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { PUBLIC_CONTENT_TAG } from '@/lib/services/revalidate';
 import {
   getSupabasePublicConfig,
   getSupabaseServiceRoleKey,
 } from './config';
 
-export function createSupabaseServerClient(): SupabaseClient {
+export async function createSupabaseServerClient(): Promise<SupabaseClient> {
   const config = getSupabasePublicConfig();
   if (!config) {
     throw new Error(
@@ -14,7 +15,7 @@ export function createSupabaseServerClient(): SupabaseClient {
     );
   }
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient(config.url, config.anonKey, {
     cookies: {
@@ -43,6 +44,7 @@ export function createSupabaseAnonClient(): SupabaseClient {
   }
 
   return createClient(config.url, config.anonKey, {
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 3600, tags: [PUBLIC_CONTENT_TAG] } }) },
     auth: {
       persistSession: false,
       autoRefreshToken: false,

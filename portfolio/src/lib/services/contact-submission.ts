@@ -101,13 +101,13 @@ export async function processPublicContactSubmission(input: {
   const adminClient = createSupabaseAdminClient();
 
   // Verify site settings explicitly permit contact submissions
-  const { data: settings } = await adminClient
+  const { data: settings, error: settingsError } = await adminClient
     .from('site_settings')
     .select('contact_enabled')
     .eq('setting_key', 'default')
     .maybeSingle();
 
-  if (settings && settings.contact_enabled === false) {
+  if (settingsError || !(settings?.contact_enabled ?? process.env.NEXT_PUBLIC_CONTACT_BACKEND_ENABLED === 'true')) {
     return {
       ok: false,
       statusCode: 503,

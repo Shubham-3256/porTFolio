@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { HOME_SECTION_KEYS } from '@/config/navigation.config';
+import { ACTIVE_DISCIPLINE_SLUGS } from '@/lib/experiments/active';
 import {
   isSafeHttpOrLocalAssetPath,
   isValidHttpUrl,
@@ -52,15 +54,10 @@ export const profileUpdateSchema = z.object({
   fullName: z.string().trim().max(120),
   displayName: z.string().trim().min(1, 'Display name is required').max(120),
   title: z.string().trim().min(1, 'Professional title is required').max(180),
-  heroHeadline: z.array(z.string().trim().min(1).max(60)).min(1).max(4),
-  heroDescription: z.string().trim().max(500),
-  bio: z.string().trim().min(10, 'Biography is too short').max(2500),
-  extendedBio: z.string().trim().max(2500).optional(),
-  researchFocus: z.string().trim().max(500).optional(),
-  qualification: z.string().trim().max(200),
-  cgpa: z.string().trim().max(60),
-  interests: z.array(z.string().trim().min(1).max(80)).max(24).optional(),
   portraitUrl: safeAssetPathSchema,
+  portraitAlt: z.string().trim().max(240).optional(),
+  backgroundLabel: z.string().trim().min(1).max(60).optional(),
+  backgroundHeading: z.string().trim().min(2).max(120).optional(),
   location: z.string().trim().max(120),
   email: z
     .string()
@@ -69,32 +66,10 @@ export const profileUpdateSchema = z.object({
     .refine((v) => v === '' || z.string().email().safeParse(v).success, {
       message: 'Please enter a valid email address.',
     }),
-  githubUsername: z
-    .string()
-    .trim()
-    .max(39)
-    .refine(
-      (v) => v === '' || /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(v),
-      { message: 'Invalid GitHub username format.' },
-    ),
-  githubProfileUrl: optionalHttpUrlSchema,
   linkedinUrl: optionalHttpUrlSchema,
-  availabilityStatus: z.string().trim().max(240),
   contactHeadline: z.string().trim().min(2).max(160),
   contactSubtext: z.string().trim().max(500),
-  resumePath: safeAssetPathSchema.optional(),
-  resumeVersion: z.string().trim().max(40).optional(),
-  resumeLastUpdated: z.string().trim().max(60).optional(),
   socialLinks: z.array(socialLinkInputSchema).max(20).optional(),
-  privateNotes: z.string().trim().max(4000).optional(),
-  notificationEmail: z
-    .string()
-    .trim()
-    .max(254)
-    .refine((v) => v === '' || z.string().email().safeParse(v).success, {
-      message: 'Please enter a valid notification email.',
-    })
-    .optional(),
 });
 
 export const PROJECT_CATEGORIES = [
@@ -231,36 +206,13 @@ export const researchUpsertSchema = z.object({
 });
 
 export const disciplineUpsertSchema = z.object({
-  id: z.string().uuid().optional(),
-  slug: slugSchema,
-  index: z.string().trim().min(1).max(10),
+  slug: z.enum(ACTIVE_DISCIPLINE_SLUGS),
   title: z.string().trim().min(2).max(120),
-  icon: z.enum(['ml', 'dl', 'ds', 'genai', 'agentic', 'research']),
   description: z.string().trim().min(5).max(800),
   keywords: z.array(z.string().trim().min(1).max(60)).max(16).default([]),
-  relatedProjectIds: z.array(z.string().trim().min(1).max(100)).max(12).optional().default([]),
-  displayOrder: z.number().int().min(0).default(0),
-  published: z.boolean().default(true),
-});
-
-export const skillCategoryUpsertSchema = z.object({
-  id: z.string().uuid().optional(),
-  slug: slugSchema,
-  name: z.string().trim().min(2).max(80),
-  description: z.string().trim().max(300).optional().default(''),
-  displayOrder: z.number().int().min(0).default(0),
-  published: z.boolean().default(true),
-});
-
-export const skillUpsertSchema = z.object({
-  id: z.string().uuid().optional(),
-  categoryId: z.string().uuid(),
-  slug: slugSchema,
-  name: z.string().trim().min(1).max(80),
-  keywords: z.array(z.string().trim().min(1).max(60)).max(12).optional().default([]),
-  relatedProjectIds: z.array(z.string().trim().min(1).max(100)).max(12).optional().default([]),
-  displayOrder: z.number().int().min(0).default(0),
-  published: z.boolean().default(true),
+  actionLabel: z.string().trim().max(60).default(''),
+  displayOrder: z.number().int().min(0).max(10000),
+  published: z.boolean(),
 });
 
 export const educationUpsertSchema = z.object({
@@ -292,16 +244,6 @@ export const experienceUpsertSchema = z.object({
   summary: z.string().trim().min(5).max(1500),
   responsibilities: z.array(z.string().trim().min(1).max(400)).max(16).default([]),
   technologies: z.array(z.string().trim().min(1).max(60)).max(20).optional().default([]),
-  supportingLinks: z
-    .array(
-      z.object({
-        label: z.string().trim().min(1).max(60),
-        url: z.string().trim().refine(isValidHttpUrl, 'Must be valid http(s) URL'),
-      }),
-    )
-    .max(8)
-    .optional()
-    .default([]),
   displayOrder: z.number().int().min(0).default(0),
   published: z.boolean().default(true),
 });
@@ -314,7 +256,6 @@ export const certificationUpsertSchema = z.object({
   date: z.string().trim().max(60).default(''),
   credentialId: z.string().trim().max(120).optional().default(''),
   credentialUrl: optionalHttpUrlSchema.optional().default(''),
-  imageUrl: safeAssetPathSchema.optional().default(''),
   displayOrder: z.number().int().min(0).default(0),
   published: z.boolean().default(true),
 });
@@ -333,43 +274,41 @@ export const achievementUpsertSchema = z.object({
 
 export const featuredGitHubRepoSchema = z.object({
   id: z.string().uuid().optional(),
-  repoName: z.string().trim().min(1).max(120),
+  repoName: z.string().trim().toLowerCase().regex(/^[\w.-]{1,100}$/, 'Enter a GitHub repository name without the account or URL.'),
   customDescription: z.string().trim().max(400).default(''),
-  relatedProjectSlug: z.string().trim().max(100).default(''),
-  coverImage: safeAssetPathSchema.optional().default(''),
+  liveWebsiteUrl: optionalHttpUrlSchema.optional().default(''),
   displayOrder: z.number().int().min(0).default(0),
   featured: z.boolean().default(true),
   visible: z.boolean().default(true),
 });
 
+export const githubSettingsSchema = z.object({
+  githubUsername: z.string().trim().max(39).refine(
+    (value) => value === '' || /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(value),
+    'Invalid GitHub username.',
+  ),
+  githubProfileUrl: optionalHttpUrlSchema,
+  showGitHubSection: z.boolean(),
+});
+
 export const siteSettingsUpdateSchema = z.object({
   brandName: z.string().trim().min(1).max(80),
-  monogram: z.string().trim().min(1).max(6),
-  roleIdentity: z.string().trim().min(1).max(80),
+  roleIdentity: z.string().trim().max(80),
+  heroDescription: z.string().trim().max(500),
   heroHeadline: z.array(z.string().trim().min(1).max(60)).min(1).max(4),
-  heroDescription: z.string().trim().min(5).max(500),
   neuralModelSummary: z.string().trim().max(120),
   defaultTheme: z.enum(['dark', 'light']),
   footerText: z.string().trim().max(240),
   seoTitle: z.string().trim().min(3).max(120),
   seoDescription: z.string().trim().min(10).max(320),
-  socialPreviewImage: safeAssetPathSchema.optional().default(''),
+  socialPreviewImage: safeAssetPathSchema.default(''),
   availabilityStatus: z.string().trim().max(200),
   contactEnabled: z.boolean(),
-  githubUsername: z
-    .string()
-    .trim()
-    .max(39)
-    .refine(
-      (v) => v === '' || /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(v),
-      { message: 'Invalid GitHub username.' },
-    ),
-  githubProfileUrl: optionalHttpUrlSchema,
-  showGitHubSection: z.boolean(),
-  showResearchSection: z.boolean(),
   showCertificationsSection: z.boolean(),
   showAchievementsSection: z.boolean(),
-  sectionOrder: z.array(z.string().trim().min(1).max(40)).min(1).max(12),
+  sectionOrder: z.array(z.enum(HOME_SECTION_KEYS))
+    .length(HOME_SECTION_KEYS.length)
+    .refine((keys) => new Set(keys).size === HOME_SECTION_KEYS.length, 'Include each homepage section once.'),
 });
 
 export const contactApiSubmissionSchema = z.object({

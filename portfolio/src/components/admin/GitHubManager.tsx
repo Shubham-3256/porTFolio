@@ -1,407 +1,174 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import {
-  Activity,
-  CheckCircle2,
-  Plus,
-  Save,
-  Trash2,
-} from 'lucide-react';
 import { Button } from '@/components/ui';
-import type {
-  FeaturedGitHubRepoRecord,
-  ProjectItem,
-  SiteSettings,
-} from '@/types/portfolio';
-import {
-  ADMIN_INPUT_CLASS,
-  ADMIN_SELECT_CLASS,
-  AdminField,
-  AdminStatusBanner,
-} from './ui';
+import type { FeaturedGitHubRepoRecord, SiteSettings } from '@/types/portfolio';
+import type { GitHubPortfolioResult } from '@/lib/github/types';
+import { adminRequest, adminSave } from './request';
+import { ADMIN_INPUT_CLASS, ADMIN_SELECT_CLASS, AdminField, AdminStatusBanner } from './ui';
 
-export function GitHubManager({
-  initialSettings,
-  initialRepos,
-  projects,
-  hasServerToken,
-}: {
-  initialSettings: SiteSettings;
-  initialRepos: readonly FeaturedGitHubRepoRecord[];
-  projects: readonly ProjectItem[];
-  hasServerToken: boolean;
+type RepoDraft = Pick<FeaturedGitHubRepoRecord, 'id' | 'repoName' | 'customDescription' | 'liveWebsiteUrl' | 'displayOrder' | 'featured' | 'visible'>;
+const newRepo: RepoDraft = { id: '', repoName: '', customDescription: '', liveWebsiteUrl: '', displayOrder: 0, featured: true, visible: true };
+
+export function GitHubManager({ settings, initialRepositories }: {
+  settings: SiteSettings;
+  initialRepositories: readonly FeaturedGitHubRepoRecord[];
 }) {
-  const [githubUsername, setGithubUsername] = useState(
-    initialSettings.githubUsername,
-  );
-  const [githubProfileUrl, setGithubProfileUrl] = useState(
-    initialSettings.githubProfileUrl,
-  );
-  const [showSection, setShowSection] = useState(
-    initialSettings.showGitHubSection,
-  );
-  const [repos, setRepos] = useState<FeaturedGitHubRepoRecord[]>([
-    ...initialRepos,
-  ]);
-  const [repoName, setRepoName] = useState('');
-  const [customDesc, setCustomDesc] = useState('');
-  const [relatedSlug, setRelatedSlug] = useState('');
-  const [displayOrder, setDisplayOrder] = useState(initialRepos.length + 1);
-
-  const [diagnosticText, setDiagnosticText] = useState('');
+  const [repos, setRepos] = useState<readonly FeaturedGitHubRepoRecord[]>(initialRepositories);
+  const [available, setAvailable] = useState<string[]>();
+  const [draft, setDraft] = useState<RepoDraft>();
+  const [pendingDelete, setPendingDelete] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [banner, setBanner] = useState<{
-    kind: 'success' | 'error' | 'info';
-    text: string;
-  } | null>(null);
+  const [banner, setBanner] = useState<{ kind: 'success' | 'error'; message: string }>();
 
-  const saveSettings = async (e: FormEvent) => {
-    e.preventDefault();
+  const curatedNames = new Set(repos.map((repo) => repo.repoName.toLowerCase()));
+  const selectableRepos = available?.filter((name) => !curatedNames.has(name.toLowerCase())) ?? [];
+
+  async function run(action: () => Promise<string | void>) {
     setBusy(true);
-    setBanner(null);
-
+    setBanner(undefined);
     try {
-      const res = await fetch('/api/admin/github', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          githubUsername,
-          githubProfileUrl,
-          showGitHubSection: showSection,
-        }),
-      });
-      const body = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(body.error || 'Failed saving GitHub settings.');
-      setBanner({
-        kind: 'success',
-        text: 'GitHub settings saved and public homepage revalidated.',
-      });
-    } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof Error ? err.message : 'Save failed.',
-      });
+      const message = await action();
+      if (message) setBanner({ kind: 'success', message });
+    } catch (error) {
+      setBanner({ kind: 'error', message: error instanceof Error ? error.message : 'The GitHub request failed.' });
     } finally {
       setBusy(false);
     }
-  };
+  }
 
-  const testConnection = async () => {
-    setBusy(true);
-    setDiagnosticText('');
-    setBanner(null);
-    try {
-      const res = await fetch('/api/admin/github?verify=true');
-      const body = (await res.json()) as {
-        diagnostic?: {
-          status: string;
-          errorMessage?: string;
-          repositories?: unknown[];
-          calendar?: unknown;
-        };
-      };
-      const d = body.diagnostic;
-      if (!d) throw new Error('Diagnostic response unavailable.');
-      if (d.status === 'ok') {
-        setDiagnosticText(
-          `Connected: fetched ${d.repositories?.length ?? 0} repositories. Contribution calendar: ${
-            d.calendar ? 'Active (server token verified)' : 'Omitted (no GITHUB_TOKEN configured)'
-          }.`,
-        );
-      } else {
-        setDiagnosticText(
-          d.errorMessage || `Status: ${d.status} (check GitHub username configuration).`,
-        );
-      }
-    } catch (err) {
-      setDiagnosticText(
-        err instanceof Error ? err.message : 'Unable to probe GitHub API.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
+  function saveAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void run(async () => {
+      await adminSave('/api/admin/github', { kind: 'settings', data: { ...Object.fromEntries(fields), showGitHubSection: fields.has('showGitHubSection') } });
+      setAvailable(undefined);
+      setDraft(undefined);
+      return 'GitHub account saved.';
+    });
+  }
 
-  const addRepo = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!repoName.trim()) return;
-    setBusy(true);
-    setBanner(null);
+  function saveRepo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draft) return;
+    const fields = new FormData(event.currentTarget);
+    void run(async () => {
+      const { repository } = await adminSave<{ repository: FeaturedGitHubRepoRecord }>('/api/admin/github', {
+        kind: 'repo', data: {
+          id: draft.id || undefined,
+          repoName: draft.id ? draft.repoName : fields.get('repoName'),
+          liveWebsiteUrl: fields.get('liveWebsiteUrl'),
+          customDescription: draft.id ? fields.get('customDescription') : draft.customDescription,
+          displayOrder: draft.id ? Number(fields.get('displayOrder')) : draft.displayOrder,
+          featured: draft.id ? fields.has('featured') : draft.featured,
+          visible: draft.id ? fields.has('visible') : draft.visible,
+        },
+      });
+      setRepos((list) => [...list.filter((repo) => repo.id !== repository.id), repository]
+        .sort((a, b) => a.displayOrder - b.displayOrder || a.repoName.localeCompare(b.repoName)));
+      setDraft(undefined);
+      return 'Repository saved.';
+    });
+  }
 
-    try {
-      const res = await fetch('/api/admin/github', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          kind: 'repo',
-          data: {
-            repoName: repoName.trim(),
-            customDescription: customDesc.trim(),
-            relatedProjectSlug: relatedSlug,
-            displayOrder: Number(displayOrder),
-            featured: true,
-            visible: true,
-          },
-        }),
-      });
-      const body = (await res.json()) as {
-        repository?: FeaturedGitHubRepoRecord;
-        error?: string;
-      };
-      if (!res.ok || !body.repository) {
-        throw new Error(body.error || 'Failed adding repository.');
-      }
-      setRepos((prev) => [...prev, body.repository!]);
-      setRepoName('');
-      setCustomDesc('');
-      setRelatedSlug('');
-      setDisplayOrder((n) => n + 1);
-      setBanner({
-        kind: 'success',
-        text: `Added featured repository "${body.repository.repoName}".`,
-      });
-    } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof Error ? err.message : 'Unable to add repository.',
-      });
-    } finally {
-      setBusy(false);
-    }
-  };
+  async function loadRepositories() {
+    const { diagnostic } = await adminRequest<{ diagnostic: GitHubPortfolioResult }>('/api/admin/github?verify=true');
+    if (diagnostic.status !== 'ok') throw new Error(diagnostic.errorMessage || 'Save a GitHub username before loading repositories.');
+    setAvailable(diagnostic.repositories.map((repo) => repo.name).sort((a, b) => a.localeCompare(b)));
+  }
 
-  const deleteRepo = async (id: string) => {
-    try {
-      const res = await fetch(
-        `/api/admin/github?id=${encodeURIComponent(id)}`,
-        { method: 'DELETE' },
-      );
-      if (!res.ok) throw new Error('Delete failed.');
-      setRepos((prev) => prev.filter((r) => r.id !== id));
-    } catch (err) {
-      setBanner({
-        kind: 'error',
-        text: err instanceof Error ? err.message : 'Delete failed.',
-      });
-    }
-  };
+  function addRepository() {
+    setPendingDelete(undefined);
+    setBanner(undefined);
+    setDraft(newRepo);
+    if (!available) void run(loadRepositories);
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      {banner && <AdminStatusBanner kind={banner.kind} message={banner.text} />}
-
-      {/* Account & Diagnostics */}
-      <form
-        onSubmit={saveSettings}
-        className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <div>
-            <h2 className="font-headline text-base font-semibold text-text-primary">
-              GitHub Account &amp; Server Diagnostics
-            </h2>
-            <p className="font-mono text-[11px] text-text-muted">
-              Server API token (`GITHUB_TOKEN`):{' '}
-              <span className="text-text-primary">
-                {hasServerToken
-                  ? 'Configured via server env (Contribution Calendar enabled)'
-                  : 'Not set in server env (REST profile/repos work without token)'}
-              </span>
-            </p>
-          </div>
-
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onClick={testConnection}
-          >
-            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Test Connection</span>
-          </Button>
-        </div>
-
-        {diagnosticText && (
-          <div className="flex items-center gap-2 rounded-sm border border-border-strong bg-surface-elevated p-3 font-mono text-xs text-text-primary">
-            <CheckCircle2
-              className="h-4 w-4 shrink-0 text-signal"
-              aria-hidden="true"
-            />
-            <span>{diagnosticText}</span>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AdminField label="GitHub Username" htmlFor="gh-user">
-            <input
-              id="gh-user"
-              type="text"
-              value={githubUsername}
-              onChange={(e) => setGithubUsername(e.target.value)}
-              placeholder="e.g. your-github-handle"
-              className={ADMIN_INPUT_CLASS}
-            />
+    <div className="space-y-5">
+      {banner && <AdminStatusBanner {...banner} />}
+      <form onSubmit={saveAccount} className="space-y-3">
+        <h2 className="font-headline font-semibold">Account</h2>
+        <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+          <AdminField label="GitHub username" htmlFor="githubUsername">
+            <input id="githubUsername" name="githubUsername" defaultValue={settings.githubUsername} maxLength={39} className={ADMIN_INPUT_CLASS} />
           </AdminField>
-
-          <AdminField label="GitHub Profile URL" htmlFor="gh-url">
-            <input
-              id="gh-url"
-              type="url"
-              value={githubProfileUrl}
-              onChange={(e) => setGithubProfileUrl(e.target.value)}
-              placeholder="https://github.com/your-github-handle"
-              className={ADMIN_INPUT_CLASS}
-            />
+          <AdminField label="Profile link override" htmlFor="githubProfileUrl">
+            <input id="githubProfileUrl" name="githubProfileUrl" type="url" defaultValue={settings.githubProfileUrl} maxLength={600} className={ADMIN_INPUT_CLASS} />
           </AdminField>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-          <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-text-primary">
-            <input
-              type="checkbox"
-              checked={showSection}
-              onChange={(e) => setShowSection(e.target.checked)}
-              className="h-4 w-4 accent-[var(--color-accent)]"
-            />
-            <span>Display Open Source (GitHub) section on public portfolio</span>
-          </label>
-
-          <Button type="submit" variant="primary" size="sm" disabled={busy}>
-            <Save className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Save GitHub Settings</span>
-          </Button>
-        </div>
+          <label className="flex items-center gap-2 text-sm"><input name="showGitHubSection" type="checkbox" defaultChecked={settings.showGitHubSection} />Show GitHub section</label>
+        </fieldset>
+        <Button type="submit" size="sm" disabled={busy}>Save account</Button>
       </form>
 
-      {/* Curated Repositories */}
-      <section className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6">
-        <h2 className="font-headline text-base font-semibold text-text-primary">
-          Featured Repository Curation
-        </h2>
-
-        <form
-          onSubmit={addRepo}
-          className="grid grid-cols-1 gap-3 rounded-sm border border-border bg-bg p-4 md:grid-cols-12 md:items-end"
-        >
-          <AdminField
-            label="Repository Name"
-            htmlFor="gh-repo-name"
-            className="md:col-span-3"
-          >
-            <input
-              id="gh-repo-name"
-              type="text"
-              required
-              placeholder="neural-engine"
-              value={repoName}
-              onChange={(e) => setRepoName(e.target.value)}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Custom Description (Optional)"
-            htmlFor="gh-repo-desc"
-            className="md:col-span-4"
-          >
-            <input
-              id="gh-repo-desc"
-              type="text"
-              value={customDesc}
-              onChange={(e) => setCustomDesc(e.target.value)}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <AdminField
-            label="Linked Case Study"
-            htmlFor="gh-repo-proj"
-            className="md:col-span-3"
-          >
-            <select
-              id="gh-repo-proj"
-              value={relatedSlug}
-              onChange={(e) => setRelatedSlug(e.target.value)}
-              className={ADMIN_SELECT_CLASS}
-            >
-              <option value="">None</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.slug}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-          </AdminField>
-
-          <AdminField
-            label="Order"
-            htmlFor="gh-repo-order"
-            className="md:col-span-1"
-          >
-            <input
-              id="gh-repo-order"
-              type="number"
-              min={0}
-              value={displayOrder}
-              onChange={(e) => setDisplayOrder(Number(e.target.value))}
-              className={ADMIN_INPUT_CLASS}
-            />
-          </AdminField>
-
-          <Button
-            type="submit"
-            variant="secondary"
-            size="md"
-            disabled={busy}
-            className="md:col-span-1"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-        </form>
-
-        <div className="divide-y divide-border rounded-sm border border-border">
-          {repos.length === 0 ? (
-            <p className="p-4 font-mono text-xs text-text-muted">
-              No curated repositories added yet. GitHub will sort top public
-              repositories by star count when connected.
-            </p>
-          ) : (
-            repos.map((r) => (
-              <div
-                key={r.id}
-                className="flex items-center justify-between gap-3 p-4"
-              >
-                <div>
-                  <p className="font-mono text-xs font-semibold text-text-primary">
-                    #{r.displayOrder} · {r.repoName}
-                  </p>
-                  {(r.customDescription || r.relatedProjectSlug) && (
-                    <p className="mt-0.5 font-body text-xs text-text-secondary">
-                      {[
-                        r.customDescription,
-                        r.relatedProjectSlug
-                          ? `Case study: /projects/${r.relatedProjectSlug}`
-                          : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Remove ${r.repoName}`}
-                  onClick={() => deleteRepo(r.id)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-text-muted hover:border-accent hover:text-accent"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            ))
-          )}
+      <section aria-labelledby="repositories-heading" className="space-y-3 border-t border-border pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="repositories-heading" className="font-headline font-semibold">Repository curation</h2>
+          <Button type="button" size="sm" disabled={busy || Boolean(draft)} onClick={addRepository}>Add repository</Button>
         </div>
+        {draft && <form key={draft.id} onSubmit={saveRepo} className="space-y-3 rounded border border-border bg-surface p-4">
+          <h3 className="font-headline font-semibold">{draft.id ? `Edit ${draft.repoName}` : 'Add repository'}</h3>
+          <fieldset disabled={busy} className={draft.id ? undefined : 'grid gap-3 sm:grid-cols-2'}>
+            {!draft.id && <AdminField label="Repository" htmlFor="repoName">
+              <select id="repoName" name="repoName" defaultValue="" required disabled={selectableRepos.length === 0} className={ADMIN_SELECT_CLASS}>
+                <option value="" disabled>Select a repository</option>
+                {selectableRepos.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </AdminField>}
+            <AdminField label="Live website URL" htmlFor="liveWebsiteUrl">
+              <input id="liveWebsiteUrl" name="liveWebsiteUrl" type="url" defaultValue={draft.liveWebsiteUrl} maxLength={600} className={ADMIN_INPUT_CLASS} />
+            </AdminField>
+          </fieldset>
+          {draft.id && <details>
+            <summary className="cursor-pointer rounded-sm text-sm text-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Curation settings</summary>
+            <fieldset disabled={busy} className="mt-3 grid gap-3 sm:grid-cols-2">
+              <AdminField label="Custom description" htmlFor="customDescription" className="sm:col-span-2">
+                <textarea id="customDescription" name="customDescription" defaultValue={draft.customDescription} maxLength={400} rows={2} className={ADMIN_INPUT_CLASS} />
+              </AdminField>
+              <AdminField label="Order" htmlFor="displayOrder">
+                <input id="displayOrder" name="displayOrder" type="number" min={0} required defaultValue={draft.displayOrder} className={ADMIN_INPUT_CLASS} />
+              </AdminField>
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="flex items-center gap-2 text-sm"><input name="featured" type="checkbox" defaultChecked={draft.featured} />Featured</label>
+                <label className="flex items-center gap-2 text-sm"><input name="visible" type="checkbox" defaultChecked={draft.visible} />Visible</label>
+              </div>
+            </fieldset>
+          </details>}
+          {!draft.id && !available && busy && <p role="status" className="text-sm text-text-secondary">Loading public repositories…</p>}
+          {!draft.id && available && selectableRepos.length === 0 && <p className="text-sm text-text-secondary">No additional public repositories to add.</p>}
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" disabled={busy || (!draft.id && selectableRepos.length === 0)}>Save repository</Button>
+            {!draft.id && !available && !busy && <Button type="button" size="sm" variant="secondary" onClick={() => void run(loadRepositories)}>Retry loading repositories</Button>}
+            <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setDraft(undefined)}>Cancel</Button>
+          </div>
+        </form>}
+        {repos.length === 0 ? <p className="text-sm text-text-muted">No repositories curated yet.</p> : (
+          <ul className="divide-y divide-border border-y border-border">
+            {repos.map((repo) => (
+              <li key={repo.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="min-w-0">
+                  <p className="break-all text-sm font-semibold">{repo.repoName}</p>
+                  <p className="text-xs text-text-muted">{repo.visible ? (repo.featured ? 'Featured' : 'Visible') : 'Hidden'} · Order {repo.displayOrder}{repo.liveWebsiteUrl && ' · Live site'}</p>
+                </div>
+                <div className="flex gap-1">
+                  {pendingDelete === repo.id ? <>
+                    <Button type="button" size="sm" variant="primary" disabled={busy} onClick={() => void run(async () => {
+                      await adminRequest(`/api/admin/github?id=${repo.id}`, { method: 'DELETE' });
+                      setRepos((list) => list.filter((row) => row.id !== repo.id));
+                      setPendingDelete(undefined);
+                      if (draft?.id === repo.id) setDraft(undefined);
+                      return 'Repository curation removed.';
+                    })}>Confirm remove</Button>
+                    <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setPendingDelete(undefined)}>Cancel</Button>
+                  </> : <>
+                    <Button type="button" size="sm" variant="secondary" disabled={busy} aria-label={`Edit ${repo.repoName}`} onClick={() => { setPendingDelete(undefined); setDraft(repo); }}>Edit</Button>
+                    <Button type="button" size="sm" variant="ghost" disabled={busy} aria-label={`Remove ${repo.repoName}`} onClick={() => setPendingDelete(repo.id)}>Remove</Button>
+                  </>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

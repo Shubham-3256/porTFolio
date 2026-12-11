@@ -32,7 +32,7 @@ export const DISCIPLINES_CONTENT: readonly DisciplineItem[] = [
   {
     index: '04',
     id: 'generative-ai-llms',
-    title: 'Generative AI and LLMs',
+    title: 'Generative AI & LLMs',
     icon: 'genai',
     description:
       'Retrieval-augmented generation, vector indexing, embedding retrieval pipelines, and grounded language model orchestration.',
@@ -46,6 +46,7 @@ export const DISCIPLINES_CONTENT: readonly DisciplineItem[] = [
     description:
       'Stateful multi-step agent graphs, tool-calling workflows, and deterministic automation connecting reasoning models to external systems.',
     keywords: ['LangGraph', 'n8n', 'Tool Workflows', 'Intelligent Systems'],
+    published: false,
   },
   {
     index: '06',
@@ -55,5 +56,6 @@ export const DISCIPLINES_CONTENT: readonly DisciplineItem[] = [
     description:
       'Signal-level spatial modeling and quantitative experimentation exploring acoustic-based UAV localization and 3D trajectory estimation.',
     keywords: ['Acoustic Signal Processing', '3D Localization', 'Trajectory Estimation'],
+    published: false,
   },
 ];
