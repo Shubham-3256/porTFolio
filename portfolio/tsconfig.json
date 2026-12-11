@@ -21,41 +21,12 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"
       ],
       "@neural-engine/*": [
         "../neural-engine/src/*"
-      ],
-      "react": [
-        "./node_modules/@types/react",
-        "./node_modules/react"
-      ],
-      "react/*": [
-        "./node_modules/@types/react/*",
-        "./node_modules/react/*"
-      ],
-      "three": [
-        "./node_modules/@types/three",
-        "./node_modules/three"
-      ],
-      "three/*": [
-        "./node_modules/@types/three/*",
-        "./node_modules/three/*"
-      ],
-      "@react-three/fiber": [
-        "./node_modules/@react-three/fiber"
-      ],
-      "@react-three/drei": [
-        "./node_modules/@react-three/drei"
-      ],
-      "three-stdlib": [
-        "./node_modules/three-stdlib"
-      ],
-      "three-stdlib/*": [
-        "./node_modules/three-stdlib/*"
       ]
     },
     "target": "ES2017"

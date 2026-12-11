@@ -5,6 +5,7 @@
   "description": "Visible Intelligence — Personal AI/ML & Data Science Portfolio",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/link-neural-deps.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint src --ext .ts,.tsx --max-warnings 0",

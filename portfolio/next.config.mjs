@@ -68,13 +68,12 @@ const nextConfig = {
     ];
   },
   webpack: (config, { isServer }) => {
-    // Prefer portfolio/node_modules for external ../neural-engine files without overriding Next.js internal React
-    config.resolve.modules = [
-      path.resolve(__dirname, 'node_modules'),
-      ...(config.resolve.modules || ['node_modules']),
-    ];
-
     if (!isServer) {
+      // Fallback to portfolio/node_modules for external ../neural-engine files on the client
+      config.resolve.modules = [
+        path.resolve(__dirname, 'node_modules'),
+        ...(config.resolve.modules || ['node_modules']),
+      ];
       config.resolve.alias = {
         ...config.resolve.alias,
         three: path.resolve(__dirname, 'node_modules/three'),
