@@ -40,20 +40,21 @@ function computeHeroCameraPose(width: number, height: number, fovDeg: number) {
     : 0;
   const targetY = isDesktopSplit ? -0.02 : -0.02;
 
-  const minXExtent = isDesktopSplit ? 7.35 - targetX : 8.45;
-  const minYExtent = isDesktopSplit ? 4.35 : 3.75;
+  const minXExtent = isDesktopSplit ? 7.35 - targetX : 7.1;
+  const minYExtent = isDesktopSplit ? 4.35 : 3.2;
 
   const distForWidth = minXExtent / Math.max(0.2, tanHalfH);
   const distForHeight = minYExtent / Math.max(0.2, tanHalfV);
   const baseDistance = Math.max(
-    isDesktopSplit ? 16.8 : 13.8,
+    isDesktopSplit ? 16.8 : 12.2,
     distForWidth,
     distForHeight,
   );
 
   // Controlled oblique angle preserves clear 3D depth separation without pushing Layer 0 over text
-  const dirX = isDesktopSplit ? -0.32 : -0.3;
-  const dirY = isDesktopSplit ? 0.19 : 0.18;
+  // Mobile uses a gentler angle so narrow portrait viewports keep all 5 layers clearly separated
+  const dirX = isDesktopSplit ? -0.32 : -0.14;
+  const dirY = isDesktopSplit ? 0.19 : 0.1;
   const dirZ = Math.sqrt(Math.max(0.1, 1 - dirX * dirX - dirY * dirY));
 
   return {

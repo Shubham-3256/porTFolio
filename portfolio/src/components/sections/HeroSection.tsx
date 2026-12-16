@@ -227,7 +227,7 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
           }}
         >
           <NeuralHero
-            className="h-[180px] min-[375px]:h-[300px] sm:h-[360px] md:h-[420px] lg:h-full"
+            className="h-[210px] min-[375px]:h-[270px] sm:h-[340px] md:h-[400px] lg:h-full"
             pointerRef={pointerRef}
             scrollProgressRef={scrollProgressRef}
             isInView={isInView}
