@@ -1,4 +1,4 @@
-import { GitHubManager } from '@/components/admin/GitHubManager';
+import { GitHubManager } from '@/features/admin/GitHubManager';
 import { getAdminGitHubConfigData } from '@/lib/services/admin-overview';
 
 export default async function AdminGitHubPage() {

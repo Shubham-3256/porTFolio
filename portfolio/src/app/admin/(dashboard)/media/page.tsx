@@ -1,4 +1,4 @@
-import { MediaLibraryManager } from '@/components/admin/MediaLibraryManager';
+import { MediaLibraryManager } from '@/features/admin/MediaLibraryManager';
 import { listAdminMediaWithReferences } from '@/lib/services/admin-media';
 
 export default async function AdminMediaPage() {

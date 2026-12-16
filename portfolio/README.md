@@ -1,60 +1,44 @@
-# Visible Intelligence — Personal AI/ML & Data Science Portfolio
+# Visible Intelligence Portfolio
 
-Personal research and engineering portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Three.js / React Three Fiber, Supabase PostgreSQL/Auth/Storage, and a decoupled mathematical neural engine.
+Personal AI/ML & Data Science portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Three.js, and Supabase.
 
-> **Standalone Project Boundary**: `D:\PORTFOLIO\neural-engine` contains the standalone interactive 3D Neural Engine. All portfolio adapters live under `D:\PORTFOLIO\portfolio`.
+## Features
 
----
+- **Cinematic Neural Hero (`#top`)**: Responsive 3D 5-layer MLP visualization (`8 → 14 → 18 → 14 → 4`, 58 neurons, 672 connections) powered by `@neural-engine` with frustum-aware desktop/mobile camera framing, pointer parallax, and SVG fallback.
+- **Unified Background (`01 / BACKGROUND`, `#about`)**: Editorial identity card with portrait/monogram fallback and expandable accordions for Education, Experience, Certifications, and Achievements.
+- **Interactive Expertise (`02 / EXPERTISE`, `#skills`)**: Four live client-side mathematical experiments (Logistic Regression, `@neural-engine` Forward Pass, Gaussian Distribution Statistics, and Scaled Dot-Product Attention).
+- **Open Source (`03 / OPEN SOURCE`, `#open-source`)**: Automatic sync of all public non-fork GitHub repositories, contribution calendar, and admin-managed Live Website URLs (`Live Site ↗`).
+- **Contact (`04 / CONTACT`, `#contact`)**: Availability status, 26-platform social profile links, résumé viewer/download, and rate-limited contact form persisted in Supabase.
+- **Single-Owner Admin Console (`/admin`)**: Protected CRUD management for Profile & Background, Expertise, GitHub Live URLs, Media Library, Résumé, Contact Inbox, and Site Settings.
 
-## Key Capabilities
+## Tech Stack
 
-- **Hero Visualization**: Asymmetric editorial landing page featuring an interactive 5-layer (`8 → 14 → 18 → 14 → 4`) Three.js neural stage driven by real mathematical forward propagation (`@neural-engine`) with static SVG fallback and reduced-motion support.
-- **Profile & Background**: Published portrait, identity, and accordion records for education, experience, certifications, and achievements.
-- **Interactive Scientific Disciplines**: Four client-side demonstrations covering logistic regression, a neural forward pass, empirical distributions, and scaled dot-product attention.
-- **Live Open-Source Integration**: Server-side cached GitHub repository data and an optional contribution calendar, with owner-curated repositories and manually entered Live Site URLs.
-- **Supabase Backend & Single-Owner Admin Console**: Protected `/admin` dashboard guarded by middleware, SSR session verification (`requireOwnerSession`), per-endpoint API owner verification (`assertOwnerApiSession`), PostgreSQL RLS (`is_portfolio_owner()`), magic-byte verified media/résumé uploads, and private contact inbox with PostgreSQL rate limiting.
+- **Frontend**: Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS, Motion, Three.js / React Three Fiber
+- **Backend & Storage**: Supabase PostgreSQL, Auth, Row Level Security (RLS), Storage (`portfolio-public`, `portfolio-private`)
+- **Integrations**: GitHub REST & GraphQL API, Vercel
 
----
-
-## Local Development & Verification
+## Setup & Installation
 
 ```bash
 cd portfolio
 npm install
-npm run dev
+cp .env.example .env.local
 ```
 
-### Scripts
+Configure `.env.local` with your Supabase project keys, owner identity (`PORTFOLIO_OWNER_EMAIL`, `PORTFOLIO_OWNER_USER_ID`), and optional GitHub / Resend credentials. Apply SQL migrations in `supabase/migrations/` in filename order via Supabase SQL Editor.
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Run local development server |
-| `npm run build` | Build production `.next` output |
-| `npm run start` | Serve production build locally (`http://localhost:3000`) |
-| `npm run lint` | Run Next.js ESLint checks |
-| `npm run typecheck` | Generate route types and run strict TypeScript validation |
+## Commands
 
----
+```bash
+npm run dev        # Start local development server
+npm run lint       # Run ESLint (--max-warnings 0)
+npm run typecheck  # Run Next typegen + TypeScript check
+npm test           # Run all unit test suites (tests/unit/)
+npm run build      # Run prebuild symlink check + production build
+npm start          # Start production server
+```
 
-## Environment Configuration Summary
+## Vercel Deployment
 
-See [.env.example](./.env.example) and [docs/PRODUCTION_DEPLOYMENT.md](./docs/PRODUCTION_DEPLOYMENT.md) for the complete variable matrix.
-
-- **Public / Browser-Safe (`NEXT_PUBLIC_*`)**:
-  - `NEXT_PUBLIC_SITE_URL` — Canonical production HTTPS origin (never set to `localhost` in production builds).
-  - `NEXT_PUBLIC_SUPABASE_URL` — Public Supabase project URL.
-  - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Public anon key (enforces Row Level Security).
-  - `NEXT_PUBLIC_CONTACT_BACKEND_ENABLED` — Toggles active contact form submission (`true` / `false`).
-- **Strictly Server-Only (NEVER prefix with `NEXT_PUBLIC_`)**:
-  - `SUPABASE_SERVICE_ROLE_KEY` — Server-side privileged client used exclusively in backend contact submission & owner helpers.
-  - `PORTFOLIO_OWNER_EMAIL` & `PORTFOLIO_OWNER_USER_ID` — Single-owner identity locks.
-  - `GITHUB_USERNAME` & `GITHUB_TOKEN` — Server-only GitHub GraphQL contribution token.
-  - `RESEND_API_KEY`, `CONTACT_NOTIFICATION_TO`, `CONTACT_NOTIFICATION_FROM` — Optional notification email delivery.
-
----
-
-## Documentation Index
-
-- [Supabase Setup Guide](./docs/SUPABASE_SETUP.md)
-- [Production Deployment & Release Checklist](./docs/PRODUCTION_DEPLOYMENT.md)
-- [Security Architecture & Incident Disclosure Policy](./SECURITY.md)
+- Set **Root Directory** to `portfolio` (with *Include source files outside of the Root Directory in the Build Step* enabled so `../neural-engine` is accessible).
+- Configure all variables from `.env.example` in Vercel Project Settings, setting `NEXT_PUBLIC_SITE_URL` to your production `https://` origin.

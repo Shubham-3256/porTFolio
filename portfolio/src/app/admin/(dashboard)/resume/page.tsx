@@ -1,4 +1,4 @@
-import { ResumeManager } from '@/components/admin/ResumeManager';
+import { ResumeManager } from '@/features/admin/ResumeManager';
 import { getActiveResume } from '@/lib/services/admin-media';
 
 export default async function AdminResumePage() {

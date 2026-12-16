@@ -1,11 +1,9 @@
 import { SiteFooter, SiteHeader } from '@/components/layout';
-import {
-  AboutSection,
-  ContactSection,
-  CoreDisciplinesSection,
-  GitHubSection,
-  HeroSection,
-} from '@/components/sections';
+import { HeroSection } from '@/features/hero';
+import { AboutSection } from '@/features/background';
+import { CoreDisciplinesSection } from '@/features/expertise';
+import { GitHubSection } from '@/features/github';
+import { ContactSection } from '@/features/contact';
 import { Container, Divider, Section } from '@/components/ui';
 import { PortfolioPointer } from '@/components/ui/PortfolioPointer';
 import { HOME_SECTIONS, normalizeSectionOrder } from '@/config/navigation.config';

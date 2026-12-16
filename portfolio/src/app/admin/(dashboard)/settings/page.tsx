@@ -1,4 +1,4 @@
-import { SiteSettingsForm } from '@/components/admin/SiteSettingsForm';
+import { SiteSettingsForm } from '@/features/admin/SiteSettingsForm';
 import { listAdminMediaAssets } from '@/lib/services/admin-media';
 import { getAdminSiteSettings } from '@/lib/services/admin-overview';
 import { requireOwnerSession } from '@/lib/supabase/auth';

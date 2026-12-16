@@ -9,9 +9,8 @@ import {
   TextLink,
   ThemeToggle,
 } from '@/components/ui';
-import { NeuralExperienceCanvas } from '@/components/neural/NeuralExperienceCanvas';
+import { NeuralExperienceCanvas } from '@/features/hero';
 import { SITE_CONFIG } from '@/config/site.config';
-import { PROJECTS_CONTENT } from '@/content/projects';
 
 const COLOR_SWATCHES = [
   { name: 'Background', varName: '--color-bg', className: 'bg-bg' },
@@ -35,8 +34,6 @@ export const metadata: Metadata = {
 };
 
 export default function DesignSystemPreviewPage() {
-  const featuredProject = PROJECTS_CONTENT[0];
-
   return (
     <main className="min-h-screen bg-bg text-text-primary">
       <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
@@ -63,7 +60,7 @@ export default function DesignSystemPreviewPage() {
             id="neural-integration-heading"
             eyebrow="REUSABLE VISUALIZATION"
             title="Bounded NeuralExperience Integration"
-            description={`Live embed from Neural Engine (${featuredProject.title}) synchronized with the portfolio theme provider and scroll-safe container controls.`}
+            description="Live embed from Neural Engine synchronized with the portfolio theme provider and scroll-safe container controls."
             className="mb-6"
           />
           <div className="h-[400px] sm:h-[460px] md:h-[520px]">

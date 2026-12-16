@@ -1,4 +1,4 @@
-import { DisciplinesManager } from '@/components/admin/DisciplinesManager';
+import { DisciplinesManager } from '@/features/admin/DisciplinesManager';
 import { listAdminDisciplines } from '@/lib/services/admin-catalog';
 
 export default async function AdminDisciplinesPage() {

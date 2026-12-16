@@ -1,4 +1,4 @@
-import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
+import { AdminLoginForm } from '@/features/admin/AdminLoginForm';
 import { ThemeToggle } from '@/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 

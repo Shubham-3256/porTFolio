@@ -1,4 +1,4 @@
-import { MessagesInbox } from '@/components/admin/MessagesInbox';
+import { MessagesInbox } from '@/features/admin/MessagesInbox';
 import { listAdminContactMessages } from '@/lib/services/admin-messages';
 import { requireOwnerSession } from '@/lib/supabase/auth';
 

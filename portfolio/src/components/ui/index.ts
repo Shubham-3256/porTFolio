@@ -2,7 +2,7 @@ export { Button, type ButtonSize, type ButtonVariant } from './Button';
 export { Container } from './Container';
 export { Divider } from './Divider';
 export { IconButton } from './IconButton';
-export { MotionReveal } from './MotionReveal';
+export { MotionReveal } from '@/components/motion';
 export { ResumeLink, type ResumeLinkVariant } from './ResumeLink';
 export { Section } from './Section';
 export { SectionHeading } from './SectionHeading';

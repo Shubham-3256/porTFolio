@@ -1,4 +1,4 @@
-import { AdminShell } from '@/components/admin/AdminShell';
+import { AdminShell } from '@/features/admin/AdminShell';
 import { requireOwnerSession } from '@/lib/supabase/auth';
 
 export const dynamic = 'force-dynamic';

@@ -4,9 +4,6 @@ import { DISCIPLINES_CONTENT } from '@/content/disciplines';
 import { EDUCATION_CONTENT } from '@/content/education';
 import { EXPERIENCE_CONTENT } from '@/content/experience';
 import { PROFILE_CONTENT } from '@/content/profile';
-import { PROJECTS_CONTENT } from '@/content/projects';
-import { RESEARCH_CONTENT } from '@/content/research';
-import { SKILLS_CONTENT } from '@/content/skills';
 import { GITHUB_CONFIG } from '@/config/github.config';
 import { SITE_CONFIG } from '@/config/site.config';
 import type {
@@ -16,20 +13,11 @@ import type {
   DisciplineItem,
   EducationEntry,
   ExperienceEntry,
-
   FeaturedGitHubRepoRecord,
   MediaAssetRecord,
-
   PortfolioDataBundle,
   ProfileContent,
-
-
-
-
-
   SiteSettings,
-
-
   SocialLink,
 } from '@/types/portfolio';
 
@@ -76,13 +64,11 @@ export function buildStaticFallbackBundle(): PortfolioDataBundle {
       heroDescription: SITE_CONFIG.heroIntro,
     },
     disciplines: [...DISCIPLINES_CONTENT],
-    skillGroups: [...SKILLS_CONTENT],
+    skillGroups: [],
     education: [...EDUCATION_CONTENT],
     experience: [...EXPERIENCE_CONTENT],
-    projects: [...PROJECTS_CONTENT]
-      .filter((p) => p.published)
-      .sort((a, b) => a.order - b.order),
-    research: [...RESEARCH_CONTENT].filter((r) => r.published),
+    projects: [],
+    research: [],
     certifications: [...CERTIFICATIONS_CONTENT],
     achievements: [...ACHIEVEMENTS_CONTENT],
     featuredGitHubRepos: GITHUB_CONFIG.featuredRepositories.map((r, i) => ({

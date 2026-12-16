@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { AchievementsManager } from '@/components/admin/AchievementsManager';
-import { CertificationsManager } from '@/components/admin/CertificationsManager';
-import { EducationManager } from '@/components/admin/EducationManager';
-import { ExperienceManager } from '@/components/admin/ExperienceManager';
-import { ProfileEditorForm } from '@/components/admin/ProfileEditorForm';
+import { AchievementsManager } from '@/features/admin/AchievementsManager';
+import { CertificationsManager } from '@/features/admin/CertificationsManager';
+import { EducationManager } from '@/features/admin/EducationManager';
+import { ExperienceManager } from '@/features/admin/ExperienceManager';
+import { ProfileEditorForm } from '@/features/admin/ProfileEditorForm';
 import { cn } from '@/lib/cn';
 import { listAdminAchievements, listAdminCertifications, listAdminEducation, listAdminExperience } from '@/lib/services/admin-catalog';
 import { listAdminMediaAssets } from '@/lib/services/admin-media';
