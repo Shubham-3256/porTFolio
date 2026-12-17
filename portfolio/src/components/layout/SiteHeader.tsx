@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
 import { ScrollProgress } from '@/components/motion';
-import { Container, IconButton, ThemeToggle } from '@/components/ui';
+import { ThemeToggle } from '@/components/ui';
 import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { SITE_CONFIG } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
@@ -14,26 +13,25 @@ import { MobileNavigation } from './MobileNavigation';
 
 interface SiteHeaderProps {
   brandName?: string;
+  ownerName?: string;
   resumePath?: string;
   navigation?: readonly NavItem[];
 }
 
 export function SiteHeader({
   brandName = SITE_CONFIG.brand,
+  ownerName = PROFILE_CONTENT.fullName || PROFILE_CONTENT.displayName,
   resumePath = PROFILE_CONTENT.resumePath,
   navigation = NAVIGATION_CONFIG,
 }: SiteHeaderProps = {}) {
   const pathname = usePathname();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
     const handleScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      if (y < 180) {
+      if (window.scrollY < 180) {
         setActiveSection('');
       }
     };
@@ -44,7 +42,7 @@ export function SiteHeader({
 
   useEffect(() => {
     const topEl = document.getElementById('top');
-    const ids = navigation.map((item) => item.id);
+    const ids = NAVIGATION_CONFIG.map((item) => item.id);
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -68,41 +66,33 @@ export function SiteHeader({
     if (topEl) observer.observe(topEl);
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [navigation]);
+  }, []);
 
-  // Close mobile drawer automatically on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
-  return (
-    <header
-      data-scrolled={scrolled ? 'true' : 'false'}
-      className={cn(
-        'fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-        scrolled || mobileOpen
-          ? 'border-b border-border bg-bg shadow-[0_1px_12px_rgba(8,11,18,0.14)]'
-          : 'border-b border-transparent bg-transparent',
-      )}
-    >
-      <Container className="flex h-14 items-center justify-between gap-4 md:h-16 min-[1720px]:max-w-[1620px] min-[1720px]:px-12 min-[2200px]:max-w-[1920px] min-[2200px]:px-16">
-        <Link
-          href="/#top"
-          className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <span
-            className="inline-block h-2 w-2 rounded-full bg-signal"
-            aria-hidden="true"
-          />
-          <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-text-primary">
-            {brandName}
-          </span>
-        </Link>
+  const wordmark = (ownerName || brandName).trim();
 
-        <div className="flex items-center gap-6">
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-bg))] transition-colors duration-[300ms] ease-[cubic-bezier(0.2,0,0,1)]">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6">
+        <div className="flex h-14 items-center justify-between gap-4 md:grid md:h-16 md:grid-cols-12">
+          <div className="flex items-center gap-3 md:col-span-4">
+            <Link
+              href="/#top"
+              className="font-headline text-sm font-medium uppercase tracking-[-0.01em] text-[var(--vi-ink,var(--color-text-primary))] transition-colors duration-[120ms] hover:text-[var(--vi-accent,var(--color-accent))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))]"
+            >
+              {wordmark}
+            </Link>
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--vi-ink-variant,var(--color-text-muted))] lg:inline">
+              {brandName}
+            </span>
+          </div>
+
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 md:flex"
+            className="hidden items-center gap-6 md:col-span-5 md:flex"
           >
             {navigation.map((item) => {
               const isActive = activeSection === item.id;
@@ -110,60 +100,52 @@ export function SiteHeader({
                 <Link
                   key={item.id}
                   href={item.href}
+                  data-active={isActive ? 'true' : undefined}
                   aria-current={isActive ? 'location' : undefined}
                   className={cn(
-                    'group relative rounded-sm py-1 font-body text-sm transition-colors duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                    'vi-nav-link py-1 font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors duration-[120ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))]',
                     isActive
-                      ? 'text-text-primary'
-                      : 'text-text-secondary hover:text-text-primary',
+                      ? 'text-[var(--vi-accent,var(--color-accent))]'
+                      : 'text-[var(--vi-ink,var(--color-text-primary))] hover:text-[var(--vi-accent,var(--color-accent))]',
                   )}
                 >
-                  <span>{item.label}</span>
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-signal transition-transform duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-                      isActive
-                        ? 'scale-x-100'
-                        : 'scale-x-0 group-hover:scale-x-100',
-                    )}
-                    aria-hidden="true"
-                  />
+                  {item.label}
                 </Link>
               );
             })}
+          </nav>
+
+          <div className="flex items-center justify-end gap-2 md:col-span-3">
+            <ThemeToggle />
 
             {resumePath && (
               <a
                 href={resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/res relative font-mono text-xs uppercase tracking-wider text-accent transition-colors duration-[180ms] hover:text-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="vi-arrow-link hidden items-center justify-center gap-1.5 rounded-none border border-[var(--vi-accent-fill,#0009F2)] bg-[var(--vi-accent-fill,#0009F2)] px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors duration-[120ms] hover:border-[var(--vi-ink,#000000)] hover:bg-[var(--vi-ink,#000000)] hover:text-[var(--vi-surface,#EEECE9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))] md:inline-flex"
               >
-                <span>Résumé ↗</span>
+                <span>Résumé</span>
+                <span className="vi-arrow-glyph" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             )}
-          </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <div className="md:hidden">
-              <IconButton
-                ref={menuButtonRef}
-                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                aria-expanded={mobileOpen}
-                aria-controls="mobile-navigation-panel"
-                onClick={() => setMobileOpen((prev) => !prev)}
-              >
-                {mobileOpen ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                )}
-              </IconButton>
-            </div>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation-panel"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex h-10 items-center justify-center rounded-none border border-[var(--vi-ink,var(--color-text-primary))] bg-transparent px-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[var(--vi-ink,var(--color-text-primary))] transition-colors duration-[120ms] hover:bg-[var(--vi-ink,var(--color-text-primary))] hover:text-[var(--vi-surface,var(--color-bg))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))] md:hidden"
+            >
+              {mobileOpen ? 'Close' : 'Menu'}
+            </button>
           </div>
         </div>
-      </Container>
+      </div>
 
       <ScrollProgress />
 

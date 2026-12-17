@@ -9,7 +9,8 @@ import {
   TextLink,
   ThemeToggle,
 } from '@/components/ui';
-import { HeroSculpturePreview } from '@/features/hero';
+import Image from 'next/image';
+import { ArchitecturalFrame } from '@/components/ui/brutalist';
 import { SITE_CONFIG } from '@/config/site.config';
 
 const COLOR_SWATCHES = [
@@ -64,7 +65,15 @@ export default function DesignSystemPreviewPage() {
             className="mb-6"
           />
           <div className="h-[400px] sm:h-[460px] md:h-[520px]">
-            <HeroSculpturePreview className="h-full w-full" />
+            <ArchitecturalFrame className="h-full w-full">
+              <Image
+                src="/images/hero-sculpture-fallback.jpg"
+                alt="Modular architectural concrete and ceramic interlocking sculpture"
+                fill
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                className="object-cover"
+              />
+            </ArchitecturalFrame>
           </div>
         </Section>
 

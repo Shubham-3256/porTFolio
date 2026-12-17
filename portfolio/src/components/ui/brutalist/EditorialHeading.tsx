@@ -37,7 +37,7 @@ export function EditorialHeading({
   return (
     <Tag
       className={cn(
-        'text-[var(--vi-ink,#000000)]',
+        'font-display text-[var(--vi-ink,#000000)]',
         VARIANT_CLASSES[variant],
         className,
       )}

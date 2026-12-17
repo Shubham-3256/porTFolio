@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
+import { BRUTALIST_MOTION } from '@/config/brutalist-theme.config';
 import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { PROFILE_CONTENT } from '@/content/profile';
+import { useMotionPreference } from '@/hooks/useMotionPreference';
 import { cn } from '@/lib/cn';
 
 interface MobileNavigationProps {
@@ -23,6 +26,7 @@ export function MobileNavigation({
   returnFocusRef,
   onClose,
 }: MobileNavigationProps) {
+  const reducedMotion = useMotionPreference();
   const navRef = useRef<HTMLElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const wasOpenRef = useRef(false);
@@ -95,20 +99,31 @@ export function MobileNavigation({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="motion-backdrop-enter fixed inset-x-0 bottom-0 top-14 z-30 bg-bg/85 md:hidden"
+        className="fixed inset-x-0 bottom-0 top-14 z-30 bg-black/40 md:hidden"
       />
 
-      <nav
+      <motion.nav
         ref={navRef}
         id="mobile-navigation-panel"
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
-        className="motion-drawer-enter relative z-40 border-b border-border bg-bg shadow-lg md:hidden"
+        initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : {
+                duration: BRUTALIST_MOTION.panelExpand.durationS,
+                ease: BRUTALIST_MOTION.panelExpand.ease,
+              }
+        }
+        className="relative z-40 border-t border-b border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-bg))] md:hidden"
       >
-        <div className="mx-auto flex max-w-container flex-col px-5 py-4">
+        <div className="mx-auto flex max-w-[1440px] flex-col px-4 py-4">
           {navigation.map((item, idx) => {
             const isActive = activeSection === item.id;
+            const indexLabel = String(idx + 1).padStart(2, '0');
             return (
               <Link
                 key={item.id}
@@ -117,18 +132,17 @@ export function MobileNavigation({
                 onClick={onClose}
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
-                  'group/mnav flex min-h-[46px] items-center justify-between border-b border-border/60 font-mono text-xs uppercase tracking-wider transition-colors duration-150 last:border-b-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
+                  'vi-arrow-link flex min-h-[46px] items-center justify-between border-b border-[var(--vi-outline-variant,var(--color-border))] font-mono text-xs uppercase tracking-[0.06em] transition-colors duration-[120ms] last:border-b-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--vi-accent,var(--color-accent))]',
                   isActive
-                    ? 'text-signal'
-                    : 'text-text-secondary hover:text-text-primary',
+                    ? 'text-[var(--vi-accent,var(--color-accent))]'
+                    : 'text-[var(--vi-ink,var(--color-text-primary))] hover:text-[var(--vi-accent,var(--color-accent))]',
                 )}
               >
-                <span>{item.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="transition-transform duration-150 group-hover/mnav:translate-x-[3px]"
-                >
-                  →
+                <span>
+                  {indexLabel} — {item.label}
+                </span>
+                <span className="vi-arrow-glyph" aria-hidden="true">
+                  ↗
                 </span>
               </Link>
             );
@@ -140,14 +154,16 @@ export function MobileNavigation({
               target="_blank"
               rel="noopener noreferrer"
               onClick={onClose}
-              className="mt-2 flex min-h-[46px] items-center justify-between font-mono text-xs uppercase tracking-wider text-accent transition-colors duration-150 hover:text-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="vi-arrow-link mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none bg-[var(--vi-accent-fill,#0009F2)] px-4 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors duration-[120ms] hover:bg-[var(--vi-ink,#000000)] hover:text-[var(--vi-surface,#EEECE9)]"
             >
-              <span>Résumé</span>
-              <span aria-hidden="true">↗</span>
+              <span>View Résumé</span>
+              <span className="vi-arrow-glyph" aria-hidden="true">
+                ↗
+              </span>
             </a>
           )}
         </div>
-      </nav>
+      </motion.nav>
     </>
   );
 }

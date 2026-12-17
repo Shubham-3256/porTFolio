@@ -1,3 +1,4 @@
 export { HeroSection } from './HeroSection';
 export { HeroContent } from './HeroContent';
-export { HeroSculpturePreview } from './HeroSculpturePreview';
+export { ArchitecturalSculptureStage } from './ArchitecturalSculptureStage';
+export { OpeningSequence } from './OpeningSequence';

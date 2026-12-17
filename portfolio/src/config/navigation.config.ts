@@ -5,9 +5,9 @@ export interface NavItem {
 }
 
 export const HOME_SECTIONS = {
-  about: { id: 'about', label: 'About', href: '/#about' },
+  about: { id: 'about', label: 'Background', href: '/#about' },
   disciplines: { id: 'skills', label: 'Expertise', href: '/#skills' },
-  'open-source': { id: 'open-source', label: 'GitHub', href: '/#open-source' },
+  'open-source': { id: 'open-source', label: 'Open Source', href: '/#open-source' },
   contact: { id: 'contact', label: 'Contact', href: '/#contact' },
 } as const satisfies Record<string, NavItem>;
 

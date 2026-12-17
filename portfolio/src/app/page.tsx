@@ -1,5 +1,5 @@
 import { SiteFooter, SiteHeader } from '@/components/layout';
-import { HeroSection } from '@/features/hero';
+import { HeroSection, OpeningSequence } from '@/features/hero';
 import { AboutSection } from '@/features/background';
 import { CoreDisciplinesSection } from '@/features/expertise';
 import { GitHubSection } from '@/features/github';
@@ -89,8 +89,10 @@ export default async function HomePage() {
 
   return (
     <>
+      <OpeningSequence />
       <SiteHeader
         brandName={bundle.settings.brandName}
+        ownerName={bundle.profile.fullName || bundle.profile.displayName}
         resumePath={bundle.profile.resumePath}
         navigation={navigation}
       />

@@ -5,6 +5,7 @@ const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/features/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
@@ -26,10 +27,10 @@ const config: Config = {
         'border-strong': 'var(--color-border-strong)',
       },
       fontFamily: {
-        display: ['var(--font-space-grotesk)', 'sans-serif'],
-        headline: ['var(--font-space-grotesk)', 'sans-serif'],
-        body: ['var(--font-instrument-sans)', 'sans-serif'],
-        mono: ['var(--font-space-mono)', 'monospace'],
+        display: ['var(--font-inter-tight)', 'system-ui', 'sans-serif'],
+        headline: ['var(--font-inter-tight)', 'system-ui', 'sans-serif'],
+        body: ['var(--font-inter-tight)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-source-code-pro)', 'monospace'],
       },
       borderRadius: {
         sm: '2px',
