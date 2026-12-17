@@ -1,212 +1,232 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BrutalistButton } from '@/components/ui/brutalist';
+import { useMotionPreference } from '@/hooks/useMotionPreference';
+import { cn } from '@/lib/cn';
 import {
   DEFAULT_NEURAL_INPUTS,
   evaluateDeepLearningLab,
 } from '@/lib/experiments/deepLearningAdapter';
-import { createSeededRng } from '@/lib/experiments/seededRandom';
 import type { DisciplineItem } from '@/types/portfolio';
 import { DisciplineExperimentFrame } from './DisciplineExperimentFrame';
-import {
-  ExperimentControlButton,
-  ExperimentResetButton,
-} from './ExperimentControls';
-import { useExperimentActive } from './useExperimentActive';
-
-const SVG_W = 460;
-const SVG_H = 232;
-
-const LAYER_COLORS = [
-  'var(--color-signal)',
-  'var(--color-accent)',
-  '#6366F1',
-  'var(--color-violet)',
-  'var(--color-text-primary)',
-] as const;
 
 export function DeepLearningExperiment({
   discipline,
 }: {
   discipline: DisciplineItem;
 }) {
-  const { containerRef, canAnimate } = useExperimentActive();
-
-  const [inputs, setInputs] = useState<number[]>([...DEFAULT_NEURAL_INPUTS]);
-  const [pulseWaveLayer, setPulseWaveLayer] = useState<number | null>(null);
-  const [passCount, setPassCount] = useState(0);
+  const reducedMotion = useMotionPreference();
+  const [inputs, setInputs] = useState<number[]>(() => [...DEFAULT_NEURAL_INPUTS]);
+  const [activeLayerPulse, setActiveLayerPulse] = useState<number | null>(null);
+  const pulseTimerRef = useRef<number[]>([]);
 
   const snapshot = useMemo(() => evaluateDeepLearningLab(inputs), [inputs]);
 
   useEffect(() => {
-    if (pulseWaveLayer === null || !canAnimate) return;
-    if (pulseWaveLayer > 4) {
-      setPulseWaveLayer(null);
+    return () => {
+      pulseTimerRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const triggerPropagationPulse = () => {
+    pulseTimerRef.current.forEach((id) => window.clearTimeout(id));
+    pulseTimerRef.current = [];
+    if (reducedMotion) {
+      setActiveLayerPulse(null);
       return;
     }
-    const timer = window.setTimeout(() => {
-      setPulseWaveLayer((prev) => (prev === null ? null : prev + 1));
-    }, 125);
-    return () => window.clearTimeout(timer);
-  }, [pulseWaveLayer, canAnimate]);
-
-  const layoutPositions = useMemo(() => {
-    const layers = snapshot.topology.layers;
-    const xPad = 46;
-    const usableW = SVG_W - xPad * 2;
-    const coords = new Map<number, { x: number; y: number }>();
-
-    snapshot.topology.neurons.forEach((neuron, idx) => {
-      const layerCount = layers[neuron.layerIndex];
-      const x = xPad + (neuron.layerIndex / (layers.length - 1)) * usableW;
-      const maxSpanY = 172;
-      const yStep = layerCount > 1 ? maxSpanY / (layerCount - 1) : 0;
-      const yStart = (SVG_H - 26 - (layerCount - 1) * yStep) * 0.5 + 6;
-      const y = yStart + neuron.neuronIndex * yStep;
-      coords.set(idx, { x, y });
+    [0, 1, 2, 3, 4].forEach((layerIdx) => {
+      const id = window.setTimeout(() => {
+        setActiveLayerPulse(layerIdx);
+      }, layerIdx * 95);
+      pulseTimerRef.current.push(id);
     });
+    const endId = window.setTimeout(() => setActiveLayerPulse(null), 580);
+    pulseTimerRef.current.push(endId);
+  };
 
-    return coords;
-  }, [snapshot.topology]);
-
-  const handleRunForwardPass = () => {
-    const nextPass = passCount + 1;
-    setPassCount(nextPass);
-    const rng = createSeededRng(107 + nextPass * 59);
-    setInputs(
-      Array.from({ length: 8 }, () => Number((0.08 + rng() * 0.88).toFixed(2))),
+  const handleRandomize = () => {
+    const next = Array.from({ length: 8 }, () =>
+      Number((Math.random() * 0.9 + 0.05).toFixed(2)),
     );
-    if (canAnimate) {
-      setPulseWaveLayer(0);
-    }
+    setInputs(next);
+    triggerPropagationPulse();
   };
 
   const handleReset = () => {
     setInputs([...DEFAULT_NEURAL_INPUTS]);
-    setPassCount(0);
-    setPulseWaveLayer(null);
+    setActiveLayerPulse(null);
   };
 
-  return (
-    <div ref={containerRef}>
-      <DisciplineExperimentFrame
-        discipline={discipline}
-        controls={
-          <>
-            <ExperimentControlButton
-              variant="primary"
-              onClick={handleRunForwardPass}
-            >
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{discipline.actionLabel?.trim() || 'Run Forward Pass'}</span>
-            </ExperimentControlButton>
+  const controls = (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 border-b border-[var(--vi-outline-variant,#BEB9BC)] pb-3">
+        <div>
+          <span className="block font-mono text-[10.5px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Predicted Class
+          </span>
+          <span
+            data-testid="dl-pred-readout"
+            className="font-display text-2xl font-medium text-[var(--vi-accent,#0009F2)] tabular-nums"
+          >
+            C{snapshot.topClassIndex}
+          </span>
+        </div>
+        <div>
+          <span className="block font-mono text-[10.5px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Confidence
+          </span>
+          <span className="font-display text-2xl font-medium text-[var(--vi-ink,#000000)] tabular-nums">
+            {(snapshot.topProbability * 100).toFixed(1)}%
+          </span>
+        </div>
+      </div>
 
-            <ExperimentResetButton onReset={handleReset} />
-          </>
-        }
-        visualization={
-          <div className="overflow-hidden rounded-sm border border-border bg-bg">
-            <svg
-              role="img"
-              aria-label="5-layer neural network forward propagation schematic with 58 neurons and weighted connections"
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-              className="block h-auto w-full select-none"
-            >
-              {snapshot.highlightedEdges.map((edge) => {
-                const p1 = layoutPositions.get(edge.sourceIndex);
-                const p2 = layoutPositions.get(edge.targetIndex);
-                if (!p1 || !p2) return null;
-                const waveActive =
-                  pulseWaveLayer !== null && edge.sourceLayer === pulseWaveLayer;
-                return (
-                  <line
-                    key={edge.id}
-                    x1={p1.x}
-                    y1={p1.y}
-                    x2={p2.x}
-                    y2={p2.y}
-                    stroke={
-                      waveActive
-                        ? 'var(--color-signal)'
-                        : edge.isNegative
-                          ? 'var(--color-violet)'
-                          : 'var(--color-accent)'
-                    }
-                    strokeWidth={waveActive ? 1.45 : 0.65 + edge.intensity * 0.45}
-                    strokeOpacity={
-                      waveActive ? 0.82 : 0.1 + edge.intensity * 0.28
-                    }
-                  />
-                );
-              })}
+      {[0, 1, 2, 3].map((idx) => (
+        <label key={idx} className="flex flex-col gap-1">
+          <span className="flex justify-between font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--vi-ink,#000000)]">
+            <span>Input Feature x{idx}</span>
+            <span className="tabular-nums">{inputs[idx].toFixed(2)}</span>
+          </span>
+          <input
+            aria-label={`Input feature x${idx}`}
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={inputs[idx]}
+            onChange={(e) => {
+              const val = Number(e.target.value);
+              setInputs((prev) => prev.map((v, i) => (i === idx ? val : v)));
+            }}
+            className="h-2 w-full cursor-pointer accent-[#0009F2]"
+          />
+        </label>
+      ))}
 
-              {snapshot.topology.neurons.map((neuron, idx) => {
-                const pos = layoutPositions.get(idx);
-                if (!pos) return null;
-                const trace = snapshot.trace.neuronTraces[idx];
-                const act = trace?.visualIntensity ?? 0.1;
-                const isWave =
-                  pulseWaveLayer !== null && neuron.layerIndex === pulseWaveLayer;
-                const color = LAYER_COLORS[neuron.layerIndex % LAYER_COLORS.length];
-                const r =
-                  (neuron.layerIndex === 4 ? 4.8 : 3.1) *
-                  (0.88 + act * 0.45) *
-                  (isWave ? 1.28 : 1);
-
-                return (
-                  <g key={neuron.id}>
-                    {(act > 0.45 || isWave) && (
-                      <circle
-                        cx={pos.x}
-                        cy={pos.y}
-                        r={r * 1.9}
-                        fill={color}
-                        fillOpacity={isWave ? 0.28 : 0.12}
-                      />
-                    )}
-                    <circle
-                      cx={pos.x}
-                      cy={pos.y}
-                      r={r}
-                      fill={color}
-                      fillOpacity={0.25 + act * 0.75}
-                    />
-                  </g>
-                );
-              })}
-
-              {snapshot.layerSummaries.map((layer) => {
-                const x = 46 + (layer.layerIndex / 4) * (SVG_W - 92);
-                return (
-                  <text
-                    key={layer.layerIndex}
-                    x={x}
-                    y={SVG_H - 9}
-                    textAnchor="middle"
-                    className="font-mono text-[9px]"
-                    fill="var(--color-text-muted)"
-                  >
-                    {layer.label} ({layer.neuronCount})
-                  </text>
-                );
-              })}
-            </svg>
-          </div>
-        }
-        readout={
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-text-muted">
-            <span>8 → 14 → 18 → 14 → 4</span>
-            <span>
-              Prediction{' '}
-              <strong className="text-signal">
-                Class {snapshot.topClassIndex} (
-                {(snapshot.topProbability * 100).toFixed(1)}%)
-              </strong>
-            </span>
-          </div>
-        }
-      />
+      <div className="grid grid-cols-2 gap-2">
+        <BrutalistButton
+          variant="primary"
+          onClick={triggerPropagationPulse}
+          className="w-full px-3 py-2.5"
+        >
+          Run Forward Pass
+        </BrutalistButton>
+        <BrutalistButton
+          variant="secondary"
+          onClick={handleRandomize}
+          className="w-full px-3 py-2.5"
+        >
+          Randomize
+        </BrutalistButton>
+      </div>
+      <BrutalistButton variant="secondary" onClick={handleReset} className="w-full py-2">
+        Reset
+      </BrutalistButton>
     </div>
+  );
+
+  const visualization = (
+    <div className="flex flex-col gap-4">
+      {/* 5-Layer Architectural Activation Blocks */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
+        {snapshot.layerSummaries.map((layer) => {
+          const isPulsed = activeLayerPulse === layer.layerIndex;
+          const layerNeurons = snapshot.trace.neuronTraces.filter(
+            (n) => n.layerIndex === layer.layerIndex,
+          );
+          return (
+            <div
+              key={layer.layerIndex}
+              className={cn(
+                'flex flex-col justify-between gap-3 border p-3 transition-colors duration-[220ms]',
+                isPulsed
+                  ? 'border-[var(--vi-accent,#0009F2)] bg-[var(--vi-surface,#EEECE9)]'
+                  : 'border-[var(--vi-outline-variant,#BEB9BC)] bg-[var(--vi-surface,#EEECE9)]',
+              )}
+            >
+              <div className="flex items-baseline justify-between gap-1">
+                <span className="font-mono text-[10.5px] font-medium uppercase text-[var(--vi-accent,#0009F2)]">
+                  L{layer.layerIndex} · {layer.label}
+                </span>
+                <span className="font-mono text-[10px] text-[var(--vi-ink-variant,#4A4644)] tabular-nums">
+                  {layer.neuronCount}N
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1">
+                {layerNeurons.map((neuron) => {
+                  const intensity = Math.max(0.08, Math.min(1, neuron.visualIntensity));
+                  return (
+                    <div
+                      key={neuron.id}
+                      title={`${neuron.id}: ${neuron.activationValue.toFixed(3)}`}
+                      className="h-3.5 w-full border border-[var(--vi-outline-variant,#BEB9BC)] transition-colors duration-[220ms]"
+                      style={{
+                        backgroundColor: `rgba(0, 9, 242, ${intensity.toFixed(2)})`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="border-t border-[var(--vi-outline-variant,#BEB9BC)] pt-2 font-mono text-[10.5px] text-[var(--vi-ink-variant,#4A4644)] tabular-nums">
+                μ={layer.meanActivation.toFixed(2)} · {layer.activeCount}/{layer.neuronCount}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Softmax Output Probability Distribution */}
+      <div className="border-t border-[var(--vi-outline-variant,#BEB9BC)] pt-4">
+        <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+          <span>Output Layer · Softmax Posterior Probabilities</span>
+          <span className="tabular-nums">SUM = 1.000</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {snapshot.outputProbabilities.map((prob, idx) => {
+            const isTop = idx === snapshot.topClassIndex;
+            return (
+              <div
+                key={idx}
+                className={cn(
+                  'border p-2.5',
+                  isTop
+                    ? 'border-[var(--vi-accent,#0009F2)] bg-[var(--vi-surface,#EEECE9)]'
+                    : 'border-[var(--vi-outline-variant,#BEB9BC)] bg-[var(--vi-surface,#EEECE9)]',
+                )}
+              >
+                <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+                  <span className={isTop ? 'text-[var(--vi-accent,#0009F2)] font-medium' : ''}>
+                    C{idx}
+                  </span>
+                  <span>{(prob * 100).toFixed(1)}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full bg-[var(--vi-surface-container,#DCD8D4)]">
+                  <div
+                    className="h-full bg-[var(--vi-accent,#0009F2)] transition-all duration-[240ms]"
+                    style={{ width: `${Math.round(prob * 100)}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <DisciplineExperimentFrame
+      discipline={discipline}
+      labTag="02 — DEEP LEARNING"
+      formula="hₗ = ReLU(Wₗhₗ₋₁ + bₗ) · ŷ = softmax(W₅h₄ + b₅)"
+      disclosure="Deterministic 8 → 14 → 18 → 14 → 4 MLP core · Seeded demonstration weights"
+      footerMeta={`${snapshot.totalParameters} PARAMETERS`}
+      controls={controls}
+      visualization={visualization}
+    />
   );
 }

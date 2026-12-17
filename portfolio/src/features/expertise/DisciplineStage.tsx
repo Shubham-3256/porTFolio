@@ -1,8 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { motion } from 'motion/react';
+import { BRUTALIST_MOTION } from '@/config/brutalist-theme.config';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
-import { cn } from '@/lib/cn';
 import {
   resolveDisciplineExperimentKey,
   type DisciplineExperimentKey,
@@ -13,10 +14,10 @@ import { DisciplineExperimentFrame } from './DisciplineExperimentFrame';
 function ExperimentLoadingFrame() {
   return (
     <div
-      className="flex h-[240px] w-full items-center justify-center rounded-sm border border-border bg-bg font-mono text-xs uppercase tracking-wider text-text-muted"
+      className="flex h-[320px] w-full items-center justify-center border border-[var(--vi-outline-variant,#BEB9BC)] bg-[var(--vi-surface-low,#E6E3DF)] font-mono text-xs uppercase tracking-[0.06em] text-[var(--vi-ink-variant,#4A4644)]"
       aria-busy="true"
     >
-      Initializing demonstration...
+      Initializing mathematical lab...
     </div>
   );
 }
@@ -65,9 +66,12 @@ function renderActiveExperiment(
       return (
         <DisciplineExperimentFrame
           discipline={discipline}
+          labTag="CUSTOM DISCIPLINE"
+          formula="y = f(x; θ)"
+          disclosure="Dynamically managed expertise module."
           controls={null}
           visualization={
-            <div className="flex h-[200px] items-center justify-center rounded-sm border border-border bg-bg/70 p-4 text-center font-body text-sm text-text-secondary">
+            <div className="flex h-[240px] items-center justify-center p-4 text-center font-body text-sm text-[var(--vi-ink-variant,#4A4644)]">
               {discipline.keywords.length > 0
                 ? `Core technologies: ${discipline.keywords.join(' · ')}`
                 : 'Dynamically managed domain overview.'}
@@ -89,19 +93,34 @@ export function DisciplineStage({
 }: DisciplineStageProps) {
   const reducedMotion = useMotionPreference();
   const experimentKey = resolveDisciplineExperimentKey(discipline);
+  const content = renderActiveExperiment(experimentKey, discipline);
+
+  if (reducedMotion || !animateTransition) {
+    return (
+      <div
+        id={`discipline-panel-${discipline.id}`}
+        role="tabpanel"
+        aria-labelledby={`discipline-tab-${discipline.id}`}
+      >
+        {content}
+      </div>
+    );
+  }
 
   return (
-    <div
+    <motion.div
+      key={discipline.id}
       id={`discipline-panel-${discipline.id}`}
       role="tabpanel"
       aria-labelledby={`discipline-tab-${discipline.id}`}
-      key={discipline.id}
-      className={cn(
-        'rounded-sm border border-border bg-surface p-4 sm:p-5',
-        !reducedMotion && animateTransition && 'motion-panel-settle',
-      )}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: BRUTALIST_MOTION.panelExpand.durationS,
+        ease: BRUTALIST_MOTION.panelExpand.ease,
+      }}
     >
-      {renderActiveExperiment(experimentKey, discipline)}
-    </div>
+      {content}
+    </motion.div>
   );
 }

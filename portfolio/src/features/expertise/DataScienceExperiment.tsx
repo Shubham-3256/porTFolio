@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { BrutalistButton } from '@/components/ui/brutalist';
+import { useMotionPreference } from '@/hooks/useMotionPreference';
 import {
   computeDistributionStats,
   computeHistogramBins,
@@ -11,25 +12,20 @@ import {
 } from '@/lib/experiments/statistics';
 import type { DisciplineItem } from '@/types/portfolio';
 import { DisciplineExperimentFrame } from './DisciplineExperimentFrame';
-import {
-  ExperimentControlButton,
-  ExperimentResetButton,
-} from './ExperimentControls';
-import { useExperimentActive } from './useExperimentActive';
 
-const SVG_W = 460;
-const SVG_H = 232;
-const PAD_L = 32;
-const PAD_R = 16;
-const PAD_T = 22;
-const PAD_B = 30;
+const SVG_W = 640;
+const SVG_H = 360;
+const PAD_L = 44;
+const PAD_R = 20;
+const PAD_T = 24;
+const PAD_B = 36;
+const PLOT_W = SVG_W - PAD_L - PAD_R;
+const PLOT_H = SVG_H - PAD_T - PAD_B;
+const DOMAIN_MIN = -5;
+const DOMAIN_MAX = 5;
 
-const DOMAIN_MIN = -5.5;
-const DOMAIN_MAX = 5.5;
-
-function toSvgX(x: number): number {
-  const norm = (x - DOMAIN_MIN) / (DOMAIN_MAX - DOMAIN_MIN);
-  return PAD_L + Math.max(0, Math.min(1, norm)) * (SVG_W - PAD_L - PAD_R);
+function xToSvg(x: number): number {
+  return PAD_L + ((x - DOMAIN_MIN) / (DOMAIN_MAX - DOMAIN_MIN)) * PLOT_W;
 }
 
 export function DataScienceExperiment({
@@ -37,20 +33,16 @@ export function DataScienceExperiment({
 }: {
   discipline: DisciplineItem;
 }) {
-  const { containerRef, canAnimate } = useExperimentActive();
+  const reducedMotion = useMotionPreference();
+  const [mean, setMean] = useState<number>(DEFAULT_STATS_CONFIG.mean);
+  const [stdDev, setStdDev] = useState<number>(DEFAULT_STATS_CONFIG.stdDev);
+  const [sampleCount, setSampleCount] = useState<number>(DEFAULT_STATS_CONFIG.count);
   const [seed, setSeed] = useState<number>(DEFAULT_STATS_CONFIG.seed);
 
   const samples = useMemo(
-    () =>
-      generateGaussianSamples({
-        seed,
-        mean: DEFAULT_STATS_CONFIG.mean,
-        stdDev: DEFAULT_STATS_CONFIG.stdDev,
-        count: DEFAULT_STATS_CONFIG.count,
-      }),
-    [seed],
+    () => generateGaussianSamples({ mean, stdDev, count: sampleCount, seed }),
+    [mean, stdDev, sampleCount, seed],
   );
-
   const stats = useMemo(() => computeDistributionStats(samples), [samples]);
   const bins = useMemo(
     () =>
@@ -63,182 +55,234 @@ export function DataScienceExperiment({
     [samples],
   );
 
-  const binWidth = (DOMAIN_MAX - DOMAIN_MIN) / DEFAULT_STATS_CONFIG.binCount;
-  const maxBinCount = Math.max(
-    6,
-    ...bins.map((b) => b.count),
-    Math.ceil(
-      normalPdf(
-        DEFAULT_STATS_CONFIG.mean,
-        DEFAULT_STATS_CONFIG.mean,
-        DEFAULT_STATS_CONFIG.stdDev,
-      ) *
-        DEFAULT_STATS_CONFIG.count *
-        binWidth *
-        1.15,
-    ),
-  );
-
-  const plotH = SVG_H - PAD_T - PAD_B;
-  const toSvgY = (valCount: number) =>
-    SVG_H - PAD_B - Math.min(1, valCount / maxBinCount) * plotH;
+  const maxDensity = useMemo(() => {
+    let peak = normalPdf(mean, mean, stdDev);
+    for (const bin of bins) {
+      if (bin.density > peak) peak = bin.density;
+    }
+    return Math.max(0.25, peak * 1.15);
+  }, [bins, mean, stdDev]);
 
   const pdfPath = useMemo(() => {
-    const steps = 64;
-    const cmds: string[] = [];
+    const pts: string[] = [];
+    const steps = 80;
     for (let i = 0; i <= steps; i++) {
       const x = DOMAIN_MIN + (i / steps) * (DOMAIN_MAX - DOMAIN_MIN);
-      const expected =
-        normalPdf(x, DEFAULT_STATS_CONFIG.mean, DEFAULT_STATS_CONFIG.stdDev) *
-        DEFAULT_STATS_CONFIG.count *
-        binWidth;
-      const px = toSvgX(x).toFixed(1);
-      const py = toSvgY(expected).toFixed(1);
-      cmds.push(`${i === 0 ? 'M' : 'L'} ${px} ${py}`);
+      const yVal = normalPdf(x, mean, stdDev);
+      const sx = xToSvg(x).toFixed(1);
+      const sy = (PAD_T + PLOT_H - (yVal / maxDensity) * PLOT_H).toFixed(1);
+      pts.push(`${i === 0 ? 'M' : 'L'}${sx},${sy}`);
     }
-    return cmds.join(' ');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [binWidth, maxBinCount]);
+    return pts.join(' ');
+  }, [mean, stdDev, maxDensity]);
+
+  const handleResample = () => setSeed((s) => s + 13);
+  const handleReset = () => {
+    setMean(DEFAULT_STATS_CONFIG.mean);
+    setStdDev(DEFAULT_STATS_CONFIG.stdDev);
+    setSampleCount(DEFAULT_STATS_CONFIG.count);
+    setSeed(DEFAULT_STATS_CONFIG.seed);
+  };
+
+  const controls = (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-3 gap-2 border-b border-[var(--vi-outline-variant,#BEB9BC)] pb-3">
+        <div>
+          <span className="block font-mono text-[10px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Mean
+          </span>
+          <span
+            data-testid="ds-mean-readout"
+            className="font-display text-lg font-medium text-[var(--vi-accent,#0009F2)] tabular-nums"
+          >
+            {stats.sampleMean.toFixed(2)}
+          </span>
+        </div>
+        <div>
+          <span className="block font-mono text-[10px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Std Dev
+          </span>
+          <span className="font-display text-lg font-medium text-[var(--vi-ink,#000000)] tabular-nums">
+            {stats.sampleStdDev.toFixed(2)}
+          </span>
+        </div>
+        <div>
+          <span className="block font-mono text-[10px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Median
+          </span>
+          <span className="font-display text-lg font-medium text-[var(--vi-ink,#000000)] tabular-nums">
+            {stats.median.toFixed(2)}
+          </span>
+        </div>
+      </div>
+
+      <label className="flex flex-col gap-1">
+        <span className="flex justify-between font-mono text-[11px] uppercase text-[var(--vi-ink,#000000)]">
+          <span>Target μ</span>
+          <span className="tabular-nums">{mean.toFixed(1)}</span>
+        </span>
+        <input
+          aria-label="Target mean"
+          type="range"
+          min="-2"
+          max="2"
+          step="0.2"
+          value={mean}
+          onChange={(e) => setMean(Number(e.target.value))}
+          className="h-2 w-full cursor-pointer accent-[#0009F2]"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        <span className="flex justify-between font-mono text-[11px] uppercase text-[var(--vi-ink,#000000)]">
+          <span>Target σ</span>
+          <span className="tabular-nums">{stdDev.toFixed(1)}</span>
+        </span>
+        <input
+          aria-label="Target standard deviation"
+          type="range"
+          min="0.5"
+          max="2.0"
+          step="0.1"
+          value={stdDev}
+          onChange={(e) => setStdDev(Number(e.target.value))}
+          className="h-2 w-full cursor-pointer accent-[#0009F2]"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        <span className="flex justify-between font-mono text-[11px] uppercase text-[var(--vi-ink,#000000)]">
+          <span>Samples (N)</span>
+          <span className="tabular-nums">{sampleCount}</span>
+        </span>
+        <input
+          aria-label="Sample count"
+          type="range"
+          min="80"
+          max="500"
+          step="40"
+          value={sampleCount}
+          onChange={(e) => setSampleCount(Number(e.target.value))}
+          className="h-2 w-full cursor-pointer accent-[#0009F2]"
+        />
+      </label>
+
+      <div className="grid grid-cols-2 gap-2">
+        <BrutalistButton
+          variant="primary"
+          onClick={handleResample}
+          className="w-full px-3 py-2.5"
+        >
+          Resample
+        </BrutalistButton>
+        <BrutalistButton
+          variant="secondary"
+          onClick={handleReset}
+          className="w-full px-3 py-2.5"
+        >
+          Reset
+        </BrutalistButton>
+      </div>
+    </div>
+  );
+
+  const xTicks = [-4, -2, 0, 2, 4];
+
+  const visualization = (
+    <svg
+      viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+      className="h-[260px] w-full sm:h-[340px]"
+      role="img"
+      aria-label="Box-Muller Gaussian sample histogram and analytical normal PDF curve"
+    >
+      <line
+        x1={PAD_L}
+        y1={PAD_T + PLOT_H}
+        x2={SVG_W - PAD_R}
+        y2={PAD_T + PLOT_H}
+        stroke="var(--vi-outline, #9C9390)"
+        strokeWidth="1"
+      />
+      <line
+        x1={PAD_L}
+        y1={PAD_T}
+        x2={PAD_L}
+        y2={PAD_T + PLOT_H}
+        stroke="var(--vi-outline, #9C9390)"
+        strokeWidth="1"
+      />
+
+      {xTicks.map((t) => (
+        <g key={t}>
+          <line
+            x1={xToSvg(t)}
+            y1={PAD_T}
+            x2={xToSvg(t)}
+            y2={PAD_T + PLOT_H}
+            stroke="var(--vi-outline-variant, #BEB9BC)"
+            strokeOpacity="0.35"
+            strokeWidth="1"
+          />
+          <text
+            x={xToSvg(t)}
+            y={PAD_T + PLOT_H + 18}
+            textAnchor="middle"
+            className="fill-[var(--vi-ink-variant,#4A4644)] font-mono text-[10px]"
+          >
+            {t}
+          </text>
+        </g>
+      ))}
+
+      {bins.map((bin, idx) => {
+        const x1 = xToSvg(bin.start);
+        const x2 = xToSvg(bin.end);
+        const barW = Math.max(2, x2 - x1 - 3);
+        const barH = (bin.density / maxDensity) * PLOT_H;
+        const y = PAD_T + PLOT_H - barH;
+        return (
+          <rect
+            key={idx}
+            x={x1 + 1.5}
+            y={y}
+            width={barW}
+            height={barH}
+            fill="var(--vi-ink, #000000)"
+            fillOpacity="0.18"
+            stroke="var(--vi-outline, #9C9390)"
+            strokeWidth="1"
+            style={{
+              transition: reducedMotion
+                ? 'none'
+                : 'height 240ms cubic-bezier(0.2, 0, 0, 1), y 240ms cubic-bezier(0.2, 0, 0, 1)',
+            }}
+          />
+        );
+      })}
+
+      <path
+        d={pdfPath}
+        fill="none"
+        stroke="var(--vi-accent, #0009F2)"
+        strokeWidth="2.5"
+        style={{
+          transition: reducedMotion
+            ? 'none'
+            : 'd 240ms cubic-bezier(0.2, 0, 0, 1)',
+        }}
+      />
+    </svg>
+  );
 
   return (
-    <div ref={containerRef}>
-      <DisciplineExperimentFrame
-        discipline={discipline}
-        controls={
-          <>
-            <ExperimentControlButton
-              variant="primary"
-              onClick={() => setSeed((prev) => prev + 29)}
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{discipline.actionLabel?.trim() || 'Generate Data'}</span>
-            </ExperimentControlButton>
-
-            <ExperimentResetButton
-              onReset={() => setSeed(DEFAULT_STATS_CONFIG.seed)}
-            />
-          </>
-        }
-        visualization={
-          <div className="overflow-hidden rounded-sm border border-border bg-bg">
-            <svg
-              role="img"
-              aria-label="Gaussian sample histogram with sample mean, median, and Normal curve"
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-              className="block h-auto w-full select-none"
-            >
-              <line
-                x1={PAD_L}
-                y1={SVG_H - PAD_B}
-                x2={SVG_W - PAD_R}
-                y2={SVG_H - PAD_B}
-                stroke="var(--color-border-strong)"
-                strokeWidth={1}
-              />
-
-              {[-4, -2, 0, 2, 4].map((tick) => (
-                <g key={tick}>
-                  <line
-                    x1={toSvgX(tick)}
-                    y1={SVG_H - PAD_B}
-                    x2={toSvgX(tick)}
-                    y2={SVG_H - PAD_B + 4}
-                    stroke="var(--color-border-strong)"
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={toSvgX(tick)}
-                    y={SVG_H - PAD_B + 15}
-                    textAnchor="middle"
-                    className="font-mono text-[9.5px]"
-                    fill="var(--color-text-muted)"
-                  >
-                    {tick}
-                  </text>
-                </g>
-              ))}
-
-              {bins.map((bin) => {
-                const x1 = toSvgX(bin.start) + 1.5;
-                const x2 = toSvgX(bin.end) - 1.5;
-                const barW = Math.max(2, x2 - x1);
-                const barY = toSvgY(bin.count);
-                const barH = Math.max(0, SVG_H - PAD_B - barY);
-
-                return (
-                  <rect
-                    key={bin.index}
-                    x={x1}
-                    y={barY}
-                    width={barW}
-                    height={barH}
-                    rx={1}
-                    fill="var(--color-accent)"
-                    fillOpacity={0.34}
-                    stroke="var(--color-accent)"
-                    strokeOpacity={0.75}
-                    strokeWidth={1}
-                    className={
-                      canAnimate ? 'transition-all duration-300 ease-out' : undefined
-                    }
-                  />
-                );
-              })}
-
-              <path
-                d={pdfPath}
-                fill="none"
-                stroke="var(--color-signal)"
-                strokeWidth={2}
-              />
-
-              <line
-                x1={toSvgX(stats.sampleMean)}
-                y1={PAD_T}
-                x2={toSvgX(stats.sampleMean)}
-                y2={SVG_H - PAD_B}
-                stroke="var(--color-signal)"
-                strokeWidth={1.5}
-                strokeDasharray="4 3"
-              />
-
-              <line
-                x1={toSvgX(stats.median)}
-                y1={PAD_T}
-                x2={toSvgX(stats.median)}
-                y2={SVG_H - PAD_B}
-                stroke="var(--color-violet)"
-                strokeWidth={1.5}
-                strokeDasharray="2 3"
-              />
-
-              <g className="font-mono text-[9px]" fill="var(--color-text-muted)">
-                <text x={PAD_L} y={14} fill="var(--color-signal)">
-                  ── PDF / Mean
-                </text>
-                <text x={PAD_L + 95} y={14} fill="var(--color-violet)">
-                  ┄ Median
-                </text>
-                <text x={SVG_W - PAD_R} y={14} textAnchor="end">
-                  N = {stats.count}
-                </text>
-              </g>
-            </svg>
-          </div>
-        }
-        readout={
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-text-muted">
-            <span>
-              Mean <strong className="text-signal">{stats.sampleMean.toFixed(3)}</strong>
-              {' · '}
-              SD <strong className="text-text-primary">{stats.sampleStdDev.toFixed(3)}</strong>
-            </span>
-            <span>
-              Median <strong className="text-violet">{stats.median.toFixed(3)}</strong>
-            </span>
-          </div>
-        }
-      />
-    </div>
+    <DisciplineExperimentFrame
+      discipline={discipline}
+      labTag="03 — DATA SCIENCE"
+      formula="f(x) = (1 / √(2πσ²)) · exp(−(x − μ)² / (2σ²))"
+      disclosure="Box-Muller normal sampling · Statistics computed from displayed array"
+      footerMeta={`${DEFAULT_STATS_CONFIG.binCount} BINS · N = ${sampleCount} · SEED ${seed}`}
+      controls={controls}
+      visualization={visualization}
+    />
   );
 }

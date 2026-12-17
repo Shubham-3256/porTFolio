@@ -1,85 +1,40 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BrutalistButton } from '@/components/ui/brutalist';
+import { useMotionPreference } from '@/hooks/useMotionPreference';
 import {
   createInitialLogisticState,
   DEFAULT_LOGISTIC_CONFIG,
+  evaluateLogisticModel,
   generateBinaryDataset,
   getDecisionBoundarySegment,
   LOGISTIC_DOMAIN,
   stepLogisticGradientDescent,
+  type DataPoint2D,
   type LogisticParams,
   type LogisticTrainingState,
 } from '@/lib/experiments/logisticRegression';
 import type { DisciplineItem } from '@/types/portfolio';
 import { DisciplineExperimentFrame } from './DisciplineExperimentFrame';
-import {
-  ExperimentControlButton,
-  ExperimentResetButton,
-} from './ExperimentControls';
 import { useExperimentActive } from './useExperimentActive';
 
-const SVG_W = 440;
-const SVG_H = 240;
-const PAD = 24;
+const SVG_W = 640;
+const SVG_H = 360;
+const PAD = 38;
+const PLOT_W = SVG_W - PAD * 2;
+const PLOT_H = SVG_H - PAD * 2;
 
 function toSvgX(x1: number): number {
-  const norm =
+  const ratio =
     (x1 - LOGISTIC_DOMAIN.min) / (LOGISTIC_DOMAIN.max - LOGISTIC_DOMAIN.min);
-  return PAD + norm * (SVG_W - PAD * 2);
+  return PAD + ratio * PLOT_W;
 }
 
 function toSvgY(x2: number): number {
-  const norm =
+  const ratio =
     (x2 - LOGISTIC_DOMAIN.min) / (LOGISTIC_DOMAIN.max - LOGISTIC_DOMAIN.min);
-  return SVG_H - PAD - norm * (SVG_H - PAD * 2);
-}
-
-function computeHalfPlanePolygons(params: LogisticParams): {
-  posPoly: string;
-  negPoly: string;
-} | null {
-  const seg = getDecisionBoundarySegment(params);
-  if (!seg) return null;
-
-  const corners: readonly [number, number][] = [
-    [LOGISTIC_DOMAIN.min, LOGISTIC_DOMAIN.max],
-    [LOGISTIC_DOMAIN.max, LOGISTIC_DOMAIN.max],
-    [LOGISTIC_DOMAIN.max, LOGISTIC_DOMAIN.min],
-    [LOGISTIC_DOMAIN.min, LOGISTIC_DOMAIN.min],
-  ];
-
-  const evalFn = (x1: number, x2: number) =>
-    params.w1 * x1 + params.w2 * x2 + params.bias;
-
-  const posPts: [number, number][] = [];
-  const negPts: [number, number][] = [];
-
-  for (const c of corners) {
-    if (evalFn(c[0], c[1]) >= 0) posPts.push(c);
-    else negPts.push(c);
-  }
-
-  const lineA: [number, number] = [seg.x1A, seg.x2A];
-  const lineB: [number, number] = [seg.x1B, seg.x2B];
-
-  const sortPolygon = (pts: [number, number][]) => {
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-    return [...pts]
-      .sort(
-        (a, b) =>
-          Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx),
-      )
-      .map(([px, py]) => `${toSvgX(px).toFixed(1)},${toSvgY(py).toFixed(1)}`)
-      .join(' ');
-  };
-
-  return {
-    posPoly: sortPolygon([...posPts, lineA, lineB]),
-    negPoly: sortPolygon([...negPts, lineA, lineB]),
-  };
+  return SVG_H - PAD - ratio * PLOT_H;
 }
 
 export function MachineLearningExperiment({
@@ -87,217 +42,311 @@ export function MachineLearningExperiment({
 }: {
   discipline: DisciplineItem;
 }) {
-  const { containerRef, canRunTimer, canAnimate } = useExperimentActive();
+  const reducedMotion = useMotionPreference();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isActive = useExperimentActive();
+
+  const [seed, setSeed] = useState<number>(DEFAULT_LOGISTIC_CONFIG.seed);
+  const [points, setPoints] = useState<DataPoint2D[]>(() =>
+    generateBinaryDataset({
+      seed: DEFAULT_LOGISTIC_CONFIG.seed,
+      samplesPerClass: DEFAULT_LOGISTIC_CONFIG.samplesPerClass,
+      separation: DEFAULT_LOGISTIC_CONFIG.separation,
+      noise: DEFAULT_LOGISTIC_CONFIG.noise,
+    }),
+  );
+  const [trainingState, setTrainingState] = useState<LogisticTrainingState>(() =>
+    createInitialLogisticState(points),
+  );
+  const [manualParams, setManualParams] = useState<LogisticParams | null>(null);
   const [isTraining, setIsTraining] = useState(false);
 
-  const points = useMemo(
-    () =>
-      generateBinaryDataset({
-        seed: DEFAULT_LOGISTIC_CONFIG.seed,
-        separation: DEFAULT_LOGISTIC_CONFIG.separation,
-        noise: DEFAULT_LOGISTIC_CONFIG.noise,
-        samplesPerClass: DEFAULT_LOGISTIC_CONFIG.samplesPerClass,
-      }),
-    [],
+  const activeParams = manualParams ?? trainingState.params;
+  const metrics = useMemo(
+    () => evaluateLogisticModel(activeParams, points),
+    [activeParams, points],
   );
-
-  const [state, setState] = useState<LogisticTrainingState>(() =>
-    createInitialLogisticState(points),
+  const boundary = useMemo(
+    () => getDecisionBoundarySegment(activeParams),
+    [activeParams],
   );
 
   useEffect(() => {
-    if (!isTraining || !canRunTimer) return;
-
-    const timer = window.setInterval(() => {
-      setState((prev) => {
-        if (prev.epoch >= 140) {
-          setIsTraining(false);
-          return prev;
-        }
-        return stepLogisticGradientDescent(
+    if (!isTraining || !isActive) return undefined;
+    if (reducedMotion) {
+      setTrainingState((prev) =>
+        stepLogisticGradientDescent(
           prev,
           points,
           DEFAULT_LOGISTIC_CONFIG.learningRate,
-          2,
-        );
-      });
-    }, 90);
-
-    return () => window.clearInterval(timer);
-  }, [isTraining, canRunTimer, points]);
-
-  const boundarySeg = useMemo(
-    () => getDecisionBoundarySegment(state.params),
-    [state.params],
-  );
-  const halfPlanes = useMemo(
-    () => computeHalfPlanePolygons(state.params),
-    [state.params],
-  );
-
-  const handleTrainToggle = () => {
-    if (!isTraining && state.epoch >= 140) {
-      setState(createInitialLogisticState(points));
+          40,
+        ),
+      );
+      setIsTraining(false);
+      return undefined;
     }
+
+    const id = window.setInterval(() => {
+      setTrainingState((prev) => {
+        const next = stepLogisticGradientDescent(
+          prev,
+          points,
+          DEFAULT_LOGISTIC_CONFIG.learningRate,
+          1,
+        );
+        if (next.epoch >= 80) {
+          setIsTraining(false);
+        }
+        return next;
+      });
+    }, 55);
+
+    return () => window.clearInterval(id);
+  }, [isTraining, isActive, reducedMotion, points]);
+
+  const handleTrain = () => {
+    setManualParams(null);
     setIsTraining((prev) => !prev);
+  };
+
+  const handleResample = () => {
+    setIsTraining(false);
+    setManualParams(null);
+    const nextSeed = seed + 17;
+    const nextPoints = generateBinaryDataset({
+      seed: nextSeed,
+      samplesPerClass: DEFAULT_LOGISTIC_CONFIG.samplesPerClass,
+      separation: DEFAULT_LOGISTIC_CONFIG.separation,
+      noise: DEFAULT_LOGISTIC_CONFIG.noise,
+    });
+    setSeed(nextSeed);
+    setPoints(nextPoints);
+    setTrainingState(createInitialLogisticState(nextPoints));
   };
 
   const handleReset = () => {
     setIsTraining(false);
-    setState(createInitialLogisticState(points));
+    setManualParams(null);
+    const baseSeed = DEFAULT_LOGISTIC_CONFIG.seed;
+    const basePoints = generateBinaryDataset({
+      seed: baseSeed,
+      samplesPerClass: DEFAULT_LOGISTIC_CONFIG.samplesPerClass,
+      separation: DEFAULT_LOGISTIC_CONFIG.separation,
+      noise: DEFAULT_LOGISTIC_CONFIG.noise,
+    });
+    setSeed(baseSeed);
+    setPoints(basePoints);
+    setTrainingState(createInitialLogisticState(basePoints));
   };
 
-  return (
-    <div ref={containerRef}>
-      <DisciplineExperimentFrame
-        discipline={discipline}
-        controls={
-          <>
-            <ExperimentControlButton variant="primary" onClick={handleTrainToggle}>
-              {isTraining ? (
-                <>
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{discipline.actionLabel?.trim() || 'Train Model'}</span>
-                </>
-              )}
-            </ExperimentControlButton>
+  const gridTicks = [-2, -1, 0, 1, 2];
 
-            <ExperimentResetButton onReset={handleReset} />
-          </>
-        }
-        visualization={
-          <div className="overflow-hidden rounded-sm border border-border bg-bg">
-            <svg
-              role="img"
-              aria-label="2D binary classification scatterplot with trained logistic regression decision boundary"
-              viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-              className="block h-auto w-full select-none"
-            >
-              {halfPlanes && (
-                <>
-                  <polygon
-                    points={halfPlanes.negPoly}
-                    fill="var(--color-signal)"
-                    fillOpacity={0.07}
-                  />
-                  <polygon
-                    points={halfPlanes.posPoly}
-                    fill="var(--color-violet)"
-                    fillOpacity={0.07}
-                  />
-                </>
-              )}
+  const controls = (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 border-b border-[var(--vi-outline-variant,#BEB9BC)] pb-3">
+        <div>
+          <span className="block font-mono text-[10.5px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            Accuracy
+          </span>
+          <span
+            data-testid="ml-accuracy-readout"
+            className="font-display text-2xl font-medium text-[var(--vi-accent,#0009F2)] tabular-nums"
+          >
+            {(metrics.accuracy * 100).toFixed(1)}%
+          </span>
+        </div>
+        <div>
+          <span className="block font-mono text-[10.5px] uppercase text-[var(--vi-ink-variant,#4A4644)]">
+            BCE Loss · Epoch {trainingState.epoch}
+          </span>
+          <span className="font-display text-2xl font-medium text-[var(--vi-ink,#000000)] tabular-nums">
+            {metrics.loss.toFixed(3)}
+          </span>
+        </div>
+      </div>
 
-              <rect
-                x={PAD}
-                y={PAD}
-                width={SVG_W - PAD * 2}
-                height={SVG_H - PAD * 2}
-                fill="none"
-                stroke="var(--color-border)"
-                strokeWidth={1}
-              />
+      <label className="flex flex-col gap-1.5">
+        <span className="flex justify-between font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--vi-ink,#000000)]">
+          <span>Weight w₁</span>
+          <span className="tabular-nums">{activeParams.w1.toFixed(2)}</span>
+        </span>
+        <input
+          aria-label="Weight w1"
+          type="range"
+          min="-3"
+          max="3"
+          step="0.1"
+          value={Number(activeParams.w1.toFixed(2))}
+          onChange={(e) => {
+            setIsTraining(false);
+            setManualParams({
+              ...activeParams,
+              w1: Number(e.target.value),
+            });
+          }}
+          className="h-2 w-full cursor-pointer accent-[#0009F2]"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="flex justify-between font-mono text-[11px] uppercase tracking-[0.04em] text-[var(--vi-ink,#000000)]">
+          <span>Bias b</span>
+          <span className="tabular-nums">{activeParams.bias.toFixed(2)}</span>
+        </span>
+        <input
+          aria-label="Intercept bias"
+          type="range"
+          min="-2"
+          max="2"
+          step="0.1"
+          value={Number(activeParams.bias.toFixed(2))}
+          onChange={(e) => {
+            setIsTraining(false);
+            setManualParams({
+              ...activeParams,
+              bias: Number(e.target.value),
+            });
+          }}
+          className="h-2 w-full cursor-pointer accent-[#0009F2]"
+        />
+      </label>
+
+      <div className="grid grid-cols-2 gap-2">
+        <BrutalistButton
+          variant="primary"
+          onClick={handleTrain}
+          className="w-full px-3 py-2.5"
+        >
+          {isTraining ? 'Pause' : 'Train Model'}
+        </BrutalistButton>
+        <BrutalistButton
+          variant="secondary"
+          onClick={handleResample}
+          className="w-full px-3 py-2.5"
+        >
+          Resample
+        </BrutalistButton>
+      </div>
+      <BrutalistButton
+        variant="secondary"
+        onClick={handleReset}
+        className="w-full py-2"
+      >
+        Reset
+      </BrutalistButton>
+    </div>
+  );
+
+  const visualization = (
+    <div ref={containerRef} className="w-full">
+      <svg
+        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+        className="h-[260px] w-full sm:h-[340px]"
+        role="img"
+        aria-label="Logistic regression 2D scatter plot and computed decision boundary"
+      >
+        <rect
+          x={PAD}
+          y={PAD}
+          width={PLOT_W}
+          height={PLOT_H}
+          fill="none"
+          stroke="var(--vi-outline-variant, #BEB9BC)"
+          strokeWidth="1"
+        />
+
+        {gridTicks.map((tick) => {
+          const x = toSvgX(tick);
+          const y = toSvgY(tick);
+          return (
+            <g key={tick}>
               <line
-                x1={toSvgX(0)}
+                x1={x}
                 y1={PAD}
-                x2={toSvgX(0)}
+                x2={x}
                 y2={SVG_H - PAD}
-                stroke="var(--color-border)"
-                strokeWidth={1}
-                strokeDasharray="3 4"
+                stroke="var(--vi-outline-variant, #BEB9BC)"
+                strokeOpacity={tick === 0 ? 0.8 : 0.35}
+                strokeWidth={tick === 0 ? 1 : 0.75}
               />
               <line
                 x1={PAD}
-                y1={toSvgY(0)}
+                y1={y}
                 x2={SVG_W - PAD}
-                y2={toSvgY(0)}
-                stroke="var(--color-border)"
-                strokeWidth={1}
-                strokeDasharray="3 4"
+                y2={y}
+                stroke="var(--vi-outline-variant, #BEB9BC)"
+                strokeOpacity={tick === 0 ? 0.8 : 0.35}
+                strokeWidth={tick === 0 ? 1 : 0.75}
               />
+              <text
+                x={x}
+                y={SVG_H - PAD + 16}
+                textAnchor="middle"
+                className="fill-[var(--vi-ink-variant,#4A4644)] font-mono text-[10px]"
+              >
+                {tick}
+              </text>
+              <text
+                x={PAD - 10}
+                y={y + 3}
+                textAnchor="end"
+                className="fill-[var(--vi-ink-variant,#4A4644)] font-mono text-[10px]"
+              >
+                {tick}
+              </text>
+            </g>
+          );
+        })}
 
-              {points.map((pt) => {
-                const cx = toSvgX(pt.x1);
-                const cy = toSvgY(pt.x2);
-                return pt.label === 0 ? (
-                  <circle
-                    key={pt.id}
-                    cx={cx}
-                    cy={cy}
-                    r={3.8}
-                    fill="var(--color-signal)"
-                    fillOpacity={0.9}
-                  />
-                ) : (
-                  <rect
-                    key={pt.id}
-                    x={cx - 3.3}
-                    y={cy - 3.3}
-                    width={6.6}
-                    height={6.6}
-                    rx={1}
-                    fill="var(--color-violet)"
-                    fillOpacity={0.9}
-                  />
-                );
-              })}
+        {boundary && (
+          <line
+            x1={toSvgX(boundary.x1A)}
+            y1={toSvgY(boundary.x2A)}
+            x2={toSvgX(boundary.x1B)}
+            y2={toSvgY(boundary.x2B)}
+            stroke="var(--vi-accent, #0009F2)"
+            strokeWidth="2.5"
+            style={{
+              transition: reducedMotion
+                ? 'none'
+                : 'all 220ms cubic-bezier(0.2, 0, 0, 1)',
+            }}
+          />
+        )}
 
-              {boundarySeg && (
-                <line
-                  x1={toSvgX(boundarySeg.x1A)}
-                  y1={toSvgY(boundarySeg.x2A)}
-                  x2={toSvgX(boundarySeg.x1B)}
-                  y2={toSvgY(boundarySeg.x2B)}
-                  stroke="var(--color-accent)"
-                  strokeWidth={2}
-                  className={
-                    canAnimate ? 'transition-all duration-150 ease-out' : undefined
-                  }
-                />
-              )}
-
-              <g className="font-mono text-[9px]" fill="var(--color-text-muted)">
-                <circle cx={PAD + 10} cy={13} r={3} fill="var(--color-signal)" />
-                <text x={PAD + 17} y={16}>
-                  Class 0
-                </text>
-                <rect
-                  x={PAD + 68}
-                  y={10}
-                  width={6}
-                  height={6}
-                  rx={1}
-                  fill="var(--color-violet)"
-                />
-                <text x={PAD + 78} y={16}>
-                  Class 1
-                </text>
-                <text x={SVG_W - PAD} y={16} textAnchor="end">
-                  σ(w·x + b) = 0.5
-                </text>
-              </g>
-            </svg>
-          </div>
-        }
-        readout={
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-text-muted">
-            <span>Epoch {state.epoch}</span>
-            <span>
-              Accuracy{' '}
-              <strong className="text-signal">
-                {(state.accuracy * 100).toFixed(1)}%
-              </strong>
-              {' · '}
-              Loss <strong className="text-text-primary">{state.loss.toFixed(4)}</strong>
-            </span>
-          </div>
-        }
-      />
+        {points.map((pt, i) => {
+          const cx = toSvgX(pt.x1);
+          const cy = toSvgY(pt.x2);
+          const isClassOne = pt.label === 1;
+          return (
+            <rect
+              key={`${seed}-${i}`}
+              x={cx - 4}
+              y={cy - 4}
+              width="8"
+              height="8"
+              fill={
+                isClassOne
+                  ? 'var(--vi-accent, #0009F2)'
+                  : 'var(--vi-ink, #000000)'
+              }
+              fillOpacity={isClassOne ? 0.92 : 0.82}
+            />
+          );
+        })}
+      </svg>
     </div>
+  );
+
+  return (
+    <DisciplineExperimentFrame
+      discipline={discipline}
+      labTag="01 — MACHINE LEARNING"
+      formula="ŷ = σ(w₁x₁ + w₂x₂ + b) · L = −[y log ŷ + (1−y) log(1−ŷ)]"
+      disclosure="Synthetic Gaussian 2D dataset · Real gradient descent"
+      footerMeta={`N = ${points.length} SAMPLES · SEED ${seed}`}
+      controls={controls}
+      visualization={visualization}
+    />
   );
 }
