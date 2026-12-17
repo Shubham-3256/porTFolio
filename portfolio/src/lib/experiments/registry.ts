@@ -28,7 +28,7 @@ const KNOWN_META: Record<DisciplineExperimentKey, DisciplineExperimentMeta> = {
     demonstrates:
       'Propagates an 8-dimensional input vector through the shared 8 → 14 → 18 → 14 → 4 Neural Engine architecture (ReLU hidden layers + Softmax output head).',
     disclosure:
-      'Reuses deterministic seeded weights from @neural-engine (Untrained Demonstration Model).',
+      'Reuses deterministic seeded weights from local MLP core (Untrained Demonstration Model).',
   },
   'data-science': {
     key: 'data-science',

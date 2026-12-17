@@ -95,7 +95,7 @@ export async function runPhase07_2Tests(): Promise<{
   const probSum = dlSnapshot.outputProbabilities.reduce((s, v) => s + v, 0);
   assert.ok(Math.abs(probSum - 1) < 1e-9);
   assert.ok(dlSnapshot.highlightedEdges.length > 0);
-  checks.push('Deep Learning @neural-engine forward pass adapter');
+  checks.push('Deep Learning local MLP forward pass adapter');
 
   // 6. Canonical registry mapping & custom admin fallback resolution
   assert.equal(

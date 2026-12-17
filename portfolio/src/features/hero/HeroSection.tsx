@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
-import {
-  NeuralHero,
-  type NeuralHeroStatus,
-} from './NeuralHero';
 import { SITE_CONFIG } from '@/config/site.config';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import type { ProfileContent, SiteSettings } from '@/types/portfolio';
 import { HeroContent } from './HeroContent';
+import { HeroSculpturePreview } from './HeroSculpturePreview';
 
 interface HeroSectionProps {
   profile?: ProfileContent;
@@ -26,13 +23,7 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollProgressRef = useRef(0);
 
-  const [isInView, setIsInView] = useState(true);
   const [isFinePointer, setIsFinePointer] = useState(true);
-  const [neuralStatus, setNeuralStatus] =
-    useState<NeuralHeroStatus>('initializing');
-  const [activeNeuronLabel, setActiveNeuronLabel] = useState<string | null>(
-    null,
-  );
 
   const neuralModelSummary =
     settings?.neuralModelSummary || SITE_CONFIG.neuralModelSummary;
@@ -45,21 +36,6 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  // Pause continuous 3D loop whenever hero scrolls completely outside viewport
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsInView(entry.isIntersecting);
-      },
-      { threshold: 0.01 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
   }, []);
 
   // Pointer parallax + scroll transformation driven strictly via refs & CSS custom properties
@@ -138,15 +114,6 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
     };
   }, [isFinePointer, reducedMotion]);
 
-  const interactionCue =
-    neuralStatus !== 'ready'
-      ? null
-      : isFinePointer
-        ? reducedMotion
-          ? 'Hover nodes to inspect'
-          : 'Hover nodes to inspect · Drag to orbit'
-        : 'Tap nodes to inspect';
-
   return (
     <section
       id="top"
@@ -217,25 +184,15 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
           </div>
         </div>
 
-        {/* Single NeuralHero instance: stacked closely beneath CTAs on mobile/tablet, full-bleed stage at lg+ */}
         <div
-          className="pointer-events-auto mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:max-w-none lg:px-0 lg:absolute lg:inset-0 lg:z-[1]"
+          className="pointer-events-auto mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:max-w-none lg:px-6 lg:my-auto"
           style={{
             transform:
               'translate3d(0, calc(var(--hero-scroll, 0) * 22px), 0) scale(calc(1 - var(--hero-scroll, 0) * 0.032))',
             opacity: 'calc(1 - var(--hero-scroll, 0) * 0.45)',
           }}
         >
-          <NeuralHero
-            className="h-[210px] min-[375px]:h-[270px] sm:h-[340px] md:h-[400px] lg:h-full"
-            pointerRef={pointerRef}
-            scrollProgressRef={scrollProgressRef}
-            isInView={isInView}
-            isFinePointer={isFinePointer}
-            reducedMotion={reducedMotion}
-            onActiveNeuronChange={setActiveNeuronLabel}
-            onStatusChange={setNeuralStatus}
-          />
+          <HeroSculpturePreview className="h-[240px] min-[375px]:h-[290px] sm:h-[360px] md:h-[420px] lg:ml-auto lg:h-[460px] lg:w-[54%]" />
         </div>
       </div>
 
@@ -251,26 +208,12 @@ export function HeroSection({ profile, settings, expertiseHref }: HeroSectionPro
                 className="inline-block h-1.5 w-1.5 rounded-full bg-signal"
                 aria-hidden="true"
               />
-              <span>Live Neural Model</span>
+              <span>Architecture Ready</span>
             </span>
             <span aria-hidden="true" className="hidden sm:inline">
               ·
             </span>
             <span className="w-full sm:w-auto">{neuralModelSummary}</span>
-            {activeNeuronLabel ? (
-              <>
-                <span aria-hidden="true" className="hidden sm:inline">
-                  ·
-                </span>
-                <span className="hidden sm:inline text-accent">
-                  Inspecting {activeNeuronLabel}
-                </span>
-              </>
-            ) : interactionCue ? (
-              <span className="hidden md:inline text-text-muted/80">
-                · {interactionCue}
-              </span>
-            ) : null}
           </div>
 
           <a

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import {
+  BRUTALIST_COLORS,
+  BRUTALIST_MOTION,
+  BRUTALIST_RADII,
+} from '@/config/brutalist-theme.config';
+import {
   buildMotionTransition,
   calculateDocumentScrollProgress,
   getStaggerDelaySeconds,
@@ -49,6 +54,18 @@ export async function runPhase07_5Tests(): Promise<{
   assert.equal(calculateDocumentScrollProgress(550, 2000, 900), 0.5);
   assert.equal(calculateDocumentScrollProgress(5000, 2000, 900), 1);
   checks.push('Document scroll progress normalization and clamping');
+
+  // 5. Phase 02 architectural brutalism token & motion contracts
+  assert.equal(BRUTALIST_COLORS.light.background, '#EEECE9');
+  assert.equal(BRUTALIST_COLORS.light.onBackground, '#000000');
+  assert.equal(BRUTALIST_COLORS.electricBlue, '#0009F2');
+  assert.equal(BRUTALIST_COLORS.concreteGrey, '#BEB9BC');
+  assert.equal(BRUTALIST_COLORS.dark.background, '#111111');
+  assert.equal(BRUTALIST_RADII.none, '0px');
+  assert.equal(BRUTALIST_MOTION.stateChange.durationMs, 120);
+  assert.equal(BRUTALIST_MOTION.gridReveal.durationMs, 420);
+  assert.equal(BRUTALIST_MOTION.imageReveal.durationMs, 600);
+  checks.push('Architectural brutalism palette, zero-radius & motion tokens');
 
   return { passed: checks.length, checks };
 }

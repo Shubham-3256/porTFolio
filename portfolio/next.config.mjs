@@ -1,8 +1,3 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
 const isDev = process.env.NODE_ENV !== 'production';
 
 const CONTENT_SECURITY_POLICY = [
@@ -37,9 +32,6 @@ const nextConfig = {
       { protocol: 'https', hostname: '**.supabase.co' },
     ],
   },
-  experimental: {
-    externalDir: true,
-  },
   async headers() {
     const securityHeaders = [
       { key: 'Content-Security-Policy', value: CONTENT_SECURITY_POLICY },
@@ -66,28 +58,6 @@ const nextConfig = {
         headers: securityHeaders,
       },
     ];
-  },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      // Fallback to portfolio/node_modules for external ../neural-engine files on the client
-      config.resolve.modules = [
-        path.resolve(__dirname, 'node_modules'),
-        ...(config.resolve.modules || ['node_modules']),
-      ];
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        three: path.resolve(__dirname, 'node_modules/three'),
-        '@react-three/fiber': path.resolve(
-          __dirname,
-          'node_modules/@react-three/fiber',
-        ),
-        '@react-three/drei': path.resolve(
-          __dirname,
-          'node_modules/@react-three/drei',
-        ),
-      };
-    }
-    return config;
   },
 };
 

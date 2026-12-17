@@ -1,4 +1,4 @@
-import { softmax } from '@neural-engine/engine/model/activations';
+import { softmax } from './neuralCore';
 import { clamp } from './seededRandom';
 
 export interface AttentionExample {

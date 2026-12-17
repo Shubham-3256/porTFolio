@@ -1,0 +1,94 @@
+/*
+ * Visible Intelligence — Architectural Brutalism Scoped Token & Motion Styles
+ * Strictly scoped to [data-design-system="brutalist"] so legacy production pages
+ * remain visually untouched during Phase 02 foundation preparation.
+ */
+
+[data-design-system="brutalist"] {
+  --vi-bg: #eeece9;
+  --vi-surface: #eeece9;
+  --vi-surface-low: #e6e3df;
+  --vi-surface-container: #dcd8d4;
+  --vi-surface-high: #beb9bc;
+  --vi-ink: #000000;
+  --vi-ink-variant: #4a4644;
+  --vi-accent: #0009f2;
+  --vi-on-accent: #ffffff;
+  --vi-accent-container: #e0e0ff;
+  --vi-on-accent-container: #0005aa;
+  --vi-outline: #9c9390;
+  --vi-outline-variant: #beb9bc;
+  --vi-error: #ba1a1a;
+  --vi-on-error: #ffffff;
+
+  background-color: var(--vi-bg);
+  color: var(--vi-ink);
+  transition: background-color 300ms cubic-bezier(0.2, 0, 0, 1),
+    color 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark [data-design-system="brutalist"],
+[data-design-system="brutalist"].dark {
+  --vi-bg: #111111;
+  --vi-surface: #111111;
+  --vi-surface-low: #1a1a1a;
+  --vi-surface-container: #222222;
+  --vi-surface-high: #2e2e2e;
+  --vi-ink: #eeece9;
+  --vi-ink-variant: #beb9bc;
+  --vi-accent: #bec2ff;
+  --vi-accent-interactive: #5964ff;
+  --vi-on-accent: #0005aa;
+  --vi-accent-container: #0009f2;
+  --vi-on-accent-container: #e0e0ff;
+  --vi-outline: #76716e;
+  --vi-outline-variant: #383635;
+  --vi-error: #ffb4ab;
+  --vi-on-error: #690005;
+}
+
+.vi-arrow-link .vi-arrow-glyph {
+  display: inline-block;
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.vi-arrow-link:hover .vi-arrow-glyph,
+.vi-arrow-link:focus-visible .vi-arrow-glyph {
+  transform: translate(2px, -2px);
+}
+
+.vi-nav-link {
+  position: relative;
+}
+
+.vi-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: var(--vi-accent, #0009f2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.vi-nav-link:hover::after,
+.vi-nav-link:focus-visible::after,
+.vi-nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-design-system="brutalist"],
+  .vi-arrow-link .vi-arrow-glyph,
+  .vi-nav-link::after {
+    transition: none !important;
+  }
+
+  .vi-arrow-link:hover .vi-arrow-glyph,
+  .vi-arrow-link:focus-visible .vi-arrow-glyph {
+    transform: none;
+  }
+}

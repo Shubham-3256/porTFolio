@@ -24,9 +24,6 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "@neural-engine/*": [
-        "../neural-engine/src/*"
       ]
     },
     "target": "ES2017"

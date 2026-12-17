@@ -10,7 +10,6 @@ const ts = require('typescript');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const portfolioRoot = path.resolve(__dirname, '..');
-const neuralRoot = path.resolve(portfolioRoot, '..', 'neural-engine');
 const outRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vi-portfolio-tests-'));
 
 function walkTsFiles(dir) {
@@ -49,16 +48,11 @@ function transpileTree(rootDir, subDirs, outPrefix) {
 }
 
 transpileTree(portfolioRoot, ['src/lib', 'src/content', 'src/config', 'src/types', 'tests/unit'], 'portfolio');
-transpileTree(neuralRoot, ['src/engine', 'src/config'], 'neural-engine');
 
 const origResolveFilename = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, isMain, options) {
   if (request.startsWith('@/')) {
     const mapped = path.join(outRoot, 'portfolio/src', request.slice(2));
-    return origResolveFilename.call(this, mapped, parent, isMain, options);
-  }
-  if (request.startsWith('@neural-engine/')) {
-    const mapped = path.join(outRoot, 'neural-engine/src', request.slice('@neural-engine/'.length));
     return origResolveFilename.call(this, mapped, parent, isMain, options);
   }
   if (!request.startsWith('.') && !path.isAbsolute(request) && !request.startsWith('node:')) {

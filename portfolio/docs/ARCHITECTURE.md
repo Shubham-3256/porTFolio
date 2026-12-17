@@ -2,9 +2,7 @@
 
 ## Workspace Layout
 
-The repository (`D:\PORTFOLIO`) contains two workspaces:
-- `portfolio/` — Next.js 15.5 App Router web application (public portfolio, admin console, API routes, Supabase integration).
-- `neural-engine/` — Standalone 3D neural network engine (`@neural-engine/*`), imported via `experimental.externalDir` in `next.config.mjs` and linked during Vercel builds by `scripts/link-neural-deps.mjs`.
+The application lives inside `portfolio/` (Next.js 15.5 App Router web application, public portfolio, admin console, API routes, and Supabase integration). All computational expertise math modules are self-contained inside `portfolio/src/lib/experiments/`.
 
 ## `portfolio/src/` Structure
 
@@ -24,6 +22,6 @@ The repository (`D:\PORTFOLIO`) contains two workspaces:
 
 1. **Public SSR / ISR (`src/app/page.tsx`)**: Fetches published data via `getPublicPortfolioBundle()` (`src/lib/services/public-content.ts`) with `revalidate = 3600` and an explicit static fallback when Supabase is unconfigured.
 2. **Admin Mutations (`/api/admin/*`)**: Verify single-owner authentication via `assertOwnerApiSession()`, validate payloads with Zod (`src/lib/validation/schemas.ts`), mutate via `service_role` Supabase client, and trigger `revalidatePublicPortfolio()`.
-3. **Neural Engine Isolation**:
-   - **Computational layer** (`@neural-engine/engine/*`, `@neural-engine/config/*`, `src/lib/experiments/deepLearningAdapter.ts`, `attention.ts`): Pure TypeScript math, topology, and forward propagation used by both the hero and the Deep Learning expertise lab.
-   - **Presentation layer** (`src/features/hero/*`): Isolated Three.js rendering, camera rig, and hero layout so the visual layer can be replaced independently of backend services or math engines.
+3. **Computational vs. Presentation Isolation**:
+   - **Computational layer** (`src/lib/experiments/neuralCore.ts`, `deepLearningAdapter.ts`, `attention.ts`, `logisticRegression.ts`, `statistics.ts`): Pure TypeScript math, topology, and forward propagation with zero Three.js dependencies.
+   - **Presentation layer** (`src/features/hero/*`, `src/components/ui/brutalist/*`, `src/components/motion/*`): Isolated visual layer ready for the architectural-brutalist redesign and Three.js modular sculpture.

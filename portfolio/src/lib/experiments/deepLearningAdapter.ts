@@ -1,10 +1,13 @@
-import { MODEL_CONFIG } from '@neural-engine/config/model.config';
-import { NETWORK_CONFIG } from '@neural-engine/config/network.config';
-import { runForwardPass } from '@neural-engine/engine/model/forwardPropagation';
-import { createNeuralModel } from '@neural-engine/engine/model/neuralModel';
-import { buildNetworkTopology } from '@neural-engine/engine/topology';
-import type { ForwardPassTrace, NeuralModel } from '@neural-engine/engine/model/model.types';
-import type { NetworkTopology } from '@neural-engine/engine/types';
+import {
+  buildNetworkTopology,
+  createNeuralModel,
+  MODEL_CONFIG,
+  NETWORK_CONFIG,
+  runForwardPass,
+  type ForwardPassTrace,
+  type NetworkTopology,
+  type NeuralModel,
+} from './neuralCore';
 import { clamp } from './seededRandom';
 
 export interface NeuralLabLayerSummary {

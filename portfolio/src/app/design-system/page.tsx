@@ -9,7 +9,7 @@ import {
   TextLink,
   ThemeToggle,
 } from '@/components/ui';
-import { NeuralExperienceCanvas } from '@/features/hero';
+import { HeroSculpturePreview } from '@/features/hero';
 import { SITE_CONFIG } from '@/config/site.config';
 
 const COLOR_SWATCHES = [
@@ -64,7 +64,7 @@ export default function DesignSystemPreviewPage() {
             className="mb-6"
           />
           <div className="h-[400px] sm:h-[460px] md:h-[520px]">
-            <NeuralExperienceCanvas height="100%" />
+            <HeroSculpturePreview className="h-full w-full" />
           </div>
         </Section>
 
