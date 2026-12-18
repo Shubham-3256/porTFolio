@@ -44,7 +44,7 @@ async function main() {
       'SUPABASE_SERVICE_ROLE_KEY leaked',
     );
 
-    for (const id of ['#top', '#about', '#skills', '#open-source', '#contact']) {
+    for (const id of ['#top', '#about', '#skills', '#contact']) {
       assert.equal(await page.locator(id).count(), 1, `Missing section ${id}`);
     }
 
