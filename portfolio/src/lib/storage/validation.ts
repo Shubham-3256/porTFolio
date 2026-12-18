@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { MediaCategory } from '@/types/portfolio';
 
 export const MAX_IMAGE_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
+export const MAX_CERTIFICATE_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_PDF_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
 
 export const ALLOWED_IMAGE_MIMES = new Set([
@@ -132,13 +133,21 @@ export function validateUploadedFile(input: {
     };
   }
 
-  const maxBytes = isAllowedPdf ? MAX_PDF_UPLOAD_BYTES : MAX_IMAGE_UPLOAD_BYTES;
+  const maxBytes =
+    category === 'certificate'
+      ? MAX_CERTIFICATE_UPLOAD_BYTES
+      : isAllowedPdf
+        ? MAX_PDF_UPLOAD_BYTES
+        : MAX_IMAGE_UPLOAD_BYTES;
   if (bytes.byteLength > maxBytes) {
     return {
       valid: false,
-      error: isAllowedPdf
-        ? 'PDF exceeds the 15 MB size limit.'
-        : 'Image exceeds the 8 MB size limit.',
+      error:
+        category === 'certificate'
+          ? 'Certificate file exceeds the 10 MB size limit.'
+          : isAllowedPdf
+            ? 'PDF exceeds the 15 MB size limit.'
+            : 'Image exceeds the 8 MB size limit.',
     };
   }
 

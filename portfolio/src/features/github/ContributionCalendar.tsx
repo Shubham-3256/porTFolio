@@ -10,10 +10,10 @@ interface ContributionCalendarProps {
 
 const LEVEL_COLOR_CLASS: Record<ContributionDay['level'], string> = {
   0: 'text-[var(--vi-outline-variant)]',
-  1: 'text-[var(--vi-accent)]',
-  2: 'text-[var(--vi-accent)]',
-  3: 'text-[var(--vi-accent)]',
-  4: 'text-[var(--vi-accent)]',
+  1: 'text-[var(--vi-accent-graphic,#0009F2)]',
+  2: 'text-[var(--vi-accent-graphic,#0009F2)]',
+  3: 'text-[var(--vi-accent-graphic,#0009F2)]',
+  4: 'text-[var(--vi-accent-graphic,#0009F2)]',
 };
 
 const LEVEL_OPACITY: Record<ContributionDay['level'], number> = {

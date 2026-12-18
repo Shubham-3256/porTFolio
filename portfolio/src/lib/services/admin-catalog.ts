@@ -201,10 +201,13 @@ export async function upsertAdminCertification(
   const payload = {
     slug: input.slug,
     title: input.title,
-    issuer: input.issuer,
-    issue_date: input.date,
+    issuer: input.issuer ?? '',
+    issue_date: input.date ?? '',
     credential_id: input.credentialId ?? '',
     credential_url: input.credentialUrl ?? '',
+    document_storage_path: input.documentStoragePath ?? '',
+    document_mime_type: input.documentMimeType ?? '',
+    document_public: Boolean(input.documentPublic),
     display_order: input.displayOrder,
     published: input.published,
   };

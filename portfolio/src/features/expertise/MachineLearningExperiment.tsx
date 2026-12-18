@@ -304,7 +304,7 @@ export function MachineLearningExperiment({
             y1={toSvgY(boundary.x2A)}
             x2={toSvgX(boundary.x1B)}
             y2={toSvgY(boundary.x2B)}
-            stroke="var(--vi-accent, #0009F2)"
+            stroke="var(--vi-accent-graphic, #0009F2)"
             strokeWidth="2.5"
             style={{
               transition: reducedMotion
@@ -327,7 +327,7 @@ export function MachineLearningExperiment({
               height="8"
               fill={
                 isClassOne
-                  ? 'var(--vi-accent, #0009F2)'
+                  ? 'var(--vi-accent-graphic, #0009F2)'
                   : 'var(--vi-ink, #000000)'
               }
               fillOpacity={isClassOne ? 0.92 : 0.82}

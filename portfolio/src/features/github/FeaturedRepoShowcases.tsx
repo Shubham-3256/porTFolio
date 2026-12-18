@@ -112,7 +112,7 @@ export function FeaturedRepoShowcases({
                   <DirectionalLink
                     href={safeLiveUrl}
                     external
-                    className="border border-[var(--vi-accent)] bg-[var(--vi-accent)] px-4 py-2.5 text-[#FFFFFF] hover:bg-[var(--vi-ink)] hover:border-[var(--vi-ink)]"
+                    className="border border-[var(--vi-accent-fill,#0009F2)] bg-[var(--vi-accent-fill,#0009F2)] px-4 py-2.5 text-[#FFFFFF] hover:bg-[var(--vi-ink)] hover:border-[var(--vi-ink)]"
                   >
                     Live Site
                   </DirectionalLink>

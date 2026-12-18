@@ -263,7 +263,7 @@ export function DataScienceExperiment({
       <path
         d={pdfPath}
         fill="none"
-        stroke="var(--vi-accent, #0009F2)"
+        stroke="var(--vi-accent-graphic, #0009F2)"
         strokeWidth="2.5"
         style={{
           transition: reducedMotion

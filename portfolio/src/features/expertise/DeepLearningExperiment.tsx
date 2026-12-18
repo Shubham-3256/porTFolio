@@ -206,7 +206,7 @@ export function DeepLearningExperiment({
                 </div>
                 <div className="mt-1.5 h-1.5 w-full bg-[var(--vi-surface-container,#DCD8D4)]">
                   <div
-                    className="h-full bg-[var(--vi-accent,#0009F2)] transition-all duration-[240ms]"
+                    className="h-full bg-[var(--vi-accent-graphic,#0009F2)] transition-all duration-[240ms]"
                     style={{ width: `${Math.round(prob * 100)}%` }}
                   />
                 </div>

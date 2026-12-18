@@ -136,6 +136,9 @@ export interface CertificationEntry {
   readonly credentialId?: string;
   readonly credentialUrl?: string;
   readonly imageUrl?: string;
+  readonly documentStoragePath?: string;
+  readonly documentMimeType?: string;
+  readonly documentPublic?: boolean;
   readonly displayOrder?: number;
   readonly published?: boolean;
 }

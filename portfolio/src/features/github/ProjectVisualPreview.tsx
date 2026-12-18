@@ -128,7 +128,7 @@ export function ProjectVisualPreview({ repository, index }: ProjectVisualPreview
       <div className="pointer-events-none absolute bottom-3 right-3 z-20 flex items-center gap-2 border border-[var(--vi-outline-variant)] bg-[var(--vi-surface)]/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--vi-ink-variant)] tabular-nums">
         <span
           className={cn(
-            'inline-block h-1.5 w-1.5 bg-[var(--vi-accent)]',
+            'inline-block h-1.5 w-1.5 bg-[var(--vi-accent-graphic,#0009F2)]',
             animate && 'animate-pulse',
           )}
         />
@@ -159,7 +159,7 @@ function FastDropSchematic({ animate }: { animate: boolean }) {
             y={y - 7}
             width="28"
             height="14"
-            fill="var(--vi-accent)"
+            fill="var(--vi-accent-graphic, #0009F2)"
             opacity={0.75 + idx * 0.06}
           >
             {animate && (
@@ -181,10 +181,10 @@ function MultiAgentSchematic({ animate }: { animate: boolean }) {
   return (
     <g>
       {/* Edges */}
-      <path d="M160 200 L280 120 L420 120 L510 200" fill="none" stroke="var(--vi-accent)" strokeWidth="2" />
+      <path d="M160 200 L280 120 L420 120 L510 200" fill="none" stroke="var(--vi-accent-graphic, #0009F2)" strokeWidth="2" />
       <path d="M160 200 L280 280 L420 280 L510 200" fill="none" stroke="var(--vi-outline-variant)" strokeWidth="1.5" />
       <line x1="280" y1="120" x2="280" y2="280" stroke="var(--vi-outline-variant)" strokeWidth="1.5" strokeDasharray="4 4" />
-      <line x1="420" y1="120" x2="420" y2="280" stroke="var(--vi-accent)" strokeWidth="1.5" />
+      <line x1="420" y1="120" x2="420" y2="280" stroke="var(--vi-accent-graphic, #0009F2)" strokeWidth="1.5" />
 
       {/* Nodes */}
       {[
@@ -201,8 +201,8 @@ function MultiAgentSchematic({ animate }: { animate: boolean }) {
             y={n.y}
             width="88"
             height="52"
-            fill={n.active ? 'var(--vi-accent)' : 'var(--vi-surface)'}
-            stroke={n.active ? 'var(--vi-accent)' : 'var(--vi-ink)'}
+            fill={n.active ? 'var(--vi-brand, #0009F2)' : 'var(--vi-surface)'}
+            stroke={n.active ? 'var(--vi-accent-graphic, #0009F2)' : 'var(--vi-ink)'}
             strokeWidth="1.5"
           />
           <text
@@ -216,7 +216,7 @@ function MultiAgentSchematic({ animate }: { animate: boolean }) {
             {n.label}
           </text>
           {animate && n.active && (
-            <rect x={n.x - 4} y={n.y - 4} width="96" height="60" fill="none" stroke="var(--vi-accent)" strokeWidth="1">
+            <rect x={n.x - 4} y={n.y - 4} width="96" height="60" fill="none" stroke="var(--vi-accent-graphic, #0009F2)" strokeWidth="1">
               <animate attributeName="opacity" values="0.9;0.1;0.9" dur={`${2 + i * 0.3}s`} repeatCount="indefinite" />
             </rect>
           )}
@@ -240,8 +240,8 @@ function EcoTrackSchematic({ animate }: { animate: boolean }) {
             y={310 - h}
             width="32"
             height={h}
-            fill={isSpike ? 'var(--vi-accent)' : 'var(--vi-surface)'}
-            stroke={isSpike ? 'var(--vi-accent)' : 'var(--vi-outline-variant)'}
+            fill={isSpike ? 'var(--vi-accent-graphic, #0009F2)' : 'var(--vi-surface)'}
+            stroke={isSpike ? 'var(--vi-accent-graphic, #0009F2)' : 'var(--vi-outline-variant)'}
             strokeWidth="1.5"
             opacity={isSpike ? 0.85 : 1}
           />
@@ -253,10 +253,10 @@ function EcoTrackSchematic({ animate }: { animate: boolean }) {
       <polyline
         points="106,220 156,180 206,200 256,135 306,100 356,155 406,115 456,190 506,165"
         fill="none"
-        stroke="var(--vi-accent)"
+        stroke="var(--vi-accent-graphic, #0009F2)"
         strokeWidth="2.5"
       />
-      <circle cx="306" cy="100" r="6" fill="var(--vi-accent)">
+      <circle cx="306" cy="100" r="6" fill="var(--vi-accent-graphic, #0009F2)">
         {animate && <animate attributeName="r" values="5;9;5" dur="2.2s" repeatCount="indefinite" />}
       </circle>
     </g>
@@ -277,7 +277,7 @@ function UavTrajectorySchematic({ animate }: { animate: boolean }) {
       <path
         d="M90 250 Q 220 110, 365 130 T 560 95"
         fill="none"
-        stroke="var(--vi-accent)"
+        stroke="var(--vi-accent-graphic, #0009F2)"
         strokeWidth="2.5"
       />
       {/* Ground truth dashed */}
@@ -288,7 +288,7 @@ function UavTrajectorySchematic({ animate }: { animate: boolean }) {
         strokeWidth="1.25"
         strokeDasharray="6 4"
       />
-      <rect x="357" y="122" width="16" height="16" fill="var(--vi-accent)">
+      <rect x="357" y="122" width="16" height="16" fill="var(--vi-accent-graphic, #0009F2)">
         {animate && <animate attributeName="opacity" values="1;0.45;1" dur="1.8s" repeatCount="indefinite" />}
       </rect>
     </g>
@@ -316,8 +316,8 @@ function NeuralBlockSchematic({ animate }: { animate: boolean }) {
               y={y}
               width="24"
               height="18"
-              fill={active ? 'var(--vi-accent)' : 'var(--vi-surface)'}
-              stroke={active ? 'var(--vi-accent)' : 'var(--vi-outline-variant)'}
+              fill={active ? 'var(--vi-accent-graphic, #0009F2)' : 'var(--vi-surface)'}
+              stroke={active ? 'var(--vi-accent-graphic, #0009F2)' : 'var(--vi-outline-variant)'}
               strokeWidth="1.2"
               opacity={active ? 0.85 : 1}
             >
@@ -347,16 +347,16 @@ function GenericRepoBlueprint({
         {repository.name.toUpperCase()}
       </text>
       <rect x="108" y="152" width="190" height="140" fill="var(--vi-surface-low)" stroke="var(--vi-outline-variant)" strokeWidth="1" />
-      <rect x="322" y="152" width="210" height="62" fill="var(--vi-accent)" opacity="0.9" />
+      <rect x="322" y="152" width="210" height="62" fill="var(--vi-brand, #0009F2)" opacity="0.95" />
       <text x="427" y="188" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontFamily="monospace">
         {(repository.language || 'REPOSITORY').toUpperCase()}
       </text>
       <rect x="322" y="230" width="210" height="62" fill="var(--vi-surface-low)" stroke="var(--vi-outline-variant)" strokeWidth="1" />
-      <line x1="128" y1="185" x2="278" y2="185" stroke="var(--vi-accent)" strokeWidth="2" />
+      <line x1="128" y1="185" x2="278" y2="185" stroke="var(--vi-accent-graphic, #0009F2)" strokeWidth="2" />
       <line x1="128" y1="215" x2="250" y2="215" stroke="var(--vi-ink)" strokeWidth="1.5" />
       <line x1="128" y1="245" x2="264" y2="245" stroke="var(--vi-outline-variant)" strokeWidth="1.5" />
       {animate && (
-        <rect x="128" y="268" width="40" height="6" fill="var(--vi-accent)">
+        <rect x="128" y="268" width="40" height="6" fill="var(--vi-accent-graphic, #0009F2)">
           <animate attributeName="width" values="40;140;40" dur="3s" repeatCount="indefinite" />
         </rect>
       )}

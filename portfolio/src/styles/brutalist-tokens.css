@@ -12,8 +12,12 @@
   --vi-surface-high: #beb9bc;
   --vi-ink: #000000;
   --vi-ink-variant: #4a4644;
+  --vi-brand: #0009f2;
   --vi-accent: #0009f2;
+  --vi-accent-graphic: #0009f2;
+  --vi-accent-fill: #0009f2;
   --vi-on-accent: #ffffff;
+  --vi-accent-interactive: #0009f2;
   --vi-accent-container: #e0e0ff;
   --vi-on-accent-container: #0005aa;
   --vi-outline: #9c9390;
@@ -50,11 +54,14 @@
   --vi-surface-high: #2e2e2e;
   --vi-ink: #eeece9;
   --vi-ink-variant: #beb9bc;
-  --vi-accent: #bec2ff;
-  --vi-accent-interactive: #5964ff;
-  --vi-on-accent: #0005aa;
+  --vi-brand: #0009f2;
+  --vi-accent: #6674ff;
+  --vi-accent-graphic: #4068ff;
+  --vi-accent-fill: #0009f2;
+  --vi-accent-interactive: #4068ff;
+  --vi-on-accent: #ffffff;
   --vi-accent-container: #0009f2;
-  --vi-on-accent-container: #e0e0ff;
+  --vi-on-accent-container: #ffffff;
   --vi-outline: #76716e;
   --vi-outline-variant: #383635;
   --vi-error: #ffb4ab;
@@ -66,10 +73,10 @@
   --color-text-primary: #eeece9;
   --color-text-secondary: #beb9bc;
   --color-text-muted: #beb9bc;
-  --color-accent: #bec2ff;
+  --color-accent: #6674ff;
   --color-accent-fill: #0009f2;
   --color-accent-foreground: #ffffff;
-  --color-signal: #bec2ff;
+  --color-signal: #4068ff;
   --color-border: #383635;
   --color-border-strong: #76716e;
 }

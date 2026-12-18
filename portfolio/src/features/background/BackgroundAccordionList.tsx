@@ -260,6 +260,18 @@ export function BackgroundAccordionList({
                   const safeUrl = resolvePublicSupportingAssetUrl(
                     cert.credentialUrl,
                   );
+                  const hasVisibleDocument = Boolean(
+                    cert.id && cert.documentStoragePath && cert.documentPublic,
+                  );
+                  const metaLine = [
+                    cert.issuer?.trim(),
+                    cert.credentialId?.trim()
+                      ? `ID: ${cert.credentialId.trim()}`
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+
                   return (
                     <div key={key} className="flex flex-col gap-1.5 py-3">
                       <div className="flex items-baseline justify-between gap-3">
@@ -272,14 +284,27 @@ export function BackgroundAccordionList({
                           </span>
                         )}
                       </div>
-                      <p className="font-body text-xs text-[var(--vi-ink-variant,#4A4644)]">
-                        {cert.issuer}
-                        {cert.credentialId ? ` · ID: ${cert.credentialId}` : ''}
-                      </p>
-                      {safeUrl && (
-                        <DirectionalLink href={safeUrl} external className="pt-0.5">
-                          Verify Credential
-                        </DirectionalLink>
+                      {metaLine && (
+                        <p className="font-body text-xs text-[var(--vi-ink-variant,#4A4644)]">
+                          {metaLine}
+                        </p>
+                      )}
+                      {(hasVisibleDocument || safeUrl) && (
+                        <div className="flex flex-wrap items-center gap-4 pt-0.5">
+                          {hasVisibleDocument && (
+                            <DirectionalLink
+                              href={`/api/certificates/${encodeURIComponent(cert.id)}`}
+                              external
+                            >
+                              View Certificate
+                            </DirectionalLink>
+                          )}
+                          {safeUrl && (
+                            <DirectionalLink href={safeUrl} external>
+                              Verify Credential
+                            </DirectionalLink>
+                          )}
+                        </div>
                       )}
                     </div>
                   );

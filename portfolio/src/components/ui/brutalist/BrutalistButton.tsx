@@ -6,7 +6,7 @@ export type BrutalistButtonVariant = 'primary' | 'secondary' | 'icon';
 
 const BUTTON_VARIANTS: Record<BrutalistButtonVariant, string> = {
   primary:
-    'bg-[var(--vi-accent,#0009F2)] text-[var(--vi-on-accent,#FFFFFF)] border border-[var(--vi-accent,#0009F2)] px-6 py-3.5 hover:bg-[var(--vi-ink,#000000)] hover:text-[var(--vi-surface,#EEECE9)] hover:border-[var(--vi-ink,#000000)]',
+    'bg-[var(--vi-accent-fill,#0009F2)] text-[var(--vi-on-accent,#FFFFFF)] border border-[var(--vi-accent-fill,#0009F2)] px-6 py-3.5 hover:bg-[var(--vi-ink,#000000)] hover:text-[var(--vi-surface,#EEECE9)] hover:border-[var(--vi-ink,#000000)]',
   secondary:
     'bg-transparent text-[var(--vi-ink,#000000)] border border-[var(--vi-ink,#000000)] px-6 py-3.5 hover:bg-[var(--vi-ink,#000000)] hover:text-[var(--vi-surface,#EEECE9)]',
   icon:

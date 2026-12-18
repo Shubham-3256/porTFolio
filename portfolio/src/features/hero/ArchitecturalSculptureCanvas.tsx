@@ -216,7 +216,7 @@ function SculptureCluster({
       <directionalLight
         position={[-3.5, 2.2, -2.5]}
         intensity={theme === 'dark' ? 0.55 : 0.4}
-        color={theme === 'dark' ? '#BEC2FF' : '#E0E0FF'}
+        color={theme === 'dark' ? '#4068FF' : '#E0E0FF'}
       />
       <pointLight
         position={[0, 0.04, 0.3]}

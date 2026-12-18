@@ -85,8 +85,9 @@ async function main() {
     securityAndCanonical: securityAndCanonical.runPhase076Tests(),
   };
 
-  // Run node:test suite for admin-synchronization
+  // Run node:test suites
   require(path.join(outRoot, 'portfolio/tests/unit/admin-synchronization.test.js'));
+  require(path.join(outRoot, 'portfolio/tests/unit/certifications-document.test.js'));
 
   console.log(JSON.stringify(results, null, 2));
 }

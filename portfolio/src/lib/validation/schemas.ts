@@ -252,10 +252,29 @@ export const certificationUpsertSchema = z.object({
   id: z.string().uuid().optional(),
   slug: slugSchema,
   title: z.string().trim().min(2).max(160),
-  issuer: z.string().trim().min(2).max(140),
-  date: z.string().trim().max(60).default(''),
+  issuer: z.string().trim().max(140).optional().default(''),
+  date: z.string().trim().max(60).optional().default(''),
   credentialId: z.string().trim().max(120).optional().default(''),
   credentialUrl: optionalHttpUrlSchema.optional().default(''),
+  documentStoragePath: z
+    .string()
+    .trim()
+    .max(400)
+    .refine(
+      (v) =>
+        v === '' ||
+        (!v.includes('..') &&
+          !v.startsWith('/') &&
+          /^[a-z0-9/_-]+\.(pdf|png|jpg|jpeg|webp)$/i.test(v)),
+      'Invalid certificate document storage path.',
+    )
+    .optional()
+    .default(''),
+  documentMimeType: z
+    .enum(['', 'application/pdf', 'image/png', 'image/jpeg', 'image/webp'])
+    .optional()
+    .default(''),
+  documentPublic: z.boolean().optional().default(false),
   displayOrder: z.number().int().min(0).default(0),
   published: z.boolean().default(true),
 });
