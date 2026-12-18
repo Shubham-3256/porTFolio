@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter_Tight, Source_Code_Pro } from 'next/font/google';
+import localFont from 'next/font/local';
 import { getCanonicalSiteUrl, SITE_CONFIG } from '@/config/site.config';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { getPublicSiteSettings } from '@/lib/services/public-content';
@@ -7,16 +7,16 @@ import { getDefaultStaticSiteSettings } from '@/lib/services/mappers';
 import './globals.css';
 import '../styles/brutalist-tokens.css';
 
-const interTight = Inter_Tight({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const interTight = localFont({
+  src: './fonts/inter-tight-latin.woff2',
+  weight: '400 600',
   variable: '--font-inter-tight',
   display: 'swap',
 });
 
-const sourceCodePro = Source_Code_Pro({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const sourceCodePro = localFont({
+  src: './fonts/source-code-pro-latin.woff2',
+  weight: '400 500',
   variable: '--font-source-code-pro',
   display: 'swap',
 });
