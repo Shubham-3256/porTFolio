@@ -11,7 +11,7 @@ import { BRUTALIST_MOTION } from '@/config/brutalist-theme.config';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import { cn } from '@/lib/cn';
 
-const VIEWPORT_ONCE = { once: true, amount: 0.12 } as const;
+const VIEWPORT_ONCE = { once: true, amount: 'some' } as const;
 
 interface MaskedTextRevealProps {
   children: ReactNode;

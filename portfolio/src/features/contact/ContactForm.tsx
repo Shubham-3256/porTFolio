@@ -7,9 +7,12 @@ import {
   Info,
   Loader2,
   Lock,
-  Send,
 } from 'lucide-react';
-import { Button } from '@/components/ui';
+import {
+  BrutalistButton,
+  BrutalistInput,
+  BrutalistTextarea,
+} from '@/components/ui/brutalist';
 import { PROFILE_CONTENT } from '@/content/profile';
 import {
   CONTACT_BACKEND_CONFIG,
@@ -18,7 +21,6 @@ import {
   type ContactSubmissionPayload,
   type ContactValidationErrors,
 } from '@/lib/validation/contact';
-import { cn } from '@/lib/cn';
 
 type ContactField = keyof ContactValidationErrors;
 
@@ -63,11 +65,6 @@ export function ContactForm({
     }
     return validation.errors[field];
   };
-
-  const getFieldBorderClass = (field: ContactField): string =>
-    getFieldError(field)
-      ? 'border-error'
-      : 'border-border hover:border-border-strong focus:border-accent';
 
   const handleFieldChange = (
     field: keyof ContactFormState,
@@ -133,18 +130,14 @@ export function ContactForm({
     }
   };
 
-  const renderError = (
-    field: ContactField,
-    errors: ContactValidationErrors,
-  ) => {
-    const message =
-      submittedAttempt || touched[field] ? errors[field] : undefined;
+  const renderError = (field: ContactField) => {
+    const message = getFieldError(field);
     if (!message) return null;
     return (
       <p
         id={`contact-${field}-error`}
         role="alert"
-        className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-error"
+        className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-[var(--vi-error)]"
       >
         <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>{message}</span>
@@ -152,29 +145,26 @@ export function ContactForm({
     );
   };
 
-  const inputBaseClass =
-    'w-full rounded-sm border bg-bg px-3.5 py-2.5 font-body text-sm text-text-primary placeholder:text-text-muted transition-[border-color,background-color] duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
-
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
       aria-label="Professional inquiry form"
-      className="flex flex-col gap-5 rounded-sm border border-border bg-surface p-6 sm:p-7"
+      className="flex flex-col gap-5 border border-[var(--vi-outline-variant)] bg-[var(--vi-surface)] p-6 sm:p-8"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--vi-outline-variant)] pb-4">
         <div className="flex flex-col gap-0.5">
-          <h3 className="font-headline text-lg font-semibold tracking-tight text-text-primary">
+          <h3 className="font-display text-lg font-medium tracking-tight text-[var(--vi-ink)]">
             Direct Inquiry
           </h3>
-          <p className="font-mono text-[11px] text-text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--vi-ink-variant)]">
             Structured project, research, and engineering correspondence
           </p>
         </div>
 
         {!backendEnabled && (
-          <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-strong bg-surface-elevated px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-text-secondary">
-            <Lock className="h-3 w-3 text-signal" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 border border-[var(--vi-outline-variant)] bg-[var(--vi-surface-low)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--vi-ink-variant)]">
+            <Lock className="h-3 w-3 text-[var(--vi-accent)]" aria-hidden="true" />
             <span>Currently Offline</span>
           </span>
         )}
@@ -198,11 +188,11 @@ export function ContactForm({
         <div>
           <label
             htmlFor="contact-name"
-            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-text-secondary"
+            className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--vi-ink)]"
           >
             Name
           </label>
-          <input
+          <BrutalistInput
             id="contact-name"
             name="name"
             type="text"
@@ -211,24 +201,23 @@ export function ContactForm({
             value={values.name}
             onChange={(e) => handleFieldChange('name', e.target.value)}
             onBlur={() => handleBlur('name')}
-            aria-invalid={Boolean(getFieldError('name'))}
+            invalid={Boolean(getFieldError('name'))}
             aria-describedby={
               getFieldError('name') ? 'contact-name-error' : undefined
             }
-            placeholder="Your full name"
-            className={cn(inputBaseClass, getFieldBorderClass('name'))}
+            placeholder="Dr. Elena Vance"
           />
-          {renderError('name', validation.errors)}
+          {renderError('name')}
         </div>
 
         <div>
           <label
             htmlFor="contact-email"
-            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-text-secondary"
+            className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--vi-ink)]"
           >
             Email
           </label>
-          <input
+          <BrutalistInput
             id="contact-email"
             name="email"
             type="email"
@@ -237,87 +226,81 @@ export function ContactForm({
             value={values.email}
             onChange={(e) => handleFieldChange('email', e.target.value)}
             onBlur={() => handleBlur('email')}
-            aria-invalid={Boolean(getFieldError('email'))}
+            invalid={Boolean(getFieldError('email'))}
             aria-describedby={
               getFieldError('email') ? 'contact-email-error' : undefined
             }
-            placeholder="you@organization.com"
-            className={cn(inputBaseClass, getFieldBorderClass('email'))}
+            placeholder="elena@research.org"
           />
-          {renderError('email', validation.errors)}
+          {renderError('email')}
         </div>
       </div>
 
       <div>
         <label
           htmlFor="contact-subject"
-          className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-text-secondary"
+          className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--vi-ink)]"
         >
           Subject
         </label>
-        <input
+        <BrutalistInput
           id="contact-subject"
           name="subject"
           type="text"
           value={values.subject ?? ''}
           onChange={(e) => handleFieldChange('subject', e.target.value)}
           onBlur={() => handleBlur('subject')}
-          aria-invalid={Boolean(getFieldError('subject'))}
+          invalid={Boolean(getFieldError('subject'))}
           aria-describedby={
             getFieldError('subject') ? 'contact-subject-error' : undefined
           }
           placeholder="ML architecture consulting, research inquiry, or engineering role"
-          className={cn(inputBaseClass, getFieldBorderClass('subject'))}
         />
-        {renderError('subject', validation.errors)}
+        {renderError('subject')}
       </div>
 
       <div>
         <label
           htmlFor="contact-message"
-          className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-text-secondary"
+          className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--vi-ink)]"
         >
           Message
         </label>
-        <textarea
+        <BrutalistTextarea
           id="contact-message"
           name="message"
-          rows={5}
+          rows={4}
           required
           value={values.message}
           onChange={(e) => handleFieldChange('message', e.target.value)}
           onBlur={() => handleBlur('message')}
-          aria-invalid={Boolean(getFieldError('message'))}
+          invalid={Boolean(getFieldError('message'))}
           aria-describedby={
             getFieldError('message') ? 'contact-message-error' : undefined
           }
-          placeholder="Outline the problem domain, timeline, or collaboration context..."
-          className={cn(
-            inputBaseClass,
-            'resize-y',
-            getFieldBorderClass('message'),
-          )}
+          placeholder="Outline the problem space, data scale, and engineering timeline..."
+          className="resize-y"
         />
-        {renderError('message', validation.errors)}
+        {renderError('message')}
       </div>
 
       {!backendEnabled && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-sm border border-border-strong bg-surface-elevated p-3.5 text-xs text-text-secondary"
+          className="flex items-start gap-2.5 border border-[var(--vi-outline-variant)] bg-[var(--vi-surface-low)] p-3.5 text-xs text-[var(--vi-ink-variant)]"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden="true" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--vi-accent)]" aria-hidden="true" />
           <div className="flex flex-col gap-1 leading-relaxed">
             <p>
               Direct form submissions are currently offline. You may reach out
               via any listed contact channels.
             </p>
             {fallbackEmail && (
-              <p className="font-mono text-[11px] text-text-primary">
+              <p className="font-mono text-[11px] text-[var(--vi-ink)]">
                 Direct email:{' '}
                 <a
                   href={`mailto:${fallbackEmail}`}
-                  className="text-accent underline underline-offset-4"
+                  className="text-[var(--vi-accent)] underline underline-offset-4"
                 >
                   {fallbackEmail}
                 </a>
@@ -330,7 +313,7 @@ export function ContactForm({
       {status === 'success' && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-sm border border-signal bg-surface-elevated p-3.5 font-mono text-xs text-signal"
+          className="flex items-center gap-2 border border-[var(--vi-accent)] bg-[var(--vi-surface-low)] p-3.5 font-mono text-xs text-[var(--vi-accent)]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{responseMessage}</span>
@@ -340,27 +323,24 @@ export function ContactForm({
       {status === 'error' && responseMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-sm border border-error bg-surface-elevated p-3.5 font-mono text-xs text-error"
+          className="flex items-center gap-2 border border-[var(--vi-error)] bg-[var(--vi-surface-low)] p-3.5 font-mono text-xs text-[var(--vi-error)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{responseMessage}</span>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="font-mono text-[11px] text-text-muted">
-          Validated form · No third-party tracking
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--vi-outline-variant)] pt-4">
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--vi-ink-variant)]">
+          DIRECT ENCRYPTED DISPATCH
         </span>
 
-        <Button
+        <BrutalistButton
           type="submit"
           variant={backendEnabled ? 'primary' : 'secondary'}
-          size="md"
           disabled={!backendEnabled || status === 'submitting'}
           aria-disabled={!backendEnabled || status === 'submitting'}
-          className={
-            !backendEnabled ? 'cursor-not-allowed opacity-70' : undefined
-          }
+          className={!backendEnabled ? 'cursor-not-allowed opacity-70' : undefined}
         >
           {!backendEnabled ? (
             <>
@@ -373,18 +353,12 @@ export function ContactForm({
                 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />
-              <span>Sending Inquiry...</span>
+              <span>Transmitting...</span>
             </>
           ) : (
-            <>
-              <Send
-                className="h-3.5 w-3.5 transition-transform duration-[180ms] group-hover/btn:translate-x-[2px] motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-              <span>Send Inquiry</span>
-            </>
+            <span>Transmit Inquiry →</span>
           )}
-        </Button>
+        </BrutalistButton>
       </div>
     </form>
   );

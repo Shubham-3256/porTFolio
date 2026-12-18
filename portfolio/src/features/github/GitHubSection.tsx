@@ -1,65 +1,78 @@
+import { GridLineDraw, MaskedTextReveal } from '@/components/motion';
+import {
+  EditorialHeading,
+  StructuralContainer,
+  TechnicalIndex,
+} from '@/components/ui/brutalist';
+import type { GitHubPortfolioResult } from '@/lib/github/types';
 import { ContributionCalendar } from './ContributionCalendar';
+import { FeaturedRepoShowcases } from './FeaturedRepoShowcases';
 import { GitHubProfile } from './GitHubProfile';
 import { GitHubStats } from './GitHubStats';
-import { RepositoryCard } from './RepositoryCard';
-import {
-  Container,
-  MotionReveal,
-  Section,
-  SectionHeading,
-} from '@/components/ui';
-import type { GitHubPortfolioResult } from '@/lib/github/types';
+import { RepositoryArchive } from './RepositoryArchive';
+
 export function GitHubSection({ data }: { data: GitHubPortfolioResult }) {
   if (data.status !== 'ok' || !data.profile) {
     return null;
   }
 
+  const showcasedRepos = data.repositories.slice(0, 4);
+  const showcasedIds = new Set(showcasedRepos.map((r) => r.id));
+  const archiveRepos = data.repositories.filter((r) => !showcasedIds.has(r.id));
+
   return (
-    <Section id="open-source" aria-labelledby="heading-open-source" className="scroll-mt-20">
-      <Container>
-        <MotionReveal>
-          <div className="flex flex-col gap-10">
-            <SectionHeading
-              id="heading-open-source"
-              eyebrow="03 / OPEN SOURCE"
-              title="Github"
-            />
+    <section
+      id="open-source"
+      aria-labelledby="heading-open-source"
+      className="scroll-mt-20 border-b border-[var(--vi-outline-variant)] bg-[var(--vi-surface)]"
+    >
+      <StructuralContainer className="py-16 lg:py-24">
+        <div className="flex flex-col gap-10 lg:gap-12">
+          {/* Editorial Section Header */}
+          <div className="flex flex-col gap-6 pb-8">
+            <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <TechnicalIndex className="mb-3">03 — OPEN SOURCE WORK</TechnicalIndex>
+                <MaskedTextReveal>
+                  <EditorialHeading id="heading-open-source" as="h2" variant="display-lg">
+                    SELECTED ENGINEERING
+                  </EditorialHeading>
+                </MaskedTextReveal>
+              </div>
+              <div className="lg:col-span-5 lg:text-right">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--vi-ink-variant)] tabular-nums">
+                  LIVE GITHUB REPOSITORIES · NON-FORK SYSTEMS
+                </p>
+              </div>
+            </div>
+            <GridLineDraw />
+          </div>
 
-            <div className="flex flex-col gap-6">
-              <GitHubProfile profile={data.profile} />
+          {/* Alternating Prominent Project Showcases */}
+          <FeaturedRepoShowcases repositories={showcasedRepos} />
 
+          {/* Repository Archive + Contribution Activity */}
+          <div className="grid grid-cols-1 gap-10 pt-4 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <RepositoryArchive
+                repositories={archiveRepos}
+                allRepositoriesCount={data.repositories.length}
+                allRepositories={data.repositories}
+              />
+            </div>
+
+            <div className="flex flex-col gap-6 lg:col-span-6 lg:border-l lg:border-[var(--vi-outline-variant)] lg:pl-10">
+              {data.calendar && <ContributionCalendar calendar={data.calendar} />}
               <GitHubStats
                 publicRepos={data.profile.publicRepos}
                 totalStars={data.totalFetchedRepoStars}
                 followers={data.profile.followers}
               />
-
-              {data.calendar && (
-                <ContributionCalendar calendar={data.calendar} />
-              )}
-
-              {data.repositories.length > 0 && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-text-muted">
-                      Public Repositories
-                    </span>
-                    <span className="font-mono text-[11px] text-text-muted">
-                      Showing {data.repositories.length} repositories
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                    {data.repositories.map((repo) => (
-                      <RepositoryCard key={repo.id} repository={repo} />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <GitHubProfile profile={data.profile} />
             </div>
           </div>
-        </MotionReveal>
-      </Container>
-    </Section>
+        </div>
+      </StructuralContainer>
+    </section>
   );
 }

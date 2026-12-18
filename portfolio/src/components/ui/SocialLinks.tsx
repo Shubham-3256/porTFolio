@@ -7,7 +7,8 @@ import { resolveSocialPlatform } from '@/lib/socialPlatforms';
 import { isValidEmail, isValidHttpUrl } from '@/lib/validation/contact';
 import { SocialPlatformIcon } from './SocialPlatformIcon';
 
-export type SocialLinksVariant = 'icons' | 'labeled';
+export type SocialLinksVariant = 'icons' | 'labeled' | 'inline';
+export type SocialLinksTone = 'default' | 'on-accent';
 
 interface ResolvedSocialLink {
   key: string;
@@ -20,6 +21,7 @@ interface ResolvedSocialLink {
 interface SocialLinksProps {
   profile?: ProfileContent;
   variant?: SocialLinksVariant;
+  tone?: SocialLinksTone;
   includeEmail?: boolean;
   className?: string;
 }
@@ -105,6 +107,7 @@ function resolveSocialLinks(
 export function SocialLinks({
   profile = PROFILE_CONTENT,
   variant = 'icons',
+  tone = 'default',
   includeEmail = true,
   className,
 }: SocialLinksProps) {
@@ -112,6 +115,39 @@ export function SocialLinks({
 
   if (links.length === 0) {
     return null;
+  }
+
+  if (variant === 'inline') {
+    const inlineClass =
+      tone === 'on-accent'
+        ? 'group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#EEECE9] transition-colors hover:text-[#FFFFFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]'
+        : 'group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--vi-ink-variant)] transition-colors hover:text-[var(--vi-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent)]';
+
+    return (
+      <div className={cn('flex flex-col gap-2.5', className)}>
+        {links.map((item) => (
+          <a
+            key={item.key}
+            href={item.href}
+            {...(item.external
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
+            className={inlineClass}
+          >
+            <span className="shrink-0 opacity-85" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span>{item.label}</span>
+            {item.external && (
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:-translate-y-[2px] motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            )}
+          </a>
+        ))}
+      </div>
+    );
   }
 
   if (variant === 'labeled') {
@@ -124,18 +160,26 @@ export function SocialLinks({
             {...(item.external
               ? { target: '_blank', rel: 'noopener noreferrer' }
               : {})}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-sm border border-border bg-surface px-3.5 py-2 font-mono text-xs text-text-secondary transition-colors hover:border-accent hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-[40px] items-center gap-2 border border-[var(--vi-outline-variant)] bg-[var(--vi-surface)] px-3.5 py-2 font-mono text-xs text-[var(--vi-ink-variant)] transition-colors hover:border-[var(--vi-accent)] hover:text-[var(--vi-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent)]"
           >
             {item.icon}
             <span>{item.label}</span>
             {item.external && (
-              <ArrowUpRight className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-[2px] group-hover:-translate-y-[2px] motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             )}
           </a>
         ))}
       </div>
     );
   }
+
+  const iconBoxClass =
+    tone === 'on-accent'
+      ? 'inline-flex h-10 w-10 items-center justify-center border border-[#EEECE9]/40 text-[#EEECE9] transition-colors hover:border-[#FFFFFF] hover:text-[#FFFFFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]'
+      : 'inline-flex h-10 w-10 items-center justify-center border border-[var(--vi-outline-variant)] text-[var(--vi-ink-variant)] transition-colors hover:border-[var(--vi-accent)] hover:text-[var(--vi-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent)]';
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
@@ -147,7 +191,7 @@ export function SocialLinks({
             ? { target: '_blank', rel: 'noopener noreferrer' }
             : {})}
           aria-label={item.external ? `${item.label} profile` : `Email ${item.label}`}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border text-text-secondary transition-colors hover:border-accent hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={iconBoxClass}
         >
           {item.icon}
         </a>
