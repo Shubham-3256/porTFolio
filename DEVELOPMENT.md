@@ -11,7 +11,6 @@
 
 1. Install dependencies:
    ```bash
-   cd portfolio
    npm install
    ```
 2. Create `.env.local` from `.env.example` and populate:
@@ -30,7 +29,7 @@
 
 ## Database Migrations
 
-Apply SQL files in `portfolio/supabase/migrations/` in chronological order in the Supabase SQL Editor:
+Apply SQL files in `supabase/migrations/` in chronological order in the Supabase SQL Editor:
 1. `202612060001_initial_schema.sql`
 2. `202612060002_rls_and_storage.sql`
 3. `202612060003_revoke_rpc_anon.sql`
@@ -62,4 +61,4 @@ SMOKE_BASE_URL=http://127.0.0.1:3000 npm run test:e2e:all
 ## CI/CD & Vercel Release Workflow
 
 - **CI (`.github/workflows/ci.yml`)**: Automatically runs lint, typecheck, unit tests, `npm audit --omit=dev`, production build, and Playwright Chromium E2E suites on pushes to `main` and `redesign/architectural-brutalism`.
-- **Vercel**: Connected to `Shubham-3256/visible-intelligence-portfolio` with Root Directory set to `portfolio`. Preview deployments are generated from feature branches before merging into `main`.
+- **Vercel**: Connected to `Shubham-3256/porTFolio` with Root Directory at `.`. Preview deployments are generated from feature branches before merging into `main`.

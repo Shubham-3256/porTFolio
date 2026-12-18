@@ -20,7 +20,6 @@ Personal AI/ML & Data Science portfolio built with Next.js App Router, TypeScrip
 ## Setup & Installation
 
 ```bash
-cd portfolio
 npm install
 cp .env.example .env.local
 ```
@@ -47,5 +46,5 @@ npm run test:e2e:all # Run Playwright E2E regression suites
 
 ## Vercel Deployment
 
-- Set **Root Directory** to `portfolio`.
+- Leave **Root Directory** at the repository root (`.`).
 - Configure all variables from `.env.example` in Vercel Project Settings, setting `NEXT_PUBLIC_SITE_URL` to your production `https://` origin.

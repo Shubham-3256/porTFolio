@@ -2,10 +2,10 @@
 
 ## High-Level Structure
 
-`porTFolio` is a single-application Next.js 15.5 App Router project located in `portfolio/`, backed by Supabase (PostgreSQL, Auth, Storage) and GitHub REST/GraphQL APIs.
+`porTFolio` is a single-application Next.js 15.5 App Router project at the repository root, backed by Supabase (PostgreSQL, Auth, Storage) and GitHub REST/GraphQL APIs.
 
 ```
-portfolio/
+.
 ├── public/                    # ./ favicons, brand SVG, custom cursor assets
 ├── supabase/migrations/       # Ordered PostgreSQL schema, RLS, and storage migrations
 ├── src/
