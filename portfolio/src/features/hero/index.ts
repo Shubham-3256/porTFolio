@@ -1,4 +1,4 @@
-export { HeroSection } from './HeroSection';
+export { CodeMatrixStage } from './code-matrix';
 export { HeroContent } from './HeroContent';
-export { ArchitecturalSculptureStage } from './ArchitecturalSculptureStage';
+export { HeroSection } from './HeroSection';
 export { OpeningSequence } from './OpeningSequence';

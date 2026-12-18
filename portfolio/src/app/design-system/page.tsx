@@ -67,7 +67,7 @@ export default function DesignSystemPreviewPage() {
           <div className="h-[400px] sm:h-[460px] md:h-[520px]">
             <ArchitecturalFrame className="h-full w-full">
               <Image
-                src="/images/hero-sculpture-fallback.jpg"
+                src="/images/porTFolio.svg"
                 alt="Modular architectural concrete and ceramic interlocking sculpture"
                 fill
                 sizes="(min-width: 1024px) 60vw, 100vw"

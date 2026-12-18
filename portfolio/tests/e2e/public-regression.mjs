@@ -23,6 +23,16 @@ async function main() {
     await page.waitForTimeout(1650);
     assert.equal(await page.locator('[data-testid="opening-sequence"]').count(), 0);
 
+    // 1b. Code Matrix canvas, caption, Next symbol, and Pause/Play controls
+    await page.waitForSelector('[data-testid="code-matrix-canvas"]');
+    const initialCaption = await page.locator('[data-testid="code-matrix-caption"]').innerText();
+    await page.getByRole('button', { name: 'Next symbol' }).click();
+    await page.waitForTimeout(120);
+    const nextCaption = await page.locator('[data-testid="code-matrix-caption"]').innerText();
+    assert.notEqual(nextCaption, initialCaption, 'Next symbol button should advance Code Matrix');
+    await page.getByRole('button', { name: /Pause symbol sequence/i }).click();
+    await page.getByRole('button', { name: /Play symbol sequence/i }).click();
+
     // 2. Background accordions
     const bg = page.locator('#about');
     await bg.scrollIntoViewIfNeeded();

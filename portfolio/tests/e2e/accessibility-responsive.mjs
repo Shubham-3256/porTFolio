@@ -35,21 +35,17 @@ async function main() {
       assert.equal(overflow, false, `Horizontal overflow at ${vp.width}x${vp.height}`);
     }
 
-    // Reduced-motion + WebGL-off fallback
+    // Reduced-motion static ./ Code Matrix check
     const rmCtx = await browser.newContext({
       viewport: { width: 1280, height: 800 },
       reducedMotion: 'reduce',
     });
     const rmPage = await rmCtx.newPage();
-    await rmPage.addInitScript(() => {
-      Object.defineProperty(window, 'WebGLRenderingContext', {
-        value: undefined,
-        configurable: true,
-      });
-    });
     await rmPage.goto(BASE_URL, { waitUntil: 'networkidle' });
     assert.equal(await rmPage.locator('[data-testid="opening-sequence"]').count(), 0);
-    assert.equal(await rmPage.locator('#hero-sculpture-img').isVisible(), true);
+    assert.equal(await rmPage.locator('[data-testid="code-matrix-canvas"]').isVisible(), true);
+    const caption = await rmPage.locator('[data-testid="code-matrix-caption"]').innerText();
+    assert.ok(caption.includes('./'), 'Reduced-motion Code Matrix should hold ./ symbol');
     await rmCtx.close();
 
     console.log(JSON.stringify({ status: 'PASSED_ACCESSIBILITY_RESPONSIVE' }));

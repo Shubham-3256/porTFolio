@@ -15,7 +15,7 @@ import { SITE_CONFIG } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import type { ProfileContent, SiteSettings } from '@/types/portfolio';
-import { ArchitecturalSculptureStage } from './ArchitecturalSculptureStage';
+import { CodeMatrixStage } from './code-matrix';
 import { HeroContent } from './HeroContent';
 import {
   OPENING_RETRACT_MS,
@@ -36,7 +36,6 @@ export function HeroSection({
 }: HeroSectionProps = {}) {
   const reducedMotion = useMotionPreference();
   const sectionRef = useRef<HTMLElement>(null);
-  const pointerRef = useRef({ x: 0, y: 0 });
   const scrollProgressRef = useRef(0);
 
   const [isInView, setIsInView] = useState(true);
@@ -98,26 +97,9 @@ export function HeroSection({
     if (!el || typeof window === 'undefined') return;
 
     if (reducedMotion) {
-      pointerRef.current.x = 0;
-      pointerRef.current.y = 0;
       scrollProgressRef.current = 0;
       return;
     }
-
-    const handlePointerMove = (event: PointerEvent) => {
-      if (!isFinePointer || event.pointerType !== 'mouse') return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-      pointerRef.current.x = Math.max(-1, Math.min(1, nx));
-      pointerRef.current.y = Math.max(-1, Math.min(1, ny));
-    };
-
-    const handlePointerLeave = () => {
-      pointerRef.current.x = 0;
-      pointerRef.current.y = 0;
-    };
 
     const handleScroll = () => {
       const h = Math.max(480, el.offsetHeight || window.innerHeight);
@@ -129,17 +111,11 @@ export function HeroSection({
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    if (isFinePointer) {
-      el.addEventListener('pointermove', handlePointerMove, { passive: true });
-      el.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-    }
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      el.removeEventListener('pointermove', handlePointerMove);
-      el.removeEventListener('pointerleave', handlePointerLeave);
     };
-  }, [isFinePointer, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <section
@@ -185,9 +161,8 @@ export function HeroSection({
             />
           </div>
 
-          <div className="col-span-4 flex flex-col gap-2 md:col-span-8 lg:col-span-7">
-            <ArchitecturalSculptureStage
-              pointerRef={pointerRef}
+          <div className="col-span-4 md:col-span-8 lg:col-span-7">
+            <CodeMatrixStage
               scrollProgressRef={scrollProgressRef}
               isInView={isInView}
               isFinePointer={isFinePointer}
@@ -195,10 +170,6 @@ export function HeroSection({
               heroReady={heroReady}
               className="h-[240px] min-[375px]:h-[280px] sm:h-[360px] md:h-[420px] lg:h-[460px]"
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-[var(--vi-ink-variant,var(--color-text-muted))]">
-              <span>FIG 0.1 — MODULAR COMPUTATIONAL SYSTEM</span>
-              <span className="tabular-nums">CONCRETE / CERAMIC / 0009F2</span>
-            </div>
           </div>
         </StructuralGrid>
       </StructuralContainer>

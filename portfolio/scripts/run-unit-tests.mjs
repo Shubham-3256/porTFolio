@@ -47,7 +47,7 @@ function transpileTree(rootDir, subDirs, outPrefix) {
   }
 }
 
-transpileTree(portfolioRoot, ['src/lib', 'src/content', 'src/config', 'src/types', 'tests/unit'], 'portfolio');
+transpileTree(portfolioRoot, ['src/lib', 'src/content', 'src/config', 'src/types', 'src/features/hero/code-matrix', 'tests/unit'], 'portfolio');
 
 const origResolveFilename = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, isMain, options) {
@@ -88,6 +88,7 @@ async function main() {
   // Run node:test suites
   require(path.join(outRoot, 'portfolio/tests/unit/admin-synchronization.test.js'));
   require(path.join(outRoot, 'portfolio/tests/unit/certifications-document.test.js'));
+  require(path.join(outRoot, 'portfolio/tests/unit/code-matrix.test.js'));
 
   console.log(JSON.stringify(results, null, 2));
 }
