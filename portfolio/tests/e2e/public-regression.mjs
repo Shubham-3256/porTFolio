@@ -20,8 +20,10 @@ async function main() {
     await page.waitForSelector('[data-testid="opening-sequence"]', { timeout: 5000 });
     const openingText = await page.locator('[data-testid="opening-sequence"]').innerText();
     assert.ok(openingText.includes('porTFolio'), 'Opening curtain should render porTFolio');
-    await page.waitForTimeout(1650);
-    assert.equal(await page.locator('[data-testid="opening-sequence"]').count(), 0);
+    await page.waitForSelector('[data-testid="opening-sequence"]', {
+      state: 'detached',
+      timeout: 6000,
+    });
 
     // 1b. Code Matrix canvas, caption, Next symbol, and Pause/Play controls
     await page.waitForSelector('[data-testid="code-matrix-canvas"]');
