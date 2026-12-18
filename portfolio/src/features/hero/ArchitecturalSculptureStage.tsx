@@ -23,6 +23,7 @@ interface ArchitecturalSculptureStageProps {
   isInView: boolean;
   isFinePointer: boolean;
   reducedMotion: boolean;
+  heroReady?: boolean;
   className?: string;
 }
 
@@ -36,6 +37,7 @@ export function ArchitecturalSculptureStage({
   isInView,
   isFinePointer,
   reducedMotion,
+  heroReady = true,
   className,
 }: ArchitecturalSculptureStageProps) {
   const { theme } = useTheme();
@@ -149,6 +151,7 @@ export function ArchitecturalSculptureStage({
               isFinePointer={isFinePointer}
               isMobile={isMobileViewport}
               reducedMotion={reducedMotion}
+              heroReady={heroReady}
               onFirstFrame={handleFirstFrame}
               onContextLost={handleContextLost}
             />

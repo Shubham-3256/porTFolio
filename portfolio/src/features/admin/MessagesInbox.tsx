@@ -49,11 +49,11 @@ export function MessagesInbox({ initialMessages }: { initialMessages: readonly C
       </div>
       {banner && <AdminStatusBanner {...banner} />}
       {visible.length === 0 ? <p className="text-sm text-text-muted">{unreadOnly ? 'No unread messages.' : 'No messages yet.'}</p> : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))]">
           {visible.map((message) => (
             <li key={message.id}>
               <details className="py-2.5">
-                <summary className="cursor-pointer rounded text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                <summary className="cursor-pointer rounded-none text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--vi-accent,#0009F2)]">
                   <span className="break-words font-semibold">{message.subject || 'General inquiry'}</span>
                   <span className="ml-2 text-xs text-text-muted">{message.status === 'unread' ? 'Unread' : message.status === 'archived' ? 'Archived' : 'Read'}</span>
                   <span className="mt-0.5 block break-words pl-4 text-xs text-text-secondary">

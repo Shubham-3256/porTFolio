@@ -18,6 +18,7 @@ export interface ArchitecturalSculptureCanvasProps {
   isFinePointer: boolean;
   isMobile: boolean;
   reducedMotion: boolean;
+  heroReady?: boolean;
   onFirstFrame?: () => void;
   onContextLost?: () => void;
 }
@@ -78,6 +79,7 @@ function SculptureCluster({
   isFinePointer,
   isMobile,
   reducedMotion,
+  heroReady = true,
   onFirstFrame,
 }: Omit<ArchitecturalSculptureCanvasProps, 'isActive' | 'onContextLost'>) {
   const rootRef = useRef<THREE.Group>(null);
@@ -91,31 +93,31 @@ function SculptureCluster({
     const isDark = theme === 'dark';
     return {
       plinth: new THREE.MeshStandardMaterial({
-        color: isDark ? '#2B2A29' : '#6A6663',
-        roughness: 0.88,
-        metalness: 0.06,
+        color: isDark ? '#262524' : '#625E5B',
+        roughness: 0.86,
+        metalness: 0.08,
       }),
       pier: new THREE.MeshStandardMaterial({
-        color: isDark ? '#494644' : '#BEB9BC',
-        roughness: 0.84,
-        metalness: 0.04,
+        color: isDark ? '#4E4A48' : '#C4BFC2',
+        roughness: 0.82,
+        metalness: 0.05,
       }),
       bridge: new THREE.MeshStandardMaterial({
-        color: isDark ? '#DCD8D4' : '#EEECE9',
-        roughness: 0.56,
-        metalness: 0.02,
+        color: isDark ? '#E6E2DE' : '#F3F1EE',
+        roughness: 0.5,
+        metalness: 0.03,
       }),
       counterweight: new THREE.MeshStandardMaterial({
-        color: isDark ? '#232325' : '#4A4644',
-        roughness: 0.62,
-        metalness: 0.18,
+        color: isDark ? '#1F1F22' : '#3D3A38',
+        roughness: 0.48,
+        metalness: 0.26,
       }),
       core: new THREE.MeshStandardMaterial({
         color: '#0009F2',
         emissive: new THREE.Color('#0009F2'),
-        emissiveIntensity: isDark ? 2.1 : 1.45,
-        roughness: 0.25,
-        metalness: 0.1,
+        emissiveIntensity: isDark ? 2.2 : 1.55,
+        roughness: 0.22,
+        metalness: 0.12,
       }),
     };
   }, [theme]);
@@ -133,10 +135,10 @@ function SculptureCluster({
     }
 
     const clampedDelta = Math.min(delta, 0.05);
-    if (!reducedMotion) {
-      elapsedRef.current = Math.min(2, elapsedRef.current + clampedDelta);
-    } else {
+    if (reducedMotion) {
       elapsedRef.current = 2;
+    } else if (heroReady) {
+      elapsedRef.current = Math.min(2, elapsedRef.current + clampedDelta);
     }
 
     const scroll = reducedMotion ? 0 : scrollProgressRef.current;
@@ -169,24 +171,26 @@ function SculptureCluster({
       const targetRotX =
         0.16 + (enablePointer ? -pointerRef.current.y * 0.07 : 0);
 
-      root.rotation.y = THREE.MathUtils.lerp(root.rotation.y, targetRotY, 0.06);
-      root.rotation.x = THREE.MathUtils.lerp(root.rotation.x, targetRotX, 0.06);
-      root.position.y = THREE.MathUtils.lerp(
+      root.rotation.y = THREE.MathUtils.damp(root.rotation.y, targetRotY, 4.5, clampedDelta);
+      root.rotation.x = THREE.MathUtils.damp(root.rotation.x, targetRotX, 4.5, clampedDelta);
+      root.position.y = THREE.MathUtils.damp(
         root.position.y,
         -scroll * 0.18,
-        0.08,
+        5.5,
+        clampedDelta,
       );
       const targetScale = 1 - scroll * 0.05;
       root.scale.setScalar(
-        THREE.MathUtils.lerp(root.scale.x, targetScale, 0.08),
+        THREE.MathUtils.damp(root.scale.x, targetScale, 5.5, clampedDelta),
       );
     }
 
     if (keyLightRef.current && !reducedMotion && isFinePointer && !isMobile) {
-      keyLightRef.current.position.x = THREE.MathUtils.lerp(
+      keyLightRef.current.position.x = THREE.MathUtils.damp(
         keyLightRef.current.position.x,
         4.2 + pointerRef.current.x * 0.9,
-        0.06,
+        4.5,
+        clampedDelta,
       );
     }
   });
@@ -288,6 +292,7 @@ export function ArchitecturalSculptureCanvas(
         isFinePointer={props.isFinePointer}
         isMobile={props.isMobile}
         reducedMotion={props.reducedMotion}
+        heroReady={props.heroReady}
         onFirstFrame={props.onFirstFrame}
       />
     </Canvas>

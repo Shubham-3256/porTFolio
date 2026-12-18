@@ -27,7 +27,7 @@ const COLOR_SWATCHES = [
 ];
 
 export const metadata: Metadata = {
-  title: 'Internal Design System — Visible Intelligence',
+  title: 'Internal Design System — porTFolio',
   robots: {
     index: false,
     follow: false,

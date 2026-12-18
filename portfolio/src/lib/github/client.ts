@@ -122,7 +122,7 @@ export async function getGitHubPortfolioData(options?: {
 
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'Visible-Intelligence-Portfolio',
+    'User-Agent': 'porTFolio-App',
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;

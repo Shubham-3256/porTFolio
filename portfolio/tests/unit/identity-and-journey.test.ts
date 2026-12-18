@@ -25,7 +25,7 @@ export async function runPhase07_3Tests(): Promise<{
 
   // 1. Optional / empty personal identity content handling & safety checks
   assert.equal(deriveProfileMonogram({ fullName: 'Shubham Sharma', displayName: 'Shubham', name: 'Shubham' }), 'SS');
-  assert.equal(deriveProfileMonogram({ fullName: '', displayName: 'Visible Intelligence', name: 'Visible Intelligence' }), 'VI');
+  assert.equal(deriveProfileMonogram({ fullName: '', displayName: 'porTFolio', name: 'porTFolio' }), 'PO');
   assert.equal(deriveProfileMonogram({ fullName: '', displayName: '', name: '' }), '');
 
   assert.equal(resolveConfiguredPortraitUrl(''), '');

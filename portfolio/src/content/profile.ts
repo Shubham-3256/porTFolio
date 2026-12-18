@@ -2,8 +2,8 @@ import type { ProfileContent } from '@/types/portfolio';
 
 export const PROFILE_CONTENT: ProfileContent = {
   fullName: '',
-  displayName: 'Visible Intelligence',
-  name: 'Visible Intelligence',
+  displayName: 'porTFolio',
+  name: 'porTFolio',
   title: 'Artificial Intelligence, Machine Learning and Data Science',
   bio: 'Computer Science graduate focused on artificial intelligence, machine learning and data science. Interested in building intelligent systems that transform complex data into meaningful insights and practical solutions.',
   extendedBio:

@@ -96,7 +96,7 @@ export async function runPhase06Tests(): Promise<{
 
   const validMinimalProfile = profileUpdateSchema.safeParse({
     fullName: '',
-    displayName: 'Visible Intelligence',
+    displayName: 'porTFolio',
     title: 'AI & ML Engineer',
     heroHeadline: ['Engineering', 'Intelligence'],
     heroDescription: 'Concise systems overview.',

@@ -145,9 +145,9 @@ export function ExperienceManager({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="flex flex-col gap-4 rounded-sm border border-border bg-surface p-4"
+          className="flex flex-col gap-4 rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-surface))] p-5"
         >
-          <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center justify-between border-b border-[var(--vi-outline-variant,var(--color-border))] pb-3">
             <h2 className="font-headline text-base font-semibold">
               {editing.id
                 ? `Edit: ${editing.role}`
@@ -317,7 +317,7 @@ export function ExperienceManager({
         </form>
       )}
 
-      <div className="divide-y divide-border border-y border-border">
+      <div className="divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))]">
         {entries.length === 0 && <p className="py-3 text-sm text-text-muted">No experience entries yet.</p>}
         {entries.map((entry) => (
           <div

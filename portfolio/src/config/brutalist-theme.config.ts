@@ -1,5 +1,5 @@
 /**
- * Visible Intelligence — Architectural Brutalism Design System Tokens
+ * porTFolio — Architectural Brutalism Design System Tokens
  * Derived from Stitch Design System Specification (Phase 02).
  * Kept isolated from legacy tokens until Phase 03 presentation swap.
  */

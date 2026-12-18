@@ -25,7 +25,7 @@ export function SiteFooter({
     settings?.brandName ||
     SITE_CONFIG.brand
   ).toUpperCase();
-  const siteIdentity = (settings?.brandName || SITE_CONFIG.brand).toUpperCase();
+  const siteIdentity = settings?.brandName || SITE_CONFIG.brand;
 
   const handleBackToTop = () => {
     const prefersReduced =
@@ -40,9 +40,10 @@ export function SiteFooter({
   return (
     <footer className="bg-[var(--vi-surface)] text-[var(--vi-ink)]">
       <StructuralContainer className="pb-10 pt-10 lg:pb-14 lg:pt-14">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--vi-ink-variant)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 font-mono text-[11px] tracking-[0.12em] text-[var(--vi-ink-variant)]">
           <span>
-            © {new Date().getFullYear()} {ownerWordmark} — {siteIdentity}
+            <span className="uppercase">© {new Date().getFullYear()} {ownerWordmark} — </span>
+            <span>{siteIdentity}</span>
           </span>
 
           <div className="flex flex-wrap items-center gap-4">

@@ -86,9 +86,9 @@ export function ProfileEditorForm({ initialProfile: profile, mediaImages }: {
         ))}
       </fieldset>
 
-      <fieldset disabled={busy} className="grid items-start gap-4 border-t border-border pt-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <fieldset disabled={busy} className="grid items-start gap-4 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
         <legend className="pr-3 font-headline font-semibold">Portrait</legend>
-        <div className="grid h-32 w-28 place-items-center overflow-hidden rounded border border-border bg-surface text-sm text-text-muted">
+        <div className="grid h-32 w-28 place-items-center overflow-hidden rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface-low,var(--color-surface))] text-sm text-[var(--vi-ink-variant,var(--color-text-muted))]">
           {portraitPreview || portrait ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={portraitPreview ?? portrait} alt={portraitAlt || 'Portrait preview'} className="h-full w-full object-cover" />
@@ -127,7 +127,7 @@ export function ProfileEditorForm({ initialProfile: profile, mediaImages }: {
         </div>
       </fieldset>
 
-      <fieldset disabled={busy} className="grid gap-4 border-t border-border pt-3 sm:grid-cols-2">
+      <fieldset disabled={busy} className="grid gap-4 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4 sm:grid-cols-2">
         <legend className="pr-3 font-headline font-semibold">Contact</legend>
         {([
           ['location', 'Location', 120, 'text'], ['email', 'Public email', 254, 'email'],
@@ -142,10 +142,10 @@ export function ProfileEditorForm({ initialProfile: profile, mediaImages }: {
         </AdminField>
       </fieldset>
 
-      <fieldset disabled={busy} className="space-y-3 border-t border-border pt-3">
+      <fieldset disabled={busy} className="space-y-3 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4">
         <legend className="pr-3 font-headline font-semibold">Additional social links</legend>
         {socialLinks.map((link, index) => (
-          <div key={link.slug ?? index} className="grid gap-2 border-b border-border pb-3 sm:grid-cols-[8rem_1fr_2fr_auto] sm:items-end">
+          <div key={link.slug ?? index} className="grid gap-2 border-b border-[var(--vi-outline-variant,var(--color-border))] pb-3 sm:grid-cols-[8rem_1fr_2fr_auto] sm:items-end">
             <AdminField label="Platform" htmlFor={`platform-${index}`}>
               <select id={`platform-${index}`} value={link.platform} onChange={(event) => updateLink(index, { platform: event.target.value })} className={ADMIN_SELECT_CLASS}>
                 {SOCIAL_PLATFORMS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}

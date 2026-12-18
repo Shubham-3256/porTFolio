@@ -1,3 +1,4 @@
+export { BrandMark, type BrandMarkVariant } from './BrandMark';
 export { Button, type ButtonSize, type ButtonVariant } from './Button';
 export { Container } from './Container';
 export { Divider } from './Divider';

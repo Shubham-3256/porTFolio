@@ -17,6 +17,11 @@ import { useMotionPreference } from '@/hooks/useMotionPreference';
 import type { ProfileContent, SiteSettings } from '@/types/portfolio';
 import { ArchitecturalSculptureStage } from './ArchitecturalSculptureStage';
 import { HeroContent } from './HeroContent';
+import {
+  OPENING_RETRACT_MS,
+  shouldPlayOpeningSequence,
+  subscribeOpeningRetract,
+} from './openingLifecycle';
 
 interface HeroSectionProps {
   profile?: ProfileContent;
@@ -36,6 +41,24 @@ export function HeroSection({
 
   const [isInView, setIsInView] = useState(true);
   const [isFinePointer, setIsFinePointer] = useState(true);
+  const [heroReady, setHeroReady] = useState(true);
+
+  useEffect(() => {
+    if (!shouldPlayOpeningSequence(reducedMotion)) {
+      setHeroReady(true);
+      return undefined;
+    }
+    setHeroReady(false);
+    const unsubscribe = subscribeOpeningRetract(() => setHeroReady(true));
+    const safetyTimer = window.setTimeout(
+      () => setHeroReady(true),
+      OPENING_RETRACT_MS + 120,
+    );
+    return () => {
+      unsubscribe();
+      window.clearTimeout(safetyTimer);
+    };
+  }, [reducedMotion]);
 
   const ownerName = (
     profile.fullName ||
@@ -141,7 +164,7 @@ export function HeroSection({
 
         {/* Oversized Architectural Wordmark */}
         <div className="overflow-hidden border-b border-[var(--vi-outline-variant,var(--color-border))] py-6 sm:py-8">
-          <MaskedTextReveal immediate delayMs={80}>
+          <MaskedTextReveal key={heroReady ? 'hero-ready' : 'hero-wait'} immediate delayMs={heroReady ? 40 : 780}>
             <EditorialHeading
               as="h1"
               variant="display-xl"
@@ -169,6 +192,7 @@ export function HeroSection({
               isInView={isInView}
               isFinePointer={isFinePointer}
               reducedMotion={reducedMotion}
+              heroReady={heroReady}
               className="h-[240px] min-[375px]:h-[280px] sm:h-[360px] md:h-[420px] lg:h-[460px]"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-[var(--vi-ink-variant,var(--color-text-muted))]">

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { SITE_NAME } from '@/config/site.config';
 
 export const metadata: Metadata = {
-  title: 'Admin Console — Visible Intelligence',
+  title: `Admin Console — ${SITE_NAME}`,
   robots: {
     index: false,
     follow: false,

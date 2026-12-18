@@ -86,7 +86,7 @@ export function SiteSettingsForm({ initialSettings: settings, mediaImages }: {
         </div>
       </fieldset>
 
-      <fieldset disabled={busy} className="grid gap-4 border-t border-border pt-3 sm:grid-cols-2">
+      <fieldset disabled={busy} className="grid gap-4 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4 sm:grid-cols-2">
         <legend className="pr-3 font-headline font-semibold">Search and social previews</legend>
         <AdminField label="Page title" htmlFor="seoTitle">
           <input id="seoTitle" name="seoTitle" defaultValue={settings.seoTitle} required maxLength={120} className={ADMIN_INPUT_CLASS} />
@@ -105,7 +105,7 @@ export function SiteSettingsForm({ initialSettings: settings, mediaImages }: {
         </AdminField>}
       </fieldset>
 
-      <fieldset disabled={busy} className="space-y-3 border-t border-border pt-3">
+      <fieldset disabled={busy} className="space-y-3 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4">
         <legend className="pr-3 font-headline font-semibold">Homepage</legend>
         <AdminField label="Availability" htmlFor="availabilityStatus">
           <input id="availabilityStatus" name="availabilityStatus" defaultValue={settings.availabilityStatus} maxLength={200} className={ADMIN_INPUT_CLASS} />
@@ -119,7 +119,7 @@ export function SiteSettingsForm({ initialSettings: settings, mediaImages }: {
             <label key={name} className="flex items-center gap-2 text-sm"><input type="checkbox" name={name} defaultChecked={settings[name]} />{label}</label>
           ))}
         </div>
-        <ol aria-label="Section order" className="max-w-xl divide-y divide-border border-y border-border">
+        <ol aria-label="Section order" className="max-w-xl divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))]">
           {order.map((key, index) => (
             <li key={key} className="flex items-center justify-between gap-2 py-1.5">
               <span className="text-sm">{HOME_SECTIONS[key].label}</span>

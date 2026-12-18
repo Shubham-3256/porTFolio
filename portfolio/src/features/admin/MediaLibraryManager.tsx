@@ -61,7 +61,7 @@ export function MediaLibraryManager({ initialAssets }: { initialAssets: readonly
         <p className="text-sm text-text-secondary">{assets.length} {assets.length === 1 ? 'file' : 'files'}</p>
         <Button type="button" size="sm" disabled={uploading || busy} onClick={() => setUploading(true)}>Upload file</Button>
       </div>
-      {uploading && <form key={replacement?.id ?? 'new'} onSubmit={upload} className="space-y-3 rounded border border-border bg-surface p-4">
+      {uploading && <form key={replacement?.id ?? 'new'} onSubmit={upload} className="space-y-3 rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-surface))] p-5">
         {replacement && <><h2 className="break-all text-sm font-semibold">Replace {replacement.fileName}</h2><input type="hidden" name="replaces" value={replacement.id} /></>}
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
           <AdminField label="File" htmlFor="media-file">
@@ -83,7 +83,7 @@ export function MediaLibraryManager({ initialAssets }: { initialAssets: readonly
         </div>
       </form>}
       {assets.length === 0 && <p className="text-sm text-text-muted">No media uploaded yet.</p>}
-      <ul className="divide-y divide-border border-y border-border empty:hidden">
+      <ul className="divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))] empty:hidden">
         {assets.map((asset) => (
           <li key={asset.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
@@ -96,7 +96,7 @@ export function MediaLibraryManager({ initialAssets }: { initialAssets: readonly
               </ul>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <a href={asset.isPublic ? asset.publicUrl : `/api/admin/media?preview=${encodeURIComponent(asset.storagePath)}`} target="_blank" rel="noopener noreferrer" className="rounded px-2 py-1.5 text-sm text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Preview</a>
+              <a href={asset.isPublic ? asset.publicUrl : `/api/admin/media?preview=${encodeURIComponent(asset.storagePath)}`} target="_blank" rel="noopener noreferrer" className="rounded-none border border-[var(--vi-outline-variant,var(--color-border))] px-2.5 py-1.5 font-mono text-xs uppercase tracking-[0.06em] text-[var(--vi-accent,#0009F2)] hover:border-[var(--vi-accent,#0009F2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--vi-accent,#0009F2)]">Preview</a>
               {pendingDelete === asset.id ? <>
                 <Button type="button" size="sm" disabled={busy} onClick={() => remove(asset)}>Confirm delete</Button>
                 <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setPendingDelete(undefined)}>Cancel</Button>

@@ -11,7 +11,7 @@ export function ResumeManager({ initialResume }: { initialResume: ActiveResume |
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [banner, setBanner] = useState<{ kind: 'success' | 'error'; message: string }>();
-  const linkClass = 'rounded-sm border border-border px-3 py-2 text-sm hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
+  const linkClass = 'rounded-none border border-[var(--vi-outline-variant,var(--color-border))] px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] hover:border-[var(--vi-accent,#0009F2)] hover:text-[var(--vi-accent,#0009F2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--vi-accent,#0009F2)]';
 
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +51,7 @@ export function ResumeManager({ initialResume }: { initialResume: ActiveResume |
     <div className="max-w-2xl space-y-4">
       {banner && <AdminStatusBanner {...banner} />}
       {active ? (
-        <div className="space-y-3 rounded border border-border bg-surface p-4">
+        <div className="space-y-3 rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-surface))] p-5">
           <div>
             <p className="break-all text-sm font-semibold">{active.filename}</p>
             {active.updatedAt && <p className="mt-0.5 font-mono text-xs text-text-muted">Updated {active.updatedAt}</p>}

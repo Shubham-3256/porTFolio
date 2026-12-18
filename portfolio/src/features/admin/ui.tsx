@@ -2,14 +2,14 @@
 
 import { useState, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { BrutalistButton } from '@/components/ui/brutalist';
 import { cn } from '@/lib/cn';
 
 export const ADMIN_INPUT_CLASS =
-  'w-full rounded-sm border border-border bg-bg px-3 py-2 font-body text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-border-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'w-full rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-bg))] px-3 py-2 font-body text-sm text-[var(--vi-ink,var(--color-text-primary))] placeholder:text-[var(--vi-ink-variant,var(--color-text-muted))]/70 transition-colors duration-[120ms] hover:border-[var(--vi-ink,var(--color-border-strong))] focus:border-[var(--vi-accent,#0009F2)] focus:outline-none focus:ring-0';
 
 export const ADMIN_SELECT_CLASS =
-  'w-full rounded-sm border border-border bg-bg px-3 py-2 font-body text-sm text-text-primary transition-colors hover:border-border-strong focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'w-full rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-bg))] px-3 py-2 font-body text-sm text-[var(--vi-ink,var(--color-text-primary))] transition-colors duration-[120ms] hover:border-[var(--vi-ink,var(--color-border-strong))] focus:border-[var(--vi-accent,#0009F2)] focus:outline-none focus:ring-0';
 
 export function AdminField({
   label,
@@ -30,18 +30,20 @@ export function AdminField({
     <div className={cn('flex flex-col gap-1.5', className)}>
       <label
         htmlFor={htmlFor}
-        className="font-body text-sm font-medium text-text-secondary"
+        className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--vi-ink-variant,var(--color-text-secondary))]"
       >
         {label}
       </label>
       {children}
       {hint && !error && (
-        <span className="font-mono text-[11px] text-text-muted">{hint}</span>
+        <span className="font-mono text-[11px] text-[var(--vi-ink-variant,var(--color-text-muted))]">
+          {hint}
+        </span>
       )}
       {error && (
         <span
           role="alert"
-          className="flex items-center gap-1 font-mono text-[11px] text-accent"
+          className="flex items-center gap-1 font-mono text-[11px] text-[var(--vi-error,#BA1A1A)]"
         >
           <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -61,16 +63,16 @@ export function AdminStatusBanner({
   if (!message) return null;
   const styles =
     kind === 'success'
-      ? 'border-signal bg-surface-elevated text-signal'
+      ? 'border-[var(--vi-accent,#0009F2)] bg-[var(--vi-surface-low,var(--color-surface-elevated))] text-[var(--vi-accent,#0009F2)]'
       : kind === 'error'
-        ? 'border-accent bg-surface-elevated text-accent'
-        : 'border-border-strong bg-surface-elevated text-text-secondary';
+        ? 'border-[var(--vi-error,#BA1A1A)] bg-[var(--vi-surface-low,var(--color-surface-elevated))] text-[var(--vi-error,#BA1A1A)]'
+        : 'border-[var(--vi-outline-variant,var(--color-border-strong))] bg-[var(--vi-surface-low,var(--color-surface-elevated))] text-[var(--vi-ink-variant,var(--color-text-secondary))]';
 
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-center gap-2 rounded-sm border px-3.5 py-2.5 font-mono text-xs',
+        'flex items-center gap-2 rounded-none border px-3.5 py-2.5 font-mono text-xs',
         styles,
       )}
     >
@@ -110,7 +112,7 @@ export function StringListInput({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-body text-sm font-medium text-text-secondary">
+      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--vi-ink-variant,var(--color-text-secondary))]">
         {label}
       </span>
 
@@ -147,7 +149,7 @@ export function StringListInput({
                 type="button"
                 aria-label={`Remove item ${idx + 1}`}
                 onClick={() => onChange(values.filter((_, i) => i !== idx))}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-border text-text-muted transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-[var(--vi-outline-variant,var(--color-border))] text-[var(--vi-ink-variant,var(--color-text-muted))] transition-colors hover:border-[var(--vi-error,#BA1A1A)] hover:text-[var(--vi-error,#BA1A1A)]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -171,17 +173,27 @@ export function StringListInput({
           placeholder={placeholder}
           className={cn(ADMIN_INPUT_CLASS, 'flex-1 text-xs')}
         />
-        <Button type="button" variant="secondary" size="sm" onClick={addEntry}>
+        <BrutalistButton type="button" variant="secondary" onClick={addEntry} className="px-3.5 py-2">
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Add</span>
-        </Button>
+        </BrutalistButton>
       </div>
-      {hint && <span className="font-mono text-[11px] text-text-muted">{hint}</span>}
+      {hint && (
+        <span className="font-mono text-[11px] text-[var(--vi-ink-variant,var(--color-text-muted))]">
+          {hint}
+        </span>
+      )}
     </div>
   );
 }
 
-export function AdminDeleteButton({ label, onDelete }: { label: string; onDelete: () => Promise<void> }) {
+export function AdminDeleteButton({
+  label,
+  onDelete,
+}: {
+  label: string;
+  onDelete: () => Promise<void>;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -196,13 +208,34 @@ export function AdminDeleteButton({ label, onDelete }: { label: string; onDelete
   }
 
   return confirming ? (
-    <span className="flex flex-wrap items-center gap-1">
-      <Button size="sm" disabled={busy} onClick={remove}>Confirm delete</Button>
-      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>Cancel</Button>
+    <span className="flex flex-wrap items-center gap-1.5">
+      <BrutalistButton
+        type="button"
+        variant="primary"
+        disabled={busy}
+        onClick={remove}
+        className="px-3 py-1.5 text-[11px]"
+      >
+        Confirm delete
+      </BrutalistButton>
+      <BrutalistButton
+        type="button"
+        variant="secondary"
+        disabled={busy}
+        onClick={() => setConfirming(false)}
+        className="px-3 py-1.5 text-[11px]"
+      >
+        Cancel
+      </BrutalistButton>
     </span>
   ) : (
-    <Button size="sm" variant="ghost" aria-label={label} onClick={() => setConfirming(true)}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={() => setConfirming(true)}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-none border border-[var(--vi-outline-variant,var(--color-border))] text-[var(--vi-ink-variant,var(--color-text-muted))] transition-colors hover:border-[var(--vi-error,#BA1A1A)] hover:text-[var(--vi-error,#BA1A1A)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,#0009F2)]"
+    >
       <Trash2 size={14} aria-hidden="true" />
-    </Button>
+    </button>
   );
 }

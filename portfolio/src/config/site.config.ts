@@ -1,7 +1,9 @@
+export const SITE_NAME = 'porTFolio';
+
 export const SITE_CONFIG = {
-  brand: 'Visible Intelligence',
-  monogram: 'VI',
-  title: 'Visible Intelligence — AI/ML & Data Science Portfolio',
+  brand: SITE_NAME,
+  monogram: './',
+  title: `${SITE_NAME} — AI/ML & Data Science Portfolio`,
   description:
     'Building intelligent systems through machine learning, research and data-driven engineering.',
   roleIdentity: 'AI / ML / DATA SCIENCE',

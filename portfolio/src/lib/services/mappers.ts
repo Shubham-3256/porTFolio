@@ -139,7 +139,7 @@ export function mapProfileRow(
       socialLinks,
     };
   }
-  const displayName = row.display_name || 'Visible Intelligence';
+  const displayName = row.display_name || SITE_CONFIG.brand;
   return {
     id: row.id,
     fullName: row.full_name ?? '',

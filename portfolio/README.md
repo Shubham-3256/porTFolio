@@ -1,4 +1,4 @@
-# Visible Intelligence Portfolio
+# porTFolio
 
 Personal AI/ML & Data Science portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Three.js, and Supabase.
 

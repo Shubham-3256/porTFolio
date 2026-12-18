@@ -1,6 +1,6 @@
 # Modular Architectural Sculpture Concept (Phase 03 R3F Blueprint)
 
-Original sculptural centerpiece for **Visible Intelligence**, distinct from external references:
+Original sculptural centerpiece for **porTFolio**, distinct from external references:
 
 - **Geometry**: 5 interlocking bevelled rectangular monoliths (`BoxGeometry` / extruded bevelled prisms) arranged in an asymmetric stepped cantilever:
   1. Base plinth (`[2.8, 0.48, 1.8]`) — matte dark basalt/concrete (`#2E2E2E` / `#BEB9BC`)

@@ -1,5 +1,6 @@
 import { AdminLoginForm } from '@/features/admin/AdminLoginForm';
-import { ThemeToggle } from '@/components/ui';
+import { BrandMark, ThemeToggle } from '@/components/ui';
+import { SITE_NAME } from '@/config/site.config';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 
 export const dynamic = 'force-dynamic';
@@ -21,10 +22,11 @@ export default async function AdminLoginPage({
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-bg px-4 py-8">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-text-primary">
-          Visible Intelligence · Admin
+    <div className="flex min-h-screen flex-col justify-between bg-[var(--vi-surface,var(--color-bg))] px-4 py-8 text-[var(--vi-ink,var(--color-text-primary))]">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-[var(--vi-outline-variant,var(--color-border))] pb-4">
+        <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.06em]">
+          <BrandMark variant="primary" size={20} decorative />
+          <span>{SITE_NAME} · Admin</span>
         </span>
         <ThemeToggle />
       </div>

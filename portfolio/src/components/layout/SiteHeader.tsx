@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ScrollProgress } from '@/components/motion';
-import { ThemeToggle } from '@/components/ui';
+import { BrandMark, ThemeToggle } from '@/components/ui';
 import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
 import { SITE_CONFIG } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
@@ -42,7 +42,7 @@ export function SiteHeader({
 
   useEffect(() => {
     const topEl = document.getElementById('top');
-    const ids = NAVIGATION_CONFIG.map((item) => item.id);
+    const ids = navigation.map((item) => item.id);
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -66,7 +66,7 @@ export function SiteHeader({
     if (topEl) observer.observe(topEl);
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [navigation]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -81,11 +81,12 @@ export function SiteHeader({
           <div className="flex items-center gap-3 md:col-span-4">
             <Link
               href="/#top"
-              className="font-headline text-sm font-medium uppercase tracking-[-0.01em] text-[var(--vi-ink,var(--color-text-primary))] transition-colors duration-[120ms] hover:text-[var(--vi-accent,var(--color-accent))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))]"
+              className="inline-flex items-center gap-2.5 font-headline text-sm font-medium tracking-[-0.01em] text-[var(--vi-ink,var(--color-text-primary))] transition-colors duration-[120ms] hover:text-[var(--vi-accent,var(--color-accent))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vi-accent,var(--color-accent))]"
             >
-              {wordmark}
+              <BrandMark variant="primary" size={22} decorative />
+              <span className="uppercase">{wordmark}</span>
             </Link>
-            <span className="hidden font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--vi-ink-variant,var(--color-text-muted))] lg:inline">
+            <span className="hidden font-mono text-[11px] tracking-[0.04em] text-[var(--vi-ink-variant,var(--color-text-muted))] lg:inline">
               {brandName}
             </span>
           </div>

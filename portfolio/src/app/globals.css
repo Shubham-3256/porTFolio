@@ -203,26 +203,29 @@ body {
   .portfolio-pointer::after {
     content: '';
     position: absolute;
-    border-radius: 50%;
+    border-radius: 0;
     transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   }
 
   .portfolio-pointer::before {
-    width: 16px;
-    height: 16px;
-    border: 2px solid var(--color-accent);
-    box-shadow: 0 0 0 1px #f8fafc, 0 0 0 2px #0f172a;
-    transform: translate(-50%, -50%) scale(0.65);
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--vi-accent, #0009F2);
+    box-shadow: 0 0 0 1px var(--vi-surface, #EEECE9);
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0;
   }
 
   .portfolio-pointer::after {
-    width: 10px;
-    height: 10px;
-    background: var(--color-accent);
-    transform: translate(-50%, -50%) scale(0.9);
+    width: 8px;
+    height: 8px;
+    background: #0009F2;
+    box-shadow: 0 0 0 1px #FFFFFF;
+    transform: translate(-50%, -50%) scale(1);
   }
 
   .portfolio-pointer[data-variant='ring']::before {
+    opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
 

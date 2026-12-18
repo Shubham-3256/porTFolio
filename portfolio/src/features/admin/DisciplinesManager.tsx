@@ -37,7 +37,7 @@ export function DisciplinesManager({ initialDisciplines }: { initialDisciplines:
   return (
     <div className="space-y-4">
       {banner && <AdminStatusBanner {...banner} />}
-      {editing && <form key={editing.id} onSubmit={save} className="space-y-3 rounded border border-border bg-surface p-4">
+      {editing && <form key={editing.id} onSubmit={save} className="space-y-3 rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-surface))] p-5">
         <h2 className="font-headline font-semibold">Edit {editing.title}</h2>
         <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
           <AdminField label="Title" htmlFor="discipline-title">
@@ -63,7 +63,7 @@ export function DisciplinesManager({ initialDisciplines }: { initialDisciplines:
         </div>
       </form>}
       {records.length === 0 ? <p className="text-sm text-text-secondary">No expertise disciplines are configured.</p> : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))]">
           {records.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">

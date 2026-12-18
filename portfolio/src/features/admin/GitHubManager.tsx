@@ -101,12 +101,12 @@ export function GitHubManager({ settings, initialRepositories }: {
         <Button type="submit" size="sm" disabled={busy}>Save account</Button>
       </form>
 
-      <section aria-labelledby="repositories-heading" className="space-y-3 border-t border-border pt-4">
+      <section aria-labelledby="repositories-heading" className="space-y-3 border-t border-[var(--vi-outline-variant,var(--color-border))] pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="repositories-heading" className="font-headline font-semibold">Repository curation</h2>
           <Button type="button" size="sm" disabled={busy || Boolean(draft)} onClick={addRepository}>Add repository</Button>
         </div>
-        {draft && <form key={draft.id} onSubmit={saveRepo} className="space-y-3 rounded border border-border bg-surface p-4">
+        {draft && <form key={draft.id} onSubmit={saveRepo} className="space-y-3 rounded-none border border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-surface))] p-5">
           <h3 className="font-headline font-semibold">{draft.id ? `Edit ${draft.repoName}` : 'Add repository'}</h3>
           <fieldset disabled={busy} className={draft.id ? undefined : 'grid gap-3 sm:grid-cols-2'}>
             {!draft.id && <AdminField label="Repository" htmlFor="repoName">
@@ -120,7 +120,7 @@ export function GitHubManager({ settings, initialRepositories }: {
             </AdminField>
           </fieldset>
           {draft.id && <details>
-            <summary className="cursor-pointer rounded-sm text-sm text-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">Curation settings</summary>
+            <summary className="cursor-pointer rounded-none font-mono text-xs uppercase tracking-[0.06em] text-[var(--vi-ink-variant,var(--color-text-secondary))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--vi-accent,#0009F2)]">Curation settings</summary>
             <fieldset disabled={busy} className="mt-3 grid gap-3 sm:grid-cols-2">
               <AdminField label="Custom description" htmlFor="customDescription" className="sm:col-span-2">
                 <textarea id="customDescription" name="customDescription" defaultValue={draft.customDescription} maxLength={400} rows={2} className={ADMIN_INPUT_CLASS} />
@@ -143,7 +143,7 @@ export function GitHubManager({ settings, initialRepositories }: {
           </div>
         </form>}
         {repos.length === 0 ? <p className="text-sm text-text-muted">No repositories curated yet.</p> : (
-          <ul className="divide-y divide-border border-y border-border">
+          <ul className="divide-y divide-[var(--vi-outline-variant,var(--color-border))] border-y border-[var(--vi-outline-variant,var(--color-border))]">
             {repos.map((repo) => (
               <li key={repo.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0">

@@ -3,8 +3,10 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
+import { BrandMark } from '@/components/ui';
 import { BRUTALIST_MOTION } from '@/config/brutalist-theme.config';
 import { NAVIGATION_CONFIG, type NavItem } from '@/config/navigation.config';
+import { SITE_NAME } from '@/config/site.config';
 import { PROFILE_CONTENT } from '@/content/profile';
 import { useMotionPreference } from '@/hooks/useMotionPreference';
 import { cn } from '@/lib/cn';
@@ -121,6 +123,12 @@ export function MobileNavigation({
         className="relative z-40 border-t border-b border-[var(--vi-outline-variant,var(--color-border))] bg-[var(--vi-surface,var(--color-bg))] md:hidden"
       >
         <div className="mx-auto flex max-w-[1440px] flex-col px-4 py-4">
+          <div className="mb-2 flex items-center gap-2 border-b border-[var(--vi-outline-variant,var(--color-border))] pb-3">
+            <BrandMark variant="primary" size={18} decorative />
+            <span className="font-headline text-xs font-medium tracking-[0.02em] text-[var(--vi-ink,var(--color-text-primary))]">
+              {SITE_NAME}
+            </span>
+          </div>
           {navigation.map((item, idx) => {
             const isActive = activeSection === item.id;
             const indexLabel = String(idx + 1).padStart(2, '0');
